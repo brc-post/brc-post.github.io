@@ -927,7 +927,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <p class="msg" id="new-hint" role="status" aria-live="polite"></p>
           <label class="check"><input type="checkbox" id="new-understand"><span>I understand: without this password my mailbox can't be opened, and nobody can reset it.</span></label>
           <label class="check"><input type="checkbox" id="new-remember" checked><span>Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.</span></label>
-          <div class="actions"><button class="btn btn-primary" id="btn-create-go" type="button" disabled>Create my mailbox</button><button class="btn btn-secondary" id="btn-create-cancel" type="button">Cancel</button></div>
+          <p class="sheet-note" id="create-backup-note"><strong>Your browser will save a backup file.</strong> When you press Create, a file named brc-mailbox-key-….json goes to your downloads. It's your mailbox, locked with this password, and it holds no coins. Keep it: it's how you get back in on another device, or if this browser is cleared.</p>
+          <div class="actions"><button class="btn btn-primary" id="btn-create-go" type="button" disabled>Create and save backup</button><button class="btn btn-secondary" id="btn-create-cancel" type="button">Cancel</button></div>
           <p class="msg" id="create-msg" role="status" aria-live="polite"></p>
         </div>
 

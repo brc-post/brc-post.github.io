@@ -4,6 +4,22 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+0.8.1 (Dec 20, 2026)
+  - Found by Patrick: selecting a too-short password to retype it, and
+    letting go of the mouse outside the card, closed the whole mailbox
+    card. The card now closes only on a tap that starts and ends on the
+    dimmed background, never on a selection or its own scrollbar. While a
+    password or code is typed, a tap outside (often just to put a phone's
+    keyboard away) doesn't close it either: Cancel and × still do.
+  - Found by Patrick: Create downloaded the backup file without a word
+    first, which looked fishy. The create screen now says it before it
+    happens ("Your browser will save a backup file", what it is, why to
+    keep it), and the button reads "Create and save backup".
+  - Same for Make a new mailbox: the old mailbox's locked backup is no
+    longer downloaded the moment the button is pressed. The create screen
+    says it will be saved, and it is saved when you press Create (only if
+    the new mailbox takes its place on this device).
+
 0.8.0 (Nov 12, 2026)
   - Make a new mailbox, right from the locked screen. Found by Patrick: with
     the password forgotten, a locked mailbox left no way forward except

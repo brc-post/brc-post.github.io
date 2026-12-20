@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PEZi02qqtc3W6+bIiQQtltA16AdPDTa7BK2ga0GQ5es='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RvVFZRVxcfLpHxPR4CUtz1hc0KFbRXfxhp8cJNamVNw='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -886,7 +886,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.8.0</span>, build <span class="mono">3c4662d3</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.8.1</span>, build <span class="mono">46f54565</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -928,7 +928,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <p class="msg" id="new-hint" role="status" aria-live="polite"></p>
           <label class="check"><input type="checkbox" id="new-understand"><span>I understand: without this password my mailbox can't be opened, and nobody can reset it.</span></label>
           <label class="check"><input type="checkbox" id="new-remember" checked><span>Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.</span></label>
-          <div class="actions"><button class="btn btn-primary" id="btn-create-go" type="button" disabled>Create my mailbox</button><button class="btn btn-secondary" id="btn-create-cancel" type="button">Cancel</button></div>
+          <p class="sheet-note" id="create-backup-note"><strong>Your browser will save a backup file.</strong> When you press Create, a file named brc-mailbox-key-….json goes to your downloads. It's your mailbox, locked with this password, and it holds no coins. Keep it: it's how you get back in on another device, or if this browser is cleared.</p>
+          <div class="actions"><button class="btn btn-primary" id="btn-create-go" type="button" disabled>Create and save backup</button><button class="btn btn-secondary" id="btn-create-cancel" type="button">Cancel</button></div>
           <p class="msg" id="create-msg" role="status" aria-live="polite"></p>
         </div>
 
@@ -11291,6 +11292,9 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       Careful: "\u6CE8\u610F",
       Check: "\u68C0\u67E5",
       "Choose a password": "\u8BBE\u7F6E\u5BC6\u7801",
+      "Create and save backup": "\u521B\u5EFA\u5E76\u4FDD\u5B58\u5907\u4EFD",
+      "Your browser will save a backup file.": "\u6D4F\u89C8\u5668\u4F1A\u4FDD\u5B58\u4E00\u4E2A\u5907\u4EFD\u6587\u4EF6\u3002",
+      "When you press Create, a file named brc-mailbox-key-\u2026.json goes to your downloads. It's your mailbox, locked with this password, and it holds no coins. Keep it: it's how you get back in on another device, or if this browser is cleared.": "\u70B9\u300C\u521B\u5EFA\u300D\u65F6\uFF0C\u4E00\u4E2A\u540D\u4E3A brc-mailbox-key-\u2026.json \u7684\u6587\u4EF6\u4F1A\u4FDD\u5B58\u5230\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u5B83\u5C31\u662F\u4F60\u7684\u4FE1\u7BB1\uFF0C\u7528\u8FD9\u4E2A\u5BC6\u7801\u52A0\u5BC6\uFF0C\u91CC\u9762\u6CA1\u6709\u94B1\u5E01\u3002\u8BF7\u4FDD\u7BA1\u597D\uFF1A\u6362\u8BBE\u5907\u6216\u6E05\u9664\u6D4F\u89C8\u5668\u6570\u636E\u540E\uFF0C\u8981\u9760\u5B83\u91CD\u65B0\u6253\u5F00\u4FE1\u7BB1\u3002",
       Close: "\u5173\u95ED",
       Copied: "\u5DF2\u590D\u5236",
       Copy: "\u590D\u5236",
@@ -11958,12 +11962,12 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         "\u8981\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u8FD9\u4E2A\u4FE1\u7BB1\u5417\uFF1F\u8BF7\u5148\u5728\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u627E\u5230 %R1\uFF1A\u8FD9\u662F\u52A0\u5BC6\u5907\u4EFD\uFF0C\u4EE5\u540E\u8981\u7528\u5B83\u548C\u5BC6\u7801\u624D\u80FD\u518D\u6B21\u6253\u5F00\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u7136\u540E\u518D\u70B9\u4E00\u6B21\u300C\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u300D\u3002"
       ],
       [
-        "Your new mailbox takes the place of %1 on this device. That one isn't deleted: its locked backup, %R2, was just downloaded (check your downloads). If you remember its password later, open it with I already have a mailbox.",
-        "\u65B0\u4FE1\u7BB1\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u53D6\u4EE3 %1\u3002\u539F\u6765\u90A3\u4E2A\u5E76\u6CA1\u6709\u88AB\u5220\u9664\uFF1A\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u521A\u521A\u5DF2\u4E0B\u8F7D\uFF08\u8BF7\u67E5\u770B\u4E0B\u8F7D\u6587\u4EF6\u5939\uFF09\u3002\u4EE5\u540E\u60F3\u8D77\u5BC6\u7801\u65F6\uFF0C\u7528\u300C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u4E86\u300D\u6253\u5F00\u5B83\u3002"
+        "Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.",
+        "\u65B0\u4FE1\u7BB1\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u53D6\u4EE3 %1\u3002\u539F\u6765\u90A3\u4E2A\u5E76\u6CA1\u6709\u88AB\u5220\u9664\uFF1A\u70B9\u300C\u521B\u5EFA\u300D\u65F6\uFF0C\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u4E5F\u4F1A\u4FDD\u5B58\u5230\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u4EE5\u540E\u60F3\u8D77\u5BC6\u7801\u65F6\uFF0C\u7528\u300C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u4E86\u300D\u6253\u5F00\u5B83\u3002"
       ],
       [
-        "This device keeps remembering %1. Its locked backup, %R2, was also downloaded.",
-        "\u8FD9\u53F0\u8BBE\u5907\u4F1A\u7EE7\u7EED\u8BB0\u4F4F %1\u3002\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u4E5F\u5DF2\u4E0B\u8F7D\u3002"
+        "This device keeps remembering %1.",
+        "\u8FD9\u53F0\u8BBE\u5907\u4F1A\u7EE7\u7EED\u8BB0\u4F4F %1\u3002"
       ],
       [
         "A link to the mailbox of coin address %1\u2026%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse \u2192 Check it first: anyone can write a link that names someone else's coin address.",
@@ -12483,8 +12487,19 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     e.preventDefault();
     closeSheet();
   });
+  var outsideSheet = (e) => {
+    const r = sheet.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  var typingInSheet = () => (pane === "create" || pane === "load") && ["#new-password", "#new-confirm", "#wallet-password", "#wallet-paste"].some((sel) => $(sel).value);
+  var pressOutside = false;
+  sheet.addEventListener("pointerdown", (e) => {
+    pressOutside = e.target === sheet && outsideSheet(e);
+  });
   sheet.addEventListener("click", (e) => {
-    if (e.target === sheet) closeSheet();
+    const close = pressOutside && e.target === sheet && outsideSheet(e) && !typingInSheet();
+    pressOutside = false;
+    if (close) closeSheet();
   });
   $("#btn-test").addEventListener("click", () => {
     forgetEverything();
@@ -12570,7 +12585,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     const old = replacing && stored && stored.address === replacing.address ? replacing : null;
     $("#create-replace").hidden = !old;
     if (old) {
-      say("#create-replace", $("#new-remember").checked ? `Your new mailbox takes the place of ${shortAddr(old.address)} on this device. That one isn't deleted: its locked backup, ${backupName(old)}, was just downloaded (check your downloads). If you remember its password later, open it with I already have a mailbox.` : `This device keeps remembering ${shortAddr(old.address)}. Its locked backup, ${backupName(old)}, was also downloaded.`, "info");
+      say("#create-replace", $("#new-remember").checked ? `Your new mailbox takes the place of ${shortAddr(old.address)} on this device. That one isn't deleted: when you press Create, its locked backup, ${backupName(old)}, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.` : `This device keeps remembering ${shortAddr(old.address)}.`, "info");
     }
   }
   var creating = false;
@@ -12598,7 +12613,6 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     loadGen++;
     removeAsked = false;
     replacing = stored;
-    saveBackupFile(stored);
     say("#unlock-msg", "");
     clearCreate();
     setPane("create");
@@ -12629,6 +12643,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       wipeWallet(check);
       if (!same) throw new Error("Self-check failed. No mailbox was made.");
       if (gen !== loadGen) return;
+      if (keep && replacing && stored && stored.address === replacing.address) saveBackupFile(stored);
       saveBackupFile(backup);
       const remembered = keep && remember(backup);
       replacing = null;

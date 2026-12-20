@@ -8,6 +8,9 @@
 "Careful": "注意",
 "Check": "检查",
 "Choose a password": "设置密码",
+"Create and save backup": "创建并保存备份",
+"Your browser will save a backup file.": "浏览器会保存一个备份文件。",
+"When you press Create, a file named brc-mailbox-key-….json goes to your downloads. It's your mailbox, locked with this password, and it holds no coins. Keep it: it's how you get back in on another device, or if this browser is cleared.": "点「创建」时，一个名为 brc-mailbox-key-….json 的文件会保存到下载文件夹。它就是你的信箱，用这个密码加密，里面没有钱币。请保管好：换设备或清除浏览器数据后，要靠它重新打开信箱。",
 "Close": "关闭",
 "Copied": "已复制",
 "Copy": "复制",
@@ -675,12 +678,12 @@
 "要从这台设备上移除这个信箱吗？请先在下载文件夹里找到 %R1：这是加密备份，以后要用它和密码才能再次打开这个信箱。然后再点一次「从这台设备上移除」。"
 ],
 [
-"Your new mailbox takes the place of %1 on this device. That one isn't deleted: its locked backup, %R2, was just downloaded (check your downloads). If you remember its password later, open it with I already have a mailbox.",
-"新信箱会在这台设备上取代 %1。原来那个并没有被删除：它的加密备份 %R2 刚刚已下载（请查看下载文件夹）。以后想起密码时，用「我已经有信箱了」打开它。"
+"Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.",
+"新信箱会在这台设备上取代 %1。原来那个并没有被删除：点「创建」时，它的加密备份 %R2 也会保存到下载文件夹。以后想起密码时，用「我已经有信箱了」打开它。"
 ],
 [
-"This device keeps remembering %1. Its locked backup, %R2, was also downloaded.",
-"这台设备会继续记住 %1。它的加密备份 %R2 也已下载。"
+"This device keeps remembering %1.",
+"这台设备会继续记住 %1。"
 ],
 [
 "A link to the mailbox of coin address %1…%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse → Check it first: anyone can write a link that names someone else's coin address.",

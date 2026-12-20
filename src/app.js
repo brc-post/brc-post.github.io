@@ -300,8 +300,23 @@ $('#btn-sheet-close').addEventListener('click', closeSheet);
 sheet.addEventListener('close', () => { afterUnlock = null; removeAsked = false; replacing = null; if (!wallet) say('#unlock-msg', ''); });
 $('#btn-sheet-done').addEventListener('click', closeSheet);
 sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
-// A tap on the dimmed backdrop closes it. The dialog box itself is the backdrop's hit target.
-sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+// A tap on the dimmed backdrop closes it. The dialog box itself is the backdrop's hit target, but it
+// is also the target of a click that starts in a field and ends outside (selecting a password to
+// retype it) and of a click on the card's own scrollbar. So it closes only when the press began and
+// ended outside the card. And while a password or code is being typed, a tap outside (often just to
+// put a phone's keyboard away) never throws it away: Cancel or × still close.
+const outsideSheet = (e) => {
+  const r = sheet.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+const typingInSheet = () => (pane === 'create' || pane === 'load') && ['#new-password', '#new-confirm', '#wallet-password', '#wallet-paste'].some((sel) => $(sel).value);
+let pressOutside = false;
+sheet.addEventListener('pointerdown', (e) => { pressOutside = e.target === sheet && outsideSheet(e); });
+sheet.addEventListener('click', (e) => {
+  const close = pressOutside && e.target === sheet && outsideSheet(e) && !typingInSheet();
+  pressOutside = false;
+  if (close) closeSheet();
+});
 
 $('#btn-test').addEventListener('click', () => {
   forgetEverything();
@@ -380,8 +395,8 @@ function updateCreate() {
   $('#create-replace').hidden = !old;
   if (old) {
     say('#create-replace', $('#new-remember').checked
-      ? `Your new mailbox takes the place of ${shortAddr(old.address)} on this device. That one isn't deleted: its locked backup, ${backupName(old)}, was just downloaded (check your downloads). If you remember its password later, open it with I already have a mailbox.`
-      : `This device keeps remembering ${shortAddr(old.address)}. Its locked backup, ${backupName(old)}, was also downloaded.`, 'info');
+      ? `Your new mailbox takes the place of ${shortAddr(old.address)} on this device. That one isn't deleted: when you press Create, its locked backup, ${backupName(old)}, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.`
+      : `This device keeps remembering ${shortAddr(old.address)}.`, 'info');
   }
 }
 let creating = false;
@@ -404,7 +419,6 @@ $('#btn-new-instead').addEventListener('click', () => {
   loadGen++;
   removeAsked = false;
   replacing = stored;
-  saveBackupFile(stored);
   say('#unlock-msg', '');
   clearCreate();
   setPane('create');
@@ -431,6 +445,8 @@ $('#btn-create-go').addEventListener('click', async () => {
     vault.wipeWallet(check);
     if (!same) throw new Error('Self-check failed. No mailbox was made.');
     if (gen !== loadGen) return; // cancelled meanwhile
+    // The old mailbox this one takes the place of is saved first, as the create screen said.
+    if (keep && replacing && stored && stored.address === replacing.address) saveBackupFile(stored);
     saveBackupFile(backup);
     const remembered = keep && remember(backup);
     replacing = null;
