@@ -16,6 +16,7 @@ class P:
     def make(s):
         p = s.p; p.goto(URL); p.get_by_role('button', name='Make a mailbox').click(); p.get_by_label('Your name').fill(s.name); p.locator('#mk-pw').fill(PW); p.locator('#mk-pw2').fill(PW)
         with p.expect_download() as d: p.get_by_role('button', name='Make my mailbox').click()
+        p.wait_for_selector('#mk-saved'); assert p.locator('#mk-saved').input_value() == PW; p.get_by_role('button', name=re.compile('saved: open my mail')).click()
         s.key = os.path.join(tempfile.mkdtemp(), 'k.json'); d.value.save_as(s.key); p.wait_for_selector('#app:not([hidden])', timeout=90000); s.link = p.locator('.page .mono').first.inner_text(); s.addr = s.link.split('=')[1]; return s
     def nav(s, t): s.p.locator('#nav .ni', has_text=re.compile('^' + t)).first.click()
     def row(s, t): return s.p.locator('#list .it', has_text=t).first
@@ -88,7 +89,7 @@ try:
     with A.p.expect_download() as d: A.p.get_by_role('button', name='Save my mail').click()
     f = f'{OUT}/_mail.json'; d.value.save_as(f); assert 'Hello' not in open(f).read()
     A.p.get_by_label('Light or dark').select_option('dark'); A.p.evaluate("document.activeElement.blur()"); A.nav('Inbox'); A.row('Spring').click(); time.sleep(.4); A.shot('dark'); ok('settings, backup, dark')
-    A.p.get_by_role('button', name='Settings').click(); A.p.get_by_role('button', name='Delete this mailbox').click(); A.p.get_by_label('Type DELETE').fill('DELETE'); A.p.locator('.sheet').get_by_role('button', name='Delete', exact=True).click(); A.p.wait_for_selector('#un-pw'); ok('delete the mailbox')
+    A.p.get_by_role('button', name='Settings').click(); A.p.get_by_role('button', name='Delete this mailbox').click(); A.p.get_by_label('Type DELETE').fill('DELETE'); A.p.locator('.sheet').get_by_role('button', name='Delete', exact=True).click(); expect(A.p.get_by_text('Your mailbox was deleted')).to_be_visible(); expect(A.p.get_by_role('button', name='Make a mailbox')).to_be_visible(); ok('delete the mailbox')
     # practice mode, small and large, and layout
     E = P(b, 'demo', viewport={'width': 360, 'height': 700}, has_touch=True, is_mobile=True); E.p.goto('file://' + os.path.abspath('dist/brc-mail.html')); E.p.get_by_role('button', name='Try it with pretend people').click(); E.p.wait_for_selector('#app:not([hidden])', timeout=90000); expect(E.row('Rosa')).to_be_visible(); E.shot('demo-phone'); E.row('Maya').click(); E.p.wait_for_selector('.pc textarea'); w = E.p.evaluate('document.documentElement.scrollWidth'); assert w <= 360, w; E.shot('demo-phone-chat'); ok('practice mode on a small phone')
     b.close()

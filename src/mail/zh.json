@@ -498,7 +498,17 @@
 "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "有些邮件没有送到这台设备：等待的太多，或者它离线超过了一个月。请到你的其他设备上查看。",
 "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "早期版本：还没有外部安全专家检查过。一旦泄露会有危险的内容，请不要用它发送。",
 "Show": "显示",
-"Hide": "隐藏"
+"Hide": "隐藏",
+"Save this password. Nobody can reset it, not even us. If your password manager offers to save it, say yes.": "请保存这个密码。没有人能重置它，我们也不能。如果密码管理器提示保存，请选择保存。",
+"Your password": "你的密码",
+"Is your password saved?": "密码保存好了吗？",
+"Your mailbox is made and its backup file is in your downloads. Opening it on another day needs this password.": "信箱已创建，备份文件在你的下载文件夹里。以后打开它需要这个密码。",
+"Check that it is in your password manager under brc-post.github.io, or write it down.": "请确认它已保存在密码管理器的 brc-post.github.io 条目下，或者把它写下来。",
+"It's saved: open my mail": "已保存，打开我的邮件",
+"Opening your mailbox": "正在打开你的信箱",
+"Type the word DELETE first.": "请先输入 DELETE 这个词。",
+"Deleting…": "正在删除…",
+"Your mailbox was deleted from the relay and this device.": "你的信箱已从中继和这台设备上删除。"
 },
 "p": [
 [

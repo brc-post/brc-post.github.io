@@ -87,7 +87,14 @@ function settingsPage() {
 }
 function delMailbox() {
   const i = el('input', { type: 'text', 'aria-label': 'Type DELETE', autocapitalize: 'characters', autofocus: true });
-  const s = sheet('Delete this mailbox?', el('p', {}, 'This can\'t be undone. Type DELETE to go on.'), i, el('div', { class: 'end' }, btn('Keep it', () => s.close()), btn('Delete', async () => { if (i.value.trim() !== 'DELETE') { i.focus(); return; } try { const m = M; await m.deleteMailbox(); M = null; await forgetKept(); location.reload(); } catch (e) { oops(e); } }, 'warn')));
+  const said = el('p', { class: 'bad small', role: 'alert' }), del = btn('Delete', async () => {
+    if (i.value.trim().toUpperCase() !== 'DELETE') { said.textContent = 'Type the word DELETE first.'; i.focus(); return; }
+    del.disabled = true; del.textContent = 'Deleting…'; said.textContent = '';
+    const m = M, a = m.me;
+    try { await m.deleteMailbox(); } catch (err) { del.disabled = false; del.textContent = 'Delete'; said.textContent = explain(err); return; }
+    M = null; prefs.stay = false; prefs.deleted = a; savePrefs(); await forgetKept(); location.reload();
+  }, 'warn');
+  const s = sheet('Delete this mailbox?', el('p', {}, 'This can\'t be undone. Type DELETE to go on.'), i, said, el('div', { class: 'end' }, btn('Keep it', () => s.close()), del));
 }
 const KEYS = [['C', 'Write a letter'], ['N', 'New chat'], ['/', 'Search'], ['J  K', 'Next, previous'], ['E', 'Archive'], ['#', 'Move to bin'], ['R', 'Reply'], ['U', 'Mark as unread'], ['Esc', 'Close'], ['Ctrl + Enter', 'Send a letter'], ['?', 'This list']];
 function keysSheet() { sheet('Keyboard shortcuts', el('div', { class: 'stack' }, KEYS.map(([k, t]) => el('div', { class: 'row' }, el('kbd', { class: 'tag mono', style: 'min-width:6rem;justify-content:center' }, k), el('span', {}, t))))); }

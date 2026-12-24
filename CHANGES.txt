@@ -4,6 +4,14 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+0.10.2 (Dec 24, 2026)
+  - Making a mailbox: password managers may open their box again, because that
+    is how the password gets saved. What it covers now is a note, not the next
+    field. BRC Mail (0.1.2) also checks that the password is saved, with Show
+    and Copy, before it opens the new mailbox.
+  - BRC Mail: deleting a mailbox no longer gets stuck when it is open in
+    another tab, and says what happened.
+
 0.10.1 (Dec 24, 2026)
   - Making a mailbox: password managers are asked not to open their box over
     the second password field. In BRC Mail (0.1.1) a Show button also lets you

@@ -6,7 +6,9 @@ import { utf8, fromUtf8, hex } from './wire.js';
 import { storageKey, sealBytes, openBytes } from './ratchet.js';
 
 const req = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const openDb = (name, stores) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { for (const s of stores) r.result.createObjectStore(s); }; return req(r); };
+const openDb = (name, stores) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { for (const s of stores) r.result.createObjectStore(s); }; return req(r).then((db) => { db.onversionchange = () => db.close(); return db; }); };
+// Another tab that still has the mail open can hold this up for ever, so it is asked for but not waited on.
+const drop = (name) => Promise.race([req(indexedDB.deleteDatabase(name)).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
 const finish = (tx) => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error || new Error('storage')); });
 
 export class IdbStore {
@@ -27,7 +29,8 @@ export class IdbStore {
   async putFile(k, b) { const box = sealBytes(this.key, b), tx = this.db.transaction('files', 'readwrite'); tx.objectStore('files').put(box, this.id('f|' + k)); await finish(tx); }
   async getFile(k) { const b = await req(this.db.transaction('files').objectStore('files').get(this.id('f|' + k))); return b ? openBytes(this.key, b) : null; }
   async delFile(k) { const tx = this.db.transaction('files', 'readwrite'); tx.objectStore('files').delete(this.id('f|' + k)); await finish(tx).catch(() => {}); }
-  async wipe() { this.db.close(); await req(indexedDB.deleteDatabase(this.dbName)); }
+  /** Empties everything first: that works even while another tab is open. */
+  async wipe() { try { const tx = this.db.transaction(['kv', 'files'], 'readwrite'); tx.objectStore('kv').clear(); tx.objectStore('files').clear(); await finish(tx); } catch { /* already closed */ } this.db.close(); await drop(this.dbName); }
   close() { this.key.fill(0); this.db.close(); }
 }
 
@@ -44,4 +47,4 @@ export async function keepSignedIn(wallet) {
 export async function keptKey() {
   try { const db = await openDb(KEEP, ['k']); try { const v = await req(db.transaction('k').objectStore('k').get('me')); return v ? { a: v.a, key: new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: v.iv }, v.key, v.box)) } : null; } finally { db.close(); } } catch { return null; }
 }
-export async function forgetKept() { try { await req(indexedDB.deleteDatabase(KEEP)); } catch { /* nothing kept */ } }
+export async function forgetKept() { try { const db = await openDb(KEEP, ['k']); try { const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').clear(); await finish(tx); } finally { db.close(); } } catch { /* nothing kept */ } await drop(KEEP); }

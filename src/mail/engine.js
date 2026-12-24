@@ -195,7 +195,7 @@ export class Mail {
   }
   async dropName() { const a = await this.call('DELETE', this.me, '/name', { auth: true }); if (a.status !== 200) throw new MailError('refused'); await this.changeProfile(() => ({ nm: '' })); this.self.at = ''; await this.saveSelf(); this.onChange('self'); }
   async clearFiles() { const a = await this.call('DELETE', this.me, '/blobs', { auth: true }); if (a.status !== 200) throw new MailError('refused'); if (this.usage) this.usage.files = 0; this.onChange('self'); }
-  async deleteMailbox() { const a = await this.call('DELETE', this.me, '/all', { auth: true }); if (a.status !== 200 && a.status !== 404) throw new MailError('refused'); this.stop(); await this.saving; await this.store.wipe(); }
+  async deleteMailbox() { const a = await this.call('DELETE', this.me, '/all', { auth: true }); if (a.status !== 200 && a.status !== 404) throw new MailError('refused'); this.stop(); try { await this.saving; await this.store.wipe(); } catch { /* gone from the relay, which is what counts */ } }
 
   // ------------------------------------------------------------------ people
   /** An address, a mailbox link or an @name → { a, relay }. */

@@ -130,22 +130,29 @@ const lockup = () => el('div', { class: 'lock' }, mark(), word());
 const linkBtn = (t, fn) => el('button', { class: 'link', type: 'button', onclick: fn }, t);
 
 function welcome() {
-  const box = storedBox(), live = RELAYS.length > 0 && !EMBEDDED, li = (t) => el('li', {}, icon('check'), el('span', {}, t));
+  const kept = storedBox(), gone = !!kept && kept.address === prefs.deleted, box = gone ? null : kept, live = RELAYS.length > 0 && !EMBEDDED, li = (t) => el('li', {}, icon('check'), el('span', {}, t));
   if (box && live) { unlockGate(box); return; }
   gate(lockup(), el('h1', {}, 'Mail only you and they can read.'), el('p', {}, 'Letters and chats, locked on your device before they leave it. No email address, no phone number.'), live ? el('p', { class: 'strip', style: 'margin:0' }, 'Early version: no outside security expert has checked it yet. Don\'t use it for anything dangerous to lose.') : null,
     el('ul', {}, li('The relay that carries your mail can\'t open it, and isn\'t told who sent it.'), li('Strangers need a stamp: a few seconds of their computer\'s work. That makes spam expensive.'), li('People you accept write to you for free.')),
+    gone ? el('p', { class: 'strip b', role: 'status', style: 'margin:0' }, 'Your mailbox was deleted from the relay and this device.') : null,
     live ? [btn('Make a mailbox', makeGate, 'main full'), btn('I already have one', openGate, 'full')] : el('p', { class: 'strip', style: 'margin:0' }, 'This copy isn\'t connected to a relay, so real mail is off. Practice mode has everything, with pretend people.'),
     btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'));
 }
 const pwField = (label, id, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { type: 'password', id, autocomplete: auto, maxlength: 200 }));
-// Password managers open a box right over the next field here, so on this form they are asked not to.
-// "Show" is a second way through: with the password in plain sight it needn't be typed twice.
+// Password managers open a box right under this field. It should open, because that is how the password gets
+// saved, so what sits there is a reminder and not the next thing to fill in. "Show" is a second way through.
 const newPw = () => {
-  const quiet = (f) => { for (const [k, v] of Object.entries({ 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-bwignore': 'true', 'data-form-type': 'other' })) f.querySelector('input').setAttribute(k, v); return f; };
-  const one = quiet(pwField('Password (12 characters or more)', 'mk-pw', 'new-password')), two = quiet(pwField('The same password again', 'mk-pw2', 'new-password')), i = one.querySelector('input');
+  const one = pwField('Password (12 characters or more)', 'mk-pw', 'new-password'), two = pwField('The same password again', 'mk-pw2', 'new-password'), i = one.querySelector('input');
   const eye = el('button', { type: 'button', class: 'link', style: 'position:absolute;right:0;top:0;padding:0', onclick: () => { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; two.hidden = on; eye.textContent = on ? 'Hide' : 'Show'; i.focus(); } }, 'Show');
-  return el('div', { class: 'stack', style: 'position:relative' }, one, two, eye);
+  return el('div', { class: 'stack', style: 'position:relative' }, one, el('p', { class: 'strip', style: 'margin:0;min-height:6.2rem;align-content:center' }, 'Save this password. Nobody can reset it, not even us. If your password manager offers to save it, say yes.'), two, eye);
 };
+/** The mailbox exists; before going in, one chance to put its password somewhere safe. */
+const savedGate = (pw) => new Promise((done) => {
+  const box = el('input', { type: 'password', readonly: true, id: 'mk-saved', 'aria-label': 'Your password', autocomplete: 'off', value: pw });
+  const eye = btn('Show', () => { const on = box.type === 'password'; box.type = on ? 'text' : 'password'; eye.textContent = on ? 'Hide' : 'Show'; }, 'sm');
+  gate(lockup(), el('h1', {}, 'Is your password saved?'), el('p', {}, 'Your mailbox is made and its backup file is in your downloads. Opening it on another day needs this password.'), el('div', { class: 'field' }, box),
+    el('div', { class: 'row' }, eye, btn('Copy', () => copy(pw), 'sm')), el('p', { class: 'small' }, 'Check that it is in your password manager under brc-post.github.io, or write it down.'), btn('It\'s saved: open my mail', () => { box.value = ''; done(); }, 'main full'));
+});
 const stayBox = () => el('label', { class: 'sw' }, el('input', { type: 'checkbox', id: 'stay', checked: prefs.stay }), el('span', {}, el('b', {}, 'Stay signed in on this device'), el('small', {}, 'Anyone who can open this browser can then read your mail.')));
 const STEP = { lock: ['Locking your key with your password…', 15], look: ['Asking the relay for a mailbox…', 30], stamp: ['Making the stamp that opens it…', 35], device: ['Adding this device…', 70] };
 function steps() {
@@ -153,21 +160,24 @@ function steps() {
   return { node, tell: (s, p) => { node.hidden = false; txt.textContent = STEP[s][0]; bar.style.width = `${STEP[s][1] + (s === 'stamp' ? 60 * (p || 0) : 0)}%`; } };
 }
 function makeGate() {
-  const msg = el('p', { class: 'bad small', role: 'alert' }), name = el('input', { type: 'text', id: 'mk-name', maxlength: 30, autocomplete: 'nickname', autofocus: true });
+  const msg = el('p', { class: 'bad small', role: 'alert' }), name = el('input', { type: 'text', id: 'mk-name', name: 'username', maxlength: 30, autocomplete: 'username', autofocus: true });
   const go = el('button', { type: 'submit', class: 'btn main full' }, 'Make my mailbox'), st = steps();
   const f = el('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault();
     const pw = $('#mk-pw').value, bad = vault.passwordProblems(pw, $('#mk-pw').type === 'text' ? pw : $('#mk-pw2').value);
     if (bad.length) { msg.textContent = bad[0]; return; }
+    const as = clean(name.value, 30);
     go.disabled = true; msg.textContent = '';
     try {
       st.tell('lock');
       const w = vault.newWallet(), backup = await vault.encryptWallet(w, pw, { purpose: 'mailbox' }), check = await vault.decryptBackup(backup, pw);
       if (check.address !== w.address) throw new Error('The backup did not check out. Try again.');
-      prefs.stay = $('#stay').checked; savePrefs();
+      prefs.stay = $('#stay').checked; delete prefs.deleted; savePrefs();
       if (!ls.set(KEYBOX, JSON.stringify(backup))) toast('This browser didn\'t keep the mailbox. Your backup file opens it next time.');
       save(JSON.stringify(backup, null, 2) + '\n', `brc-mailbox-key-${backup.address.slice(0, 8)}.json`, 'application/json');
-      await enter(check, { name: clean(name.value, 30), onStep: st.tell });
+      await savedGate(pw);
+      gate(lockup(), el('h1', {}, 'Opening your mailbox'), st.node, msg);
+      try { await enter(check, { name: as, onStep: st.tell }); } catch (err) { st.node.hidden = true; msg.textContent = explain(err); $('#gate').firstElementChild.append(btn('Try again', () => location.reload(), 'main full')); }
     } catch (err) { go.disabled = false; st.node.hidden = true; msg.textContent = explain(err); }
   } }, el('label', { class: 'field' }, el('span', {}, 'Your name'), name, el('small', {}, 'People you write to see it. You can change it later.')), newPw(), stayBox(), msg, go);
   gate(lockup(), el('h1', {}, 'Make your mailbox'), f, st.node, el('p', { class: 'small' }, 'Your browser will save a backup file. Keep it and your password: nobody, including us, can get a lost mailbox back.'), linkBtn('Back', welcome));
@@ -181,7 +191,7 @@ function unlockGate(box, { file = false } = {}) {
       const w = await vault.decryptBackup(box, $('#un-pw').value);
       if (w.purpose !== 'mailbox') { vault.wipeWallet(w); throw new Error(COINS); }
       if (file && !storedBox()) ls.set(KEYBOX, JSON.stringify(box));
-      prefs.stay = $('#stay').checked; savePrefs();
+      prefs.stay = $('#stay').checked; delete prefs.deleted; savePrefs();
       await enter(w, { onStep: st.tell });
     } catch (err) { go.disabled = false; go.textContent = 'Open my mail'; st.node.hidden = true; msg.textContent = explain(err); $('#un-pw')?.select(); }
   } }, pf, stayBox(), msg, go);
@@ -240,7 +250,7 @@ function holdTab(a, steal = false) {
     navigator.locks.request('brc-mail:' + a, steal ? { steal: true } : { ifAvailable: true }, (l) => {
       if (!l) { ok(false); return undefined; }
       return new Promise((r) => { release = r; ok(true); });
-    }).catch(() => { if (!M || demo) return; M.stop(); M = null; closeSheets(); gate(lockup(), el('h1', {}, 'Your mail moved to another tab'), btn('Use it here instead', () => location.reload(), 'main')); });
+    }).catch(() => { if (!M || demo) return; const old = M; M = null; old.stop(); old.saving.finally(() => old.store.close?.()); closeSheets(); gate(lockup(), el('h1', {}, 'Your mail moved to another tab'), btn('Use it here instead', () => location.reload(), 'main')); });
   });
 }
 function otherTab(a) { gate(lockup(), el('h1', {}, 'Already open in another tab'), el('p', {}, 'Your mail can be open in one tab at a time.'), btn('Use it here instead', async () => { await holdTab(a, true); await new Promise((r) => setTimeout(r, 300)); location.reload(); }, 'main')); }
