@@ -177,6 +177,7 @@ function strips() {
   if (M.problem === 'gone') strip('r', el('span', {}, 'The relay no longer has this mailbox. It may have been deleted from another device.'), el('div', { class: 'row' }, wipe));
   for (const a of M.self.alerts || []) strip('', el('span', {}, 'A new device opened your mailbox.'), a.n ? own(a.n, 'b') : null, el('span', {}, 'If this wasn\'t you, remove it now and make a new mailbox: someone has your key file and password.'),
     el('div', { class: 'row wrap' }, a.ask ? btn('It\'s me: send it my mail', async () => { try { await M.sendHistory(a.d); toast('Your mail is on its way to that device.'); } catch (e) { oops(e); } }, 'sm') : null, btn('It\'s me', () => M.quiet(a.d), 'sm'), btn('Remove it', async () => { try { await M.removeDevice(a.d); toast('Removed.'); } catch (e) { oops(e); } }, 'sm warn')));
+  if (M.self.missed) strip('', el('span', {}, 'Some mail didn\'t reach this device: too much was waiting, or it was away for over a month. Look on your other devices.'), el('div', { class: 'row' }, btn('OK', () => { M.self.missed = 0; M.saveSelf(); draw(); }, 'sm')));
   if (M.self.asked && Date.now() - M.self.asked < 7 * 86400000) strip('b', el('span', {}, 'This device is new here. Open BRC Mail on your other device and choose “send it my mail” to bring your messages over.'), el('div', { class: 'row' }, btn('Not needed', () => { M.self.asked = 0; M.saveSelf(); draw(); }, 'sm')));
   return out;
 }

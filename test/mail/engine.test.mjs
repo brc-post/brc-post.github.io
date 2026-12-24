@@ -88,10 +88,33 @@ await t('a friend\'s other friends keep writing while the pass changes', async (
 await t('a device that was taken off the list is no longer heard', async () => {
   const [P, Q] = await pair('Pru', 'Rex'), Q2 = await make('', Q.wallet); await until(() => Q.self.profile.devs.includes(Q2.dev.d), 'told at once', 9000);
   say(Q2, P.me, 'from my second one'); await until(() => texts(P, 'd:' + Q.me).includes('from my second one'), 'works while listed', 9000);
-  Q2.stopped = true; await Q.removeDevice(Q2.dev.d); await until(() => P.contact(Q.me).prof.devs.length === 1, 'friend hears of it', 9000);
+  Q2.stopped = true; await Q.removeDevice(Q2.dev.d); await until(() => P.contact(Q.me).prof.devs.length === 1, 'friend hears of it', 9000); clock += 180000;
   const n = P.msgs.size, send = async (to, p) => { { const it = await Q2.encrypt(to.me, p); await to.take(it.filter((x) => x.d === to.dev.d).map((x) => ({ id: M.hex(M.random(16)), e: x.e, at: now() }))); } };
   await send(P, { t: 'msg', id: M.hex(M.random(16)), x: 'ghost', ts: now() }); is(P.msgs.size, n, 'friends don\'t hear it');
   const had = Q.msgs.size; await send(Q, { t: 'sync', op: 'del', ids: [...Q.msgs.keys()] }); is(Q.msgs.size, had, 'my own device doesn\'t obey it');
+});
+await t('forged senders can\'t hold back real mail or cause lookups', async () => {
+  const [P, Q] = await pair('Paz', 'Rob'), [P2, S] = [P, await make('Sue')]; say(S, P.me, 'yo'); await until(() => P.contact(S.me), 'in'); P.accept(S.me); await until(() => S.passFor(P.me), 'pass', 9000); await sleep(400);
+  P2.stop(); P2.ws?.close?.(); const pass = Q.passFor(P.me);
+  for (let i = 0; i < 230; i++) { const e = M.b64(M.sealEnvelope(P.dev.ik.p, { a: S.me, d: M.hex(M.random(8)), s: 'ab'.repeat(16), r: M.b64(M.random(32)), n: 0, pn: 0 }, M.random(900))); await net.box(P.me).handle({ method: 'POST', path: '/send', query: {}, body: M.utf8(JSON.stringify({ items: [{ d: P.dev.d, e }], pass })), who: 'x' + (i % 20), host: 'relay.test', fullPath: '/', now: now() }).catch(() => {}); }
+  const waiting = net.box(P.me).db.keys('q').length; yes(waiting >= 200, 'forged mail waits: ' + waiting);
+  const m = say(Q, P.me, 'the real one'); await until(() => m.to[P.me] === 's', 'stored', 9000);
+  const real = net.fetch; let looks = 0; net.fetch = async (u, o) => { if (u.endsWith('/keys') && u.includes(S.me)) looks++; return real(u, o); };
+  await P.start(); await until(() => P.msgs.has(m.id), 'real mail arrives', 9000); net.fetch = real; yes(looks <= 2, 'lookups: ' + looks); await until(() => !net.box(P.me).db.keys('q').length, 'all cleared', 9000);
+});
+await t('mail sent before a device was removed still arrives', async () => {
+  const [P, Q] = await pair('Pio', 'Rey'), Q2 = await make('', Q.wallet); await until(() => Q.self.profile.devs.includes(Q2.dev.d), 'listed', 9000); say(Q2, P.me, 'first'); await until(() => texts(P, 'd:' + Q.me).includes('first'), 'known', 9000);
+  await sleep(400); P.stop(); P.ws?.close?.(); const m = say(Q2, P.me, 'sent just before'); await until(() => m.to[P.me] === 's', 'stored', 9000); Q2.stop(); await Q.removeDevice(Q2.dev.d); await P.peer(Q.me, { fresh: true }); is(P.contact(Q.me).prof.devs.length, 1);
+  await P.start(); await until(() => P.msgs.has(m.id), 'arrives', 9000);
+});
+await t('a failed check is tried again by itself', async () => {
+  const [P, Q] = await pair('Pax', 'Rog'), Q2 = await make('', Q.wallet), real = net.fetch; let k = 0; await sleep(400);
+  net.fetch = async (u, o) => { if (u.endsWith('/keys') && u.includes(Q.me) && k++ < 1) throw new Error('dropped'); return real(u, o); };
+  Q2.contacts.set(P.me, { ...(Q2.contacts.get(P.me) || { a: P.me, name: '', their: '' }), state: 'friend', pass: Q.passFor(P.me) }); const m = say(Q2, P.me, 'from my new one'); await until(() => P.msgs.has(m.id), 'arrives', 14000); net.fetch = real; yes(k >= 1, 'the drop happened');
+});
+await t('a device that was full is told it missed something', async () => {
+  const [P, Q] = await pair('Pim', 'Ros'), P2 = await make('', P.wallet), box = net.box(P.me); await sleep(300); const q = box.obj('m', 'queue'); q.d[P2.dev.d] = { n: M.LIMITS.queue, b: 0 }; box.set('m', 'queue', q);
+  await Q.peer(P.me, { fresh: true }); const m = say(Q, P.me, 'one copy'); await until(() => P.msgs.has(m.id), 'first device', 9000); await P2.poll(); await until(() => P2.self.missed >= 1, 'told', 9000);
 });
 await t('deleted messages aren\'t sent later', async () => {
   const [P, Q] = await pair('Peg', 'Ron'), real = net.fetch; net.fetch = async (u, o) => { if (u.endsWith('/send')) throw new Error('offline'); return real(u, o); };
@@ -99,7 +122,7 @@ await t('deleted messages aren\'t sent later', async () => {
   yes(!Q.msgs.has(m.id), 'the deleted one never left'); await P.saving; yes(!JSON.stringify(P.store.t).includes('never mind'), 'no copy kept');
 });
 await t('nothing is sent once saving has failed', async () => {
-  const [P, Q] = await pair('Pol', 'Rut'); P.store.commit = async () => { throw new Error('full'); }; const n = net.box(Q.me).obj('m', 'queue').seq; say(P, Q.me, 'x'); await until(() => P.problem === 'storage', 'noticed'); await sleep(500); is(net.box(Q.me).obj('m', 'queue').seq, n);
+  const [P, Q] = await pair('Pol', 'Rut'); await sleep(900); P.store.commit = async () => { throw new Error('full'); }; const n = net.box(Q.me).obj('m', 'queue').seq; say(P, Q.me, 'x'); await until(() => P.problem === 'storage', 'noticed'); await sleep(500); is(net.box(Q.me).obj('m', 'queue').seq, n);
 });
 await t('a sixth device can take over from the other five', async () => { const W = M.newWallet(); for (let i = 0; i < 5; i++) await make('Five', W); const store = new M.MemStore(), e = new M.Mail({ wallet: W, store, relays: [R], net, now, mine: async (...a) => M.mineStamp(...a) }); if (!(await e.open())) { await throws(() => e.join({}), 'devices'); await e.join({ replace: true }); } is(e.self.profile.devs, [e.dev.d]); });
 await t('one full device doesn\'t block the others, and a flood is capped', async () => {

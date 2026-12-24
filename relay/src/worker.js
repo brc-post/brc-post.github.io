@@ -24,6 +24,7 @@ export default {
     if (url.pathname === '/' || url.pathname === '/v1/info') return reply(200, { service: 'BRC Mail relay', version: VERSION, vapid: env.VAPID_PUBLIC || null, register: REGISTER_PRICE, limits: LIMITS, now: Date.now() });
     const nm = /^\/v1\/name\/([a-z0-9_]+)$/.exec(url.pathname);
     if (nm && req.method === 'GET') {
+      if (env.GATE && !(await env.GATE.limit({ key: await whoIs(req, env) })).success) return reply(429, { error: 'slow down' });
       if (!NAME_RULE.test(nm[1])) return reply(404, { error: 'no such name' });
       const r = await env.NAMES.get(env.NAMES.idFromName(nameSkeleton(nm[1]))).op('get', { name: nm[1] });
       return r.a ? reply(200, { a: r.a }) : reply(404, { error: 'no such name' });

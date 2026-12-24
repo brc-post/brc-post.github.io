@@ -494,7 +494,8 @@
 "Clear waiting files?": "清除等待中的文件？",
 "Files you haven't opened yet are lost. Ones you have opened stay on this device.": "还没打开的文件会丢失。已打开过的会留在这台设备上。",
 "Cleared.": "已清除。",
-"It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "它不会再收到邮件，好友也不会再收到它发的内容，它已有的内容会留在上面。如果它丢失或被盗，请改为新建一个信箱：它里面也有你的密钥。"
+"It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "它不会再收到邮件，好友也不会再收到它发的内容，它已有的内容会留在上面。如果它丢失或被盗，请改为新建一个信箱：它里面也有你的密钥。",
+"Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "有些邮件没有送到这台设备：等待的太多，或者它离线超过了一个月。请到你的其他设备上查看。"
 },
 "p": [
 [

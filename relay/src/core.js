@@ -225,7 +225,8 @@ export class MailboxCore {
     if (!room.some(Boolean)) return no(507, 'mailbox full');
     for (let i = 0; i < items.length; i++) {
       const id = hashes[i][1].slice(0, 32), { d, e } = items[i];
-      if (!room[i] || this.db.get('seen', id) != null) continue; // sent twice: once is enough
+      if (!room[i]) { this.set('miss', items[i].d, (this.obj('miss', items[i].d) || 0) + 1); continue; } // that device is told when it's back
+      if (this.db.get('seen', id) != null) continue; // sent twice: once is enough
       this.db.put('seen', id, '1', exp + 10 * DAY);
       const c = n.d[d] ||= { n: 0, b: 0 }; n.seq++; c.n++; c.b += e.length;
       const rec = { id, e, at: now, ...(free ? {} : { st: { ...stamp, h: hashes, p: p.price } }) };
@@ -243,21 +244,22 @@ export class MailboxCore {
     s.last = now; this.set('push', d, s);
     try { if (await this.push(s.url) === 'gone') this.db.del('push', d); } catch { /* the mail waits either way */ }
   }
-  mail({ d }, now) {
+  mail({ d, after = '' }, now) {
     if (!w.isDevice(d)) return no(400, 'bad device');
     const dev = this.obj('dev', d);
     if (dev && now - dev.seen > DAY / 4) { dev.seen = now; this.set('dev', d, dev); }
-    const out = []; let bytes = 0, more = false;
+    const out = []; let bytes = 0, more = false, last = '';
     for (const [k] of this.db.keys('q')) {
-      if (k.split('|')[1] !== d) continue;
+      if (k.split('|')[1] !== d || (after && k.split('|')[0] <= String(after))) continue;
       if (out.length >= 200 || bytes > 2e6) { more = true; break; }
       const v = this.db.get('q', k);
-      out.push(JSON.parse(v)); bytes += v.length;
+      out.push(JSON.parse(v)); bytes += v.length; last = k.split('|')[0];
     }
-    return json(200, { m: out, more, ver: this.profile().ver });
+    return json(200, { m: out, more, last, missed: this.obj('miss', d) || 0, ver: this.profile().ver });
   }
-  ack({ d, ids }, now) {
+  ack({ d, ids, missed }, now) {
     if (!w.isDevice(d) || !Array.isArray(ids)) return no(400, 'bad request');
+    if (missed) { const left = (this.obj('miss', d) || 0) - Math.max(0, Number(missed) || 0); if (left > 0) this.set('miss', d, left); else this.db.del('miss', d); }
     const set = new Set(ids.slice(0, 500));
     for (const [k] of this.db.keys('q')) { const [, dd, id] = k.split('|'); if (dd === d && set.has(id)) this.dropMail(k); }
     const dev = this.obj('dev', d);

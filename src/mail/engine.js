@@ -34,7 +34,7 @@ export class Mail {
     this.out = new Map(); this.seen = new Map(); this.drafts = new Map(); this.byConv = new Map();
     this.typing = new Map(); this.devs = new Map(); this.busy = new Set(); this.skew = 0; this.online = false; this.stopped = true;
     this.pendingRc = new Map(); this.sentLog = new Map(); this.saving = Promise.resolve(); this.stamping = new Map(); this.problem = null;
-    this.renew = new Set(); this.renewed = new Map(); this.batch = null; this.alias = new Map(); this.unlisted = new Map(); this.taking = Promise.resolve();
+    this.renew = new Set(); this.renewed = new Map(); this.batch = null; this.alias = new Map(); this.taking = Promise.resolve();
   }
 
   // ------------------------------------------------------------------ saving
@@ -173,7 +173,7 @@ export class Mail {
   async changeProfile(change) {
     let fix = {};
     for (let i = 0; i < 4; i++) {
-      const cur = this.self.profile, p = { ...cur, ...fix, ...change(cur), a: this.me, ver: cur.ver + 1, ts: this.now() };
+      const cur = this.self.profile, p = { ...cur, ...fix, ...change(cur), a: this.me, ver: cur.ver + 1, ts: Math.round(this.now() + this.skew) };
       const a = await this.call('PUT', this.me, '/profile', { auth: true, json: { profile: w.signRecord('profile', p, this.wallet) } });
       if (a.status === 200) { this.self.profile = p; this.self.known = p.devs; await this.saveSelf(); this.onChange('self'); return; }
       if (a.body?.error === 'name differs' && i < 2) { fix = { nm: String(a.body.name || '') }; continue; }
@@ -254,8 +254,10 @@ export class Mail {
     if (c) {
       const had = c.prof;
       if (c.prof && p.ver < c.prof.ver) return c.prof;
-      for (const d of c.prof?.devs || []) if (!p.devs.includes(d)) { this.sessions.delete(`${a}|${d}`); this.save(['sessions', `${a}|${d}`, null]); }
-      c.prof = { ver: p.ver, devs: p.devs, price: Number.isInteger(p.price) ? Math.min(p.price, w.MAX_PRICE) : w.PRICE.light, say: typeof p.nm === 'string' && w.NAME_RULE.test(p.nm) ? p.nm : '', nm: '' }; c.profAt = this.now();
+      // What a removed device sent before it was removed can still be on its way, so its keys are kept a month.
+      for (const d of c.prof?.devs || []) if (!p.devs.includes(d)) (c.gone ??= {})[d] = Number.isFinite(p.ts) ? Math.min(p.ts, this.now() + this.skew) : this.now();
+      for (const [d, at] of Object.entries(c.gone || {})) if (p.devs.includes(d) || this.now() - at > 31 * DAY) { delete c.gone[d]; if (!p.devs.includes(d)) { this.sessions.delete(`${a}|${d}`); this.save(['sessions', `${a}|${d}`, null]); } }
+      c.prof = { ver: p.ver, ts: Number.isFinite(p.ts) ? Math.min(p.ts, this.now() + this.skew) : 0, devs: p.devs, price: Number.isInteger(p.price) ? Math.min(p.price, w.MAX_PRICE) : w.PRICE.light, say: typeof p.nm === 'string' && w.NAME_RULE.test(p.nm) ? p.nm : '', nm: '' }; c.profAt = this.now();
       if (c.prof.say && c.prof.say === had?.nm) c.prof.nm = had.nm;
       this.saveContact(c);
       if (c.prof.say && (!c.prof.nm || this.now() - (c.nmAt || 0) > DAY)) { c.nmAt = this.now(); this.holdsName(a, c.prof.say); }
@@ -288,7 +290,7 @@ export class Mail {
       // The new pass works before anyone hears of it, and the old one stops last: friends are never locked out.
       const old = this.self.profile.pn || 0, next = old + 1, put = async (json) => { const a = await this.call('PUT', this.me, '/passes', { auth: true, json }); if (a.status !== 200) throw new MailError('busy'); };
       await put({ add: [this.passHash(this.passOf(next))] });
-      await this.changeProfile(() => ({ pn: next }));
+      await this.changeProfile((p) => ({ pn: Math.max(p.pn || 0, next) }));
       await put({ del: [next - 1, next - 2, next - 3].filter((n) => n >= 0).map((n) => this.passHash(this.passOf(n))) });
       this.self.needPass = 0; await this.saveSelf();
     } finally { this.rotating = false; }
@@ -621,31 +623,38 @@ export class Mail {
   setOnline(v) { if (this.online !== v) { this.online = v; if (v) for (const o of this.out.values()) if (!o.failed) o.next = 0; this.onChange('online'); } }
   async poll() {
     if (this.polling || this.stopped) return; this.polling = true;
-    try { for (let i = 0; i < 50; i++) { const res = await this.call('GET', this.me, `/mail?d=${this.dev.d}`, { auth: true }); if (res.status !== 200) { if (res.status === 404) { this.problem = 'gone'; this.onChange('problem'); } break; } if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf(); if (this.stopped) break; if (res.body.m.length) await this.take(res.body.m); if (!res.body.more) break; } }
+    let after = '';
+    try { for (let i = 0; i < 50; i++) { const res = await this.call('GET', this.me, `/mail?d=${this.dev.d}${after && '&after=' + after}`, { auth: true }); if (res.status !== 200) { if (res.status === 404) { this.problem = 'gone'; this.onChange('problem'); } break; } if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf(); if (this.stopped) break; if (res.body.m.length) await this.take(res.body.m); if (res.body.missed) { this.self.missed = (this.self.missed || 0) + res.body.missed; await this.saveSelf(); this.onChange('self'); this.call('POST', this.me, '/ack', { auth: true, json: { d: this.dev.d, ids: [], missed: res.body.missed } }).catch(() => {}); } if (!res.body.more || !/^\d+$/.test(res.body.last || '')) break; after = res.body.last; } }
     catch { /* offline: the live connection keeps trying */ } finally { this.polling = false; }
   }
+  /** Something couldn't be checked: ask for it again soon, without waiting for a new connection. */
+  lookLater() { if (this.laterTimer || this.stopped) return; this.laterWait = Math.min((this.laterWait || 2500) * 2, 300000); this.laterTimer = setTimeout(() => { this.laterTimer = null; this.poll().then(() => { if (!this.laterTimer) this.laterWait = 0; }); }, this.laterWait); this.laterTimer.unref?.(); }
   /** Open what arrived, save it, and only then tell the relay it can let go. */
   take(list) { const p = this.taking.then(() => this.takeNow(list)); this.taking = p.catch(() => {}); return p; }
-  /** Is the device this came from still on its owner's signed list? 'later' when that can't be checked now. */
+  /**
+   * Was the device this came from on its owner's signed list? 'later' when that can't be found out now.
+   * Anyone can write any sender on an envelope, so nothing is looked up for a message that doesn't open.
+   */
   async listed(it) {
-    let head; try { head = r.openEnvelope(this.dev, w.unb64(it.e)).head; } catch { return true; } // not for me to open: openOne deals with it
-    const { a, d } = head, k = `${a}|${d}`;
+    let head, box; try { ({ head, box } = r.openEnvelope(this.dev, w.unb64(it.e))); } catch { return true; } // not for me to open: openOne deals with it
+    const { a, d } = head, own = a === this.me, c = own ? null : this.contacts.get(a);
+    if (!own && (!c?.prof || !['friend', 'out', 'group'].includes(c.state))) return true;
+    if ((own ? this.self.profile : c.prof).devs.includes(d)) { if (c && this.now() - (c.profAt || 0) > DAY && this.online) { c.profAt = this.now(); this.peer(a, { fresh: true }).catch(() => {}); } return true; }
+    const got = Number.isFinite(it.at) ? it.at : this.now() + this.skew;
+    if (!own && c.gone?.[d]) return got <= c.gone[d] + 120000; // sent before its owner took it off the list
+    try { r.decryptFrom(this.dev, this.sessions.get(`${a}|${d}`) || [], head, box); } catch { return false; }
     try {
-      if (a === this.me) { if (!this.self.profile.devs.includes(d)) await this.refreshSelf(); return this.self.profile.devs.includes(d); }
-      const c = this.contacts.get(a);
-      if (!c?.prof || !['friend', 'out', 'group'].includes(c.state)) return true;
-      if (c.prof.devs.includes(d)) { if (this.now() - (c.profAt || 0) > DAY && this.online) { c.profAt = this.now(); this.peer(a, { fresh: true }).catch(() => {}); } return true; }
-      if (this.now() - (this.unlisted.get(k) || 0) < 600000) return false;
-      const p = await this.peer(a, { fresh: true });
-      if (p.devs.includes(d)) return true;
-      this.unlisted.set(k, this.now()); return false;
+      if (own) { await this.refreshSelf(); return this.self.profile.devs.includes(d); }
+      // One look is enough for everything that reached the relay before it.
+      const p = (c.profAt || 0) + this.skew > got + 5000 ? c.prof : await this.peer(a, { fresh: true });
+      return p.devs.includes(d) || got <= (c.gone?.[d] || p.ts || 0) + 120000;
     } catch (e) { return e.code === 'nomail' ? true : 'later'; }
   }
   async takeNow(list) {
     const ids = [];
     for (const it of list) {
       if (typeof it?.id !== 'string' || typeof it.e !== 'string' || this.problem === 'storage') continue;
-      if (!this.seen.has(it.id)) { const ok = await this.listed(it); if (ok === 'later') continue; if (!ok) { this.seen.set(it.id, this.now()); this.save(['seen', it.id, this.now()]); } }
+      if (!this.seen.has(it.id)) { const ok = await this.listed(it); if (ok === 'later') { this.lookLater(); continue; } if (!ok) { this.seen.set(it.id, this.now()); this.save(['seen', it.id, this.now()]); } }
       ids.push(it.id);
       if (this.seen.has(it.id)) continue;
       // The message, its used-up key and "seen" are saved together, so a crash can't leave one without the others.

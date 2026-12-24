@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HxLLV26WZekDlpgWKPQQK3w8Dh36KA1M7nyN5k/14mQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TV0U6fwie0XxAn7VSoHF9USa5lcHQjQRE6+DWIN46Ec='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -171,7 +171,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0-test.3, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.0-test.4, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -7226,7 +7226,8 @@ zoo`.split("\n");
       "Clear waiting files?": "\u6E05\u9664\u7B49\u5F85\u4E2D\u7684\u6587\u4EF6\uFF1F",
       "Files you haven't opened yet are lost. Ones you have opened stay on this device.": "\u8FD8\u6CA1\u6253\u5F00\u7684\u6587\u4EF6\u4F1A\u4E22\u5931\u3002\u5DF2\u6253\u5F00\u8FC7\u7684\u4F1A\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002",
       "Cleared.": "\u5DF2\u6E05\u9664\u3002",
-      "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u90AE\u4EF6\uFF0C\u597D\u53CB\u4E5F\u4E0D\u4F1A\u518D\u6536\u5230\u5B83\u53D1\u7684\u5185\u5BB9\uFF0C\u5B83\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u7559\u5728\u4E0A\u9762\u3002\u5982\u679C\u5B83\u4E22\u5931\u6216\u88AB\u76D7\uFF0C\u8BF7\u6539\u4E3A\u65B0\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u5B83\u91CC\u9762\u4E5F\u6709\u4F60\u7684\u5BC6\u94A5\u3002"
+      "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u90AE\u4EF6\uFF0C\u597D\u53CB\u4E5F\u4E0D\u4F1A\u518D\u6536\u5230\u5B83\u53D1\u7684\u5185\u5BB9\uFF0C\u5B83\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u7559\u5728\u4E0A\u9762\u3002\u5982\u679C\u5B83\u4E22\u5931\u6216\u88AB\u76D7\uFF0C\u8BF7\u6539\u4E3A\u65B0\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u5B83\u91CC\u9762\u4E5F\u6709\u4F60\u7684\u5BC6\u94A5\u3002",
+      "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "\u6709\u4E9B\u90AE\u4EF6\u6CA1\u6709\u9001\u5230\u8FD9\u53F0\u8BBE\u5907\uFF1A\u7B49\u5F85\u7684\u592A\u591A\uFF0C\u6216\u8005\u5B83\u79BB\u7EBF\u8D85\u8FC7\u4E86\u4E00\u4E2A\u6708\u3002\u8BF7\u5230\u4F60\u7684\u5176\u4ED6\u8BBE\u5907\u4E0A\u67E5\u770B\u3002"
     },
     p: [
       [
@@ -10912,7 +10913,6 @@ ${body}`);
       this.renewed = /* @__PURE__ */ new Map();
       this.batch = null;
       this.alias = /* @__PURE__ */ new Map();
-      this.unlisted = /* @__PURE__ */ new Map();
       this.taking = Promise.resolve();
     }
     // ------------------------------------------------------------------ saving
@@ -11197,7 +11197,7 @@ ${body}`);
     async changeProfile(change) {
       let fix = {};
       for (let i = 0; i < 4; i++) {
-        const cur = this.self.profile, p = { ...cur, ...fix, ...change(cur), a: this.me, ver: cur.ver + 1, ts: this.now() };
+        const cur = this.self.profile, p = { ...cur, ...fix, ...change(cur), a: this.me, ver: cur.ver + 1, ts: Math.round(this.now() + this.skew) };
         const a = await this.call("PUT", this.me, "/profile", { auth: true, json: { profile: signRecord("profile", p, this.wallet) } });
         if (a.status === 200) {
           this.self.profile = p;
@@ -11355,11 +11355,15 @@ ${body}`);
       if (c) {
         const had = c.prof;
         if (c.prof && p.ver < c.prof.ver) return c.prof;
-        for (const d of c.prof?.devs || []) if (!p.devs.includes(d)) {
-          this.sessions.delete(`${a}|${d}`);
-          this.save(["sessions", `${a}|${d}`, null]);
+        for (const d of c.prof?.devs || []) if (!p.devs.includes(d)) (c.gone ??= {})[d] = Number.isFinite(p.ts) ? Math.min(p.ts, this.now() + this.skew) : this.now();
+        for (const [d, at] of Object.entries(c.gone || {})) if (p.devs.includes(d) || this.now() - at > 31 * DAY) {
+          delete c.gone[d];
+          if (!p.devs.includes(d)) {
+            this.sessions.delete(`${a}|${d}`);
+            this.save(["sessions", `${a}|${d}`, null]);
+          }
         }
-        c.prof = { ver: p.ver, devs: p.devs, price: Number.isInteger(p.price) ? Math.min(p.price, MAX_PRICE) : PRICE.light, say: typeof p.nm === "string" && NAME_RULE.test(p.nm) ? p.nm : "", nm: "" };
+        c.prof = { ver: p.ver, ts: Number.isFinite(p.ts) ? Math.min(p.ts, this.now() + this.skew) : 0, devs: p.devs, price: Number.isInteger(p.price) ? Math.min(p.price, MAX_PRICE) : PRICE.light, say: typeof p.nm === "string" && NAME_RULE.test(p.nm) ? p.nm : "", nm: "" };
         c.profAt = this.now();
         if (c.prof.say && c.prof.say === had?.nm) c.prof.nm = had.nm;
         this.saveContact(c);
@@ -11432,7 +11436,7 @@ ${body}`);
           if (a.status !== 200) throw new MailError("busy");
         };
         await put({ add: [this.passHash(this.passOf(next))] });
-        await this.changeProfile(() => ({ pn: next }));
+        await this.changeProfile((p) => ({ pn: Math.max(p.pn || 0, next) }));
         await put({ del: [next - 1, next - 2, next - 3].filter((n) => n >= 0).map((n) => this.passHash(this.passOf(n))) });
         this.self.needPass = 0;
         await this.saveSelf();
@@ -12182,9 +12186,10 @@ ${body}`);
     async poll() {
       if (this.polling || this.stopped) return;
       this.polling = true;
+      let after = "";
       try {
         for (let i = 0; i < 50; i++) {
-          const res = await this.call("GET", this.me, `/mail?d=${this.dev.d}`, { auth: true });
+          const res = await this.call("GET", this.me, `/mail?d=${this.dev.d}${after && "&after=" + after}`, { auth: true });
           if (res.status !== 200) {
             if (res.status === 404) {
               this.problem = "gone";
@@ -12195,12 +12200,32 @@ ${body}`);
           if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf();
           if (this.stopped) break;
           if (res.body.m.length) await this.take(res.body.m);
-          if (!res.body.more) break;
+          if (res.body.missed) {
+            this.self.missed = (this.self.missed || 0) + res.body.missed;
+            await this.saveSelf();
+            this.onChange("self");
+            this.call("POST", this.me, "/ack", { auth: true, json: { d: this.dev.d, ids: [], missed: res.body.missed } }).catch(() => {
+            });
+          }
+          if (!res.body.more || !/^\d+$/.test(res.body.last || "")) break;
+          after = res.body.last;
         }
       } catch {
       } finally {
         this.polling = false;
       }
+    }
+    /** Something couldn't be checked: ask for it again soon, without waiting for a new connection. */
+    lookLater() {
+      if (this.laterTimer || this.stopped) return;
+      this.laterWait = Math.min((this.laterWait || 2500) * 2, 3e5);
+      this.laterTimer = setTimeout(() => {
+        this.laterTimer = null;
+        this.poll().then(() => {
+          if (!this.laterTimer) this.laterWait = 0;
+        });
+      }, this.laterWait);
+      this.laterTimer.unref?.();
     }
     /** Open what arrived, save it, and only then tell the relay it can let go. */
     take(list) {
@@ -12209,35 +12234,41 @@ ${body}`);
       });
       return p;
     }
-    /** Is the device this came from still on its owner's signed list? 'later' when that can't be checked now. */
+    /**
+     * Was the device this came from on its owner's signed list? 'later' when that can't be found out now.
+     * Anyone can write any sender on an envelope, so nothing is looked up for a message that doesn't open.
+     */
     async listed(it) {
-      let head;
+      let head, box;
       try {
-        head = openEnvelope(this.dev, unb64(it.e)).head;
+        ({ head, box } = openEnvelope(this.dev, unb64(it.e)));
       } catch {
         return true;
       }
-      const { a, d } = head, k = `${a}|${d}`;
+      const { a, d } = head, own2 = a === this.me, c = own2 ? null : this.contacts.get(a);
+      if (!own2 && (!c?.prof || !["friend", "out", "group"].includes(c.state))) return true;
+      if ((own2 ? this.self.profile : c.prof).devs.includes(d)) {
+        if (c && this.now() - (c.profAt || 0) > DAY && this.online) {
+          c.profAt = this.now();
+          this.peer(a, { fresh: true }).catch(() => {
+          });
+        }
+        return true;
+      }
+      const got = Number.isFinite(it.at) ? it.at : this.now() + this.skew;
+      if (!own2 && c.gone?.[d]) return got <= c.gone[d] + 12e4;
       try {
-        if (a === this.me) {
-          if (!this.self.profile.devs.includes(d)) await this.refreshSelf();
+        decryptFrom(this.dev, this.sessions.get(`${a}|${d}`) || [], head, box);
+      } catch {
+        return false;
+      }
+      try {
+        if (own2) {
+          await this.refreshSelf();
           return this.self.profile.devs.includes(d);
         }
-        const c = this.contacts.get(a);
-        if (!c?.prof || !["friend", "out", "group"].includes(c.state)) return true;
-        if (c.prof.devs.includes(d)) {
-          if (this.now() - (c.profAt || 0) > DAY && this.online) {
-            c.profAt = this.now();
-            this.peer(a, { fresh: true }).catch(() => {
-            });
-          }
-          return true;
-        }
-        if (this.now() - (this.unlisted.get(k) || 0) < 6e5) return false;
-        const p = await this.peer(a, { fresh: true });
-        if (p.devs.includes(d)) return true;
-        this.unlisted.set(k, this.now());
-        return false;
+        const p = (c.profAt || 0) + this.skew > got + 5e3 ? c.prof : await this.peer(a, { fresh: true });
+        return p.devs.includes(d) || got <= (c.gone?.[d] || p.ts || 0) + 12e4;
       } catch (e) {
         return e.code === "nomail" ? true : "later";
       }
@@ -12248,7 +12279,10 @@ ${body}`);
         if (typeof it?.id !== "string" || typeof it.e !== "string" || this.problem === "storage") continue;
         if (!this.seen.has(it.id)) {
           const ok = await this.listed(it);
-          if (ok === "later") continue;
+          if (ok === "later") {
+            this.lookLater();
+            continue;
+          }
           if (!ok) {
             this.seen.set(it.id, this.now());
             this.save(["seen", it.id, this.now()]);
@@ -13056,7 +13090,11 @@ ${body}`);
       if (!room.some(Boolean)) return no(507, "mailbox full");
       for (let i = 0; i < items.length; i++) {
         const id = hashes[i][1].slice(0, 32), { d, e } = items[i];
-        if (!room[i] || this.db.get("seen", id) != null) continue;
+        if (!room[i]) {
+          this.set("miss", items[i].d, (this.obj("miss", items[i].d) || 0) + 1);
+          continue;
+        }
+        if (this.db.get("seen", id) != null) continue;
         this.db.put("seen", id, "1", exp + 10 * DAY2);
         const c = n.d[d] ||= { n: 0, b: 0 };
         n.seq++;
@@ -13084,7 +13122,7 @@ ${body}`);
       } catch {
       }
     }
-    mail({ d }, now) {
+    mail({ d, after = "" }, now) {
       if (!isDevice(d)) return no(400, "bad device");
       const dev = this.obj("dev", d);
       if (dev && now - dev.seen > DAY2 / 4) {
@@ -13092,9 +13130,9 @@ ${body}`);
         this.set("dev", d, dev);
       }
       const out = [];
-      let bytes = 0, more = false;
+      let bytes = 0, more = false, last = "";
       for (const [k] of this.db.keys("q")) {
-        if (k.split("|")[1] !== d) continue;
+        if (k.split("|")[1] !== d || after && k.split("|")[0] <= String(after)) continue;
         if (out.length >= 200 || bytes > 2e6) {
           more = true;
           break;
@@ -13102,11 +13140,17 @@ ${body}`);
         const v = this.db.get("q", k);
         out.push(JSON.parse(v));
         bytes += v.length;
+        last = k.split("|")[0];
       }
-      return json(200, { m: out, more, ver: this.profile().ver });
+      return json(200, { m: out, more, last, missed: this.obj("miss", d) || 0, ver: this.profile().ver });
     }
-    ack({ d, ids }, now) {
+    ack({ d, ids, missed }, now) {
       if (!isDevice(d) || !Array.isArray(ids)) return no(400, "bad request");
+      if (missed) {
+        const left = (this.obj("miss", d) || 0) - Math.max(0, Number(missed) || 0);
+        if (left > 0) this.set("miss", d, left);
+        else this.db.del("miss", d);
+      }
       const set = new Set(ids.slice(0, 500));
       for (const [k] of this.db.keys("q")) {
         const [, dd, id] = k.split("|");
@@ -14643,6 +14687,11 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
         }
       }, "sm warn"))
     );
+    if (M2.self.missed) strip("", el("span", {}, "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices."), el("div", { class: "row" }, btn("OK", () => {
+      M2.self.missed = 0;
+      M2.saveSelf();
+      draw();
+    }, "sm")));
     if (M2.self.asked && Date.now() - M2.self.asked < 7 * 864e5) strip("b", el("span", {}, "This device is new here. Open BRC Mail on your other device and choose \u201Csend it my mail\u201D to bring your messages over."), el("div", { class: "row" }, btn("Not needed", () => {
       M2.self.asked = 0;
       M2.saveSelf();
@@ -16026,7 +16075,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.3 \xB7 ", el("span", { class: "mono" }, "3e1bd124"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.4 \xB7 ", el("span", { class: "mono" }, "c3083c8b"))
     ];
   }
   function delMailbox() {
