@@ -74,9 +74,12 @@ Code: src/pass-core.js. Tests: test/pass.test.mjs (includes a second reading of
 the format with Node's own scrypt).
 
 Links: https://brc-post.github.io/#words=, #letter= and #signed= carry the
-letter or signed message after the #, which browsers never send to a server.
+letter or signed message after the #, which a browser doesn't send to the site.
+Whatever carries the link (a chat, an email) does have a copy of the locked
+letter, and so may the browser's history, or a service that syncs it.
 Base64url; #letter= is the 32-byte mailbox address, then the sealed payload.
-The page takes it out of the address bar as soon as it is read. #to=<address>
+The page takes it out of the address bar as soon as it is read, but can't take
+it out of the history. #to=<address>
 starts a letter to a mailbox.
 Limit: no forward secrecy. If a wallet key leaks, past notes to it can be read.
 

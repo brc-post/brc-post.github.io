@@ -204,7 +204,9 @@ function nameFor(address) {
     if (address === testWallets.bob.address) return 'test mailbox Bob';
   }
   if (wallet && !testWallets && address === wallet.address) return 'your mailbox';
-  return personName(address);
+  // In quotes, so a name you gave never reads like one of BRC Post's own.
+  const mine = personName(address);
+  return mine ? `“${mine}”` : '';
 }
 
 function forgetEverything() {
@@ -527,12 +529,13 @@ $('#btn-remove').addEventListener('click', () => {
     removeAsked = true;
     removeAddr = stored ? stored.address : null;
     if (stored) saveBackupFile(stored);
-    say('#unlock-msg', `Remove this mailbox from this device? First, check your downloads for ${stored ? backupName(stored) : 'its backup file'}: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.`, 'warn');
+    say('#unlock-msg', `Remove this mailbox from this device? First, check your downloads for ${stored ? backupName(stored) : 'its backup file'}: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again. The names of people you know are removed too.`, 'warn');
     return;
   }
   removeAsked = false;
   lockMailbox();
   forgetStored();
+  people = []; savePeople(); renderPeople();   // who you write to goes with the mailbox
   say('#unlock-msg', '');
   renderWallet();
 });
@@ -700,7 +703,7 @@ function show(name) {
   if (prev === name) return;
   current = name;
   // An opened words letter doesn't stay on the page once you leave it.
-  if (prev === 'words' && !$('#wl-out').hidden) hideWordsLetter();
+  if (prev === 'words') hideWordsLetter();
   for (const [n, sel] of Object.entries(SCREENS)) $(sel).hidden = n !== name;
   const screen = $(SCREENS[name]);
   document.body.classList.remove('intro', 'returning');
@@ -1963,6 +1966,7 @@ $('#keep').addEventListener('submit', (e) => {
   e.preventDefault();
   const n = cleanName($('#keep-name').value);
   if (!n) { $('#keep-name').focus(); return; }
+  if (/brc\s*(works|post|vault|pulse)/i.test(n) || known.OFFICIAL.some((o) => o.name.toLowerCase() === n.toLowerCase())) { say('#seal-to-note', "That name could be mistaken for one of BRC Post's own. Pick another.", 'warn'); return; }
   let a; try { a = seal.parseAddress($('#seal-to').value); } catch { return; }
   people = [...people.filter((p) => p.a !== a), { a, n }].slice(-100);
   const ok = savePeople();
@@ -1984,14 +1988,19 @@ function setSealMode(m) {
 for (const b of $$('#seal-mode button')) b.addEventListener('click', () => setSealMode(b.dataset.mode));
 
 let wordsLink = '';
+// scrypt keeps the page busy while it runs, so let "Locking…" or "Opening…" show first.
+const painted = () => new Promise((r) => setTimeout(r, 40));
 let lockRun = 0;
 function clearWordsOut() { lockRun++; wordsLink = ''; $('#words-link').textContent = ''; $('#words-show').textContent = ''; $('#words-out').hidden = true; $('#words-qr').hidden = true; $('#words-qr').replaceChildren(); $('#btn-words-qr').setAttribute('aria-expanded', 'false'); }
 async function lockWithWords() {
   clearWordsOut();
   const mine = lockRun, btn = $('#btn-seal'), words = pass.makeWords();
   btn.disabled = true; btn.textContent = 'Locking…';
+  const text = $('#seal-text').value;
+  await painted();
   try {
-    const L = await pass.lockWithWords($('#seal-text').value, words);
+    if (mine !== lockRun) return;
+    const L = await pass.lockWithWords(text, words);
     if (mine !== lockRun) return;
     wordsLink = L.link;
     $('#words-link').textContent = L.link; $('#words-show').textContent = words.join(' ');
@@ -2002,7 +2011,7 @@ async function lockWithWords() {
     if (mine === lockRun) { say('#seal-msg', e.message, 'bad'); play($('#seal-msg'), 'anim-shake'); }
   } finally { btn.disabled = false; btn.textContent = sealMode === 'words' ? 'Lock the letter' : 'Seal the letter'; }
 }
-$('#seal-text').addEventListener('input', () => { if (!$('#words-out').hidden) clearWordsOut(); });
+$('#seal-text').addEventListener('input', clearWordsOut);   // also cancels a lock still running on the old text
 async function copyLink(btn, text) {
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch { /* clipboard blocked */ }
@@ -2038,7 +2047,9 @@ $('#wl-form').addEventListener('submit', async (e) => {
   if (problem) { say('#wl-msg', problem, 'bad'); play($('#wl-msg'), 'anim-shake'); return; }
   const btn = $('#btn-wl-open'), mine = ++openRun;
   btn.disabled = true; btn.textContent = 'Opening…';
+  await painted();
   try {
+    if (mine !== openRun) return;
     const o = await pass.openWithWords(wordsLetter, words);
     if (mine !== openRun) return;
     $('#wl-text').textContent = o.message; $('#wl-words').value = ''; $('#wl-form').hidden = true; $('#wl-out').hidden = false;

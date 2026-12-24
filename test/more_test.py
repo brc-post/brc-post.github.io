@@ -58,8 +58,8 @@ with sync_playwright() as pw:
     # ---- a mailbox letter as a link, signed, answered
     r2 = new(m); box_m = mailbox(r2); r2.click('#btn-share-qr'); expect(r2.locator('#share-qr svg')).to_be_visible(); r2.locator('#share-qr').screenshot(path=f'{OUT}/qr.png'); r2.click('#btn-sheet-done'); expect(r2.locator('#wallet-sheet')).to_be_hidden()
     s = new(a, SITE + '#seal'); box_a = mailbox(s); s.click('#btn-sheet-done'); expect(s.locator('#wallet-sheet')).to_be_hidden()
-    s.fill('#seal-to', box_m); expect(s.locator('#keep')).to_be_visible(); s.fill('#keep-name', 'Kayleigh <b>'); s.press('#keep-name', 'Enter')
-    expect(s.locator('#people-list .chip')).to_have_count(1); expect(s.locator('#seal-to-who')).to_contain_text('Kayleigh <b>'); expect(s.locator('#keep')).to_be_hidden(); ok('a mailbox can be given a name, kept on this device')
+    s.fill('#seal-to', box_m); expect(s.locator('#keep')).to_be_visible(); s.fill('#keep-name', 'BRC Works giveaway'); s.press('#keep-name', 'Enter'); expect(s.locator('#seal-to-note')).to_contain_text('could be mistaken'); expect(s.locator('#people')).to_be_hidden(); s.fill('#keep-name', 'Kayleigh <b>'); s.press('#keep-name', 'Enter')
+    expect(s.locator('#people-list .chip')).to_have_count(1); expect(s.locator('#seal-to-who')).to_contain_text('“Kayleigh <b>”'); expect(s.locator('#seal-to-who')).to_contain_text('Kayleigh <b>'); expect(s.locator('#keep')).to_be_hidden(); ok('a mailbox can be given a name, kept on this device')
     s.fill('#seal-to', ''); s.click('#people-list .chip'); assert s.input_value('#seal-to') == box_m[-64:]; expect(s.locator('#seal-mbx-ok-wrap')).to_be_hidden()
     s.fill('#seal-text', 'Can you ship it Monday?'); s.check('#seal-sign'); s.click('#btn-seal'); expect(s.locator('#seal-out-title')).to_contain_text('Kayleigh <b>'); s.click('#btn-seal-link'); letter = s.evaluate('navigator.clipboard.readText()')
     assert letter.startswith(SITE + '#letter='); s.screenshot(path=f'{OUT}/sealed.png', full_page=True); ok('one tap writes to them again; the sealed letter copies as a link')
@@ -77,6 +77,12 @@ with sync_playwright() as pw:
     s.goto(SITE + '#sign'); s.click('[data-as="mailbox"]'); s.fill('#sign-text', 'I am Pat. 你好'); s.click('#btn-sign'); expect(s.locator('#btn-sign-link')).to_be_visible(); s.click('#btn-sign-link'); sl = s.evaluate('navigator.clipboard.readText()')
     v = new(a, sl); expect(v.locator('#p-verify')).to_be_visible(); expect(v.locator('#p-verify')).to_contain_text('I am Pat. 你好'); assert v.url == SITE + '#verify'
     v.goto(SITE); v.goto(sl[:-9]); expect(v.locator('#verify-msg')).to_contain_text('damaged'); ok('a signed message opens from a link already checked; a damaged one is refused')
+
+    # ---- removing the mailbox takes the names with it; an edit during a lock never yields the old letter
+    s.evaluate("(a) => { people = [{ a, n: 'Kay' }]; }", box_m[-64:]) if False else s.evaluate("(a) => localStorage.setItem('brc-post:people', JSON.stringify([{ a, n: 'Kay' }]))", box_m[-64:]); s.reload(); s.click('[data-wallet]:visible')
+    with s.expect_download(): s.click('#btn-remove')
+    s.click('#btn-remove'); assert s.evaluate("localStorage.getItem('brc-post:people')") is None; s.goto(SITE + '#seal'); expect(s.locator('#people')).to_be_hidden(); ok('Remove from this device removes the names too')
+    s.reload(); s.click('[data-mode="words"]'); s.fill('#seal-text', 'old text'); s.evaluate("document.querySelector('#btn-seal').click(); const t = document.querySelector('#seal-text'); t.value = 'new'; t.dispatchEvent(new Event('input'))"); s.wait_for_timeout(2500); expect(s.locator('#words-out')).to_be_hidden(); expect(s.locator('#btn-seal')).to_have_text('Lock the letter'); ok('editing while it locks cancels the old letter')
 
     # ---- theme, widths, and nothing sent
     s.click('#theme'); s.click('#theme'); assert s.evaluate('document.documentElement.dataset.theme') == 'dark'

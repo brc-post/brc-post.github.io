@@ -12,10 +12,12 @@ Test builds carry "-test.N" and are never published.
     is unchanged.
   - Letters and signed messages travel as a link. "Copy as a link" is now the
     main button; the block of text is still there, one tap away. The letter
-    sits after the #, which no server ever receives, and leaves the address
-    bar as soon as it is read. Links can be pasted on the first page too.
+    sits after the #, which browsers don't send to the site, and leaves the
+    address bar as soon as it is read (it can stay in the browser's history).
+    Links can be pasted on the first page too.
   - People you know: give a mailbox a name, then write to it with one tap. The
-    name shows on letters that come from it. On this device only.
+    name shows on letters that come from it. On this device only, and removed
+    with the mailbox.
   - Write back: a signed letter can be answered straight from where it opened.
   - QR codes for your mailbox link and for a letter's link.
   - Light and dark. Follows your device, or choose with the button at the top;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vIYcn5X/dwz5ZXhbs5i08IOsTHSeYtVLdxuJLWdO7x4='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ZCV0Mz8bVOIWk2Y3/EARQRly8R1hhGqn32myc2KSSQ='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -684,7 +684,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <label class="check" id="seal-link-ok-wrap" hidden><input type="checkbox" id="seal-link-ok"><span>I checked this link on <strong>BRC Pulse → Check it</strong>, and it says the coin address made it. (An unchecked link could send this letter to someone pretending to be them.)</span></label>
         <div class="chips" id="seal-quick" hidden><button type="button" class="chip" data-to="alice">Alice's address</button><button type="button" class="chip" data-to="bob">Bob's address</button></div>
         <div class="people" id="people" hidden><span class="people-h">People you know <button type="button" class="linkish" id="people-edit">Edit</button></span><div class="chips" id="people-list"></div></div>
-        <form class="keep" id="keep" autocomplete="off" hidden><input id="keep-name" type="text" maxlength="30" placeholder="Their name" aria-label="Their name"><button type="submit" class="btn btn-secondary btn-small">Remember them</button><span class="field-help">On this device only.</span></form>
+        <form class="keep" id="keep" autocomplete="off" hidden><input id="keep-name" type="text" maxlength="30" placeholder="Their name" aria-label="Their name"><button type="submit" class="btn btn-secondary btn-small">Remember them</button><span class="field-help">On this device only. Anyone who uses it can see the names.</span></form>
         </div>
         <label class="field"><span>Letter <span class="count" id="seal-count"></span></span><textarea id="seal-text" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Hi, I saw your address found a lot of blocks today. Would you consider…"></textarea></label>
         <label class="check" id="seal-sign-wrap" aria-disabled="true"><input type="checkbox" id="seal-sign" disabled><span id="seal-sign-label">Sign it so they know it's from me. Open your mailbox to use this.</span></label>
@@ -697,7 +697,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
             <div><h3 id="seal-out-title">Sealed.</h3><p>Send it any way you like. Only they can open it.</p></div>
           </div>
           <div class="actions first"><button class="btn btn-primary" type="button" id="btn-seal-link"><span class="lbl">Copy as a link</span></button><button class="btn btn-secondary" type="button" id="btn-seal-send" hidden>Send…</button></div>
-          <p class="field-help">The link opens BRC Post with the letter already in it. Everything after the # stays in their browser: no server ever receives it.</p>
+          <p class="field-help">The link opens BRC Post with the letter already in it. Whatever carries the link has a copy of the sealed letter, but only their mailbox can open it.</p>
           <details class="more-block"><summary>Or copy it as a block of text</summary>
           <pre class="block" id="seal-block"></pre>
           <p class="msg" id="seal-len" data-tone="info"></p>
@@ -708,7 +708,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <div class="done-head"><div><h3>Locked. Two things to send.</h3><p>Send them separately, so nobody who sees one has the other.</p></div></div>
           <ol class="two-steps">
             <li><b>Send this link</b><span class="field-help">In a text, email or chat. On its own it opens nothing.</span><p class="share-url mono" id="words-link"></p><div class="actions"><button class="btn btn-primary" type="button" id="btn-words-link"><span class="lbl">Copy the link</span></button><button class="btn btn-secondary" type="button" id="btn-words-send" hidden>Send…</button><button class="btn btn-secondary" type="button" id="btn-words-qr" aria-expanded="false">QR code</button></div><div class="share-qr" id="words-qr" hidden></div></li>
-            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone or in person, in this order.</span><p class="big-words words" id="words-show"></p><div class="actions"><button class="btn btn-secondary btn-small" type="button" data-copy="words-show"><span class="lbl">Copy the words</span></button></div></li>
+            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone or in person, in this order.</span><p class="big-words words" id="words-show"></p></li>
           </ol>
           <p class="field-help">BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.</p>
           <div class="actions"><button class="btn btn-secondary btn-small" type="button" id="btn-words-again">Write another</button></div>
@@ -894,7 +894,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
       </div>
       <details class="how">
         <summary>Is this safe?</summary>
-        <div class="how-body"><p>The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which browsers never send to a server, so nobody in between has a copy, and neither does BRC Post.</p><p>The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.</p><p>BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.</p></div>
+        <div class="how-body"><p>The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which your browser doesn't send to this site.</p><p>A copy of the locked letter stays with whatever carried the link, like a chat or email, and maybe in the browser's history. Without the five words it can't be opened.</p><p>The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.</p><p>BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.</p></div>
       </details>
     </section>
 
@@ -953,7 +953,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.9.0-test.3</span>, build <span class="mono">bc861c9f</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.9.0-test.4</span>, build <span class="mono">d59095d0</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -13551,7 +13551,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "Recipient address:": "\u6536\u4EF6\u4EBA\u5730\u5740\uFF1A",
       "Redeem a hash-locked payment": "\u8D4E\u56DE\u4E00\u7B14\u54C8\u5E0C\u9501\u5B9A\u7684\u4ED8\u6B3E",
       "Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.": "\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u8BB0\u4F4F\u6211\u7684\u4FE1\u7BB1\uFF0C\u4E0B\u6B21\u53EA\u9700\u8F93\u5165\u5BC6\u7801\u3002\u8BF7\u52FF\u5728\u5171\u7528\u6216\u516C\u5171\u7535\u8111\u4E0A\u4F7F\u7528\u3002",
-      "Remove from this device": "\u4ECE\u8FD9\u53F0\u8BBE\u5907\u79FB\u9664",
+      "Remove from this device": "\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664",
       "Save backup file": "\u4FDD\u5B58\u5907\u4EFD\u6587\u4EF6",
       "Save the entry list": "\u4FDD\u5B58\u53C2\u4E0E\u540D\u5355",
       "Save the receipt": "\u4FDD\u5B58\u56DE\u6267",
@@ -13963,13 +13963,18 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "The last line of the letter is missing. Copy the whole block.": "\u4FE1\u4EF6\u7F3A\u5C11\u6700\u540E\u4E00\u884C\u3002\u8BF7\u590D\u5236\u6574\u6BB5\u6587\u5B57\u3002",
       "This letter is too long for a QR code a phone can read. Send the link instead.": "\u8FD9\u5C01\u4FE1\u592A\u957F\uFF0C\u624B\u673A\u626B\u4E0D\u4E86\u8FD9\u4E48\u5BC6\u7684\u4E8C\u7EF4\u7801\u3002\u8BF7\u6539\u4E3A\u53D1\u9001\u94FE\u63A5\u3002",
       "QR code of the letter's link": "\u4FE1\u4EF6\u94FE\u63A5\u7684\u4E8C\u7EF4\u7801",
-      "To a mailbox, or to anyone with five secret words.": "\u5BC4\u7ED9\u4FE1\u7BB1\uFF0C\u6216\u7528\u4E94\u4E2A\u5BC6\u8BED\u5355\u8BCD\u5BC4\u7ED9\u4EFB\u4F55\u4EBA\u3002"
+      "To a mailbox, or to anyone with five secret words.": "\u5BC4\u7ED9\u4FE1\u7BB1\uFF0C\u6216\u7528\u4E94\u4E2A\u5BC6\u8BED\u5355\u8BCD\u5BC4\u7ED9\u4EFB\u4F55\u4EBA\u3002",
+      "The link opens BRC Post with the letter already in it. Whatever carries the link has a copy of the sealed letter, but only their mailbox can open it.": "\u6253\u5F00\u94FE\u63A5\u5C31\u4F1A\u8FDB\u5165 BRC Post\uFF0C\u4FE1\u4EF6\u5DF2\u7ECF\u5728\u91CC\u9762\u3002\u4F20\u9001\u94FE\u63A5\u7684\u670D\u52A1\u4F1A\u7559\u6709\u8FD9\u5C01\u5BC6\u5C01\u4FE1\u7684\u526F\u672C\uFF0C\u4F46\u53EA\u6709\u5BF9\u65B9\u7684\u4FE1\u7BB1\u80FD\u6253\u5F00\u5B83\u3002",
+      "The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which your browser doesn't send to this site.": "\u4FE1\u4EF6\u5728\u5BC4\u4FE1\u4EBA\u7684\u8BBE\u5907\u4E0A\u9501\u597D\uFF0C\u5728\u4F60\u7684\u8BBE\u5907\u4E0A\u6253\u5F00\u3002\u5B83\u653E\u5728\u94FE\u63A5 # \u540E\u9762\u7684\u90E8\u5206\uFF0C\u6D4F\u89C8\u5668\u4E0D\u4F1A\u628A\u8FD9\u90E8\u5206\u53D1\u7ED9\u672C\u7F51\u7AD9\u3002",
+      "A copy of the locked letter stays with whatever carried the link, like a chat or email, and maybe in the browser's history. Without the five words it can't be opened.": "\u4F20\u9001\u94FE\u63A5\u7684\u670D\u52A1\uFF08\u4F8B\u5982\u804A\u5929\u6216\u90AE\u4EF6\uFF09\u4F1A\u7559\u6709\u8FD9\u5C01\u4E0A\u9501\u4FE1\u4EF6\u7684\u526F\u672C\uFF0C\u6D4F\u89C8\u5668\u5386\u53F2\u8BB0\u5F55\u91CC\u4E5F\u53EF\u80FD\u6709\u3002\u6CA1\u6709\u90A3\u4E94\u4E2A\u5355\u8BCD\u5C31\u6253\u4E0D\u5F00\u5B83\u3002",
+      "On this device only. Anyone who uses it can see the names.": "\u53EA\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002\u4F7F\u7528\u8FD9\u53F0\u8BBE\u5907\u7684\u4EBA\u90FD\u80FD\u770B\u5230\u8FD9\u4E9B\u540D\u5B57\u3002",
+      "That name could be mistaken for one of BRC Post's own. Pick another.": "\u8FD9\u4E2A\u540D\u5B57\u53EF\u80FD\u4F1A\u548C BRC Post \u81EA\u5DF1\u7684\u540D\u79F0\u6DF7\u6DC6\u3002\u8BF7\u6362\u4E00\u4E2A\u3002"
     },
     p: [
       ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],
       ["Word %N1 isn't one BRC Post uses. Check its spelling.", "\u7B2C %N1 \u4E2A\u5355\u8BCD\u4E0D\u5728 BRC Post \u7684\u8BCD\u8868\u91CC\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u3002"],
       ["A letter holds up to %N1 bytes of text. This one has %N2.", "\u4E00\u5C01\u4FE1\u6700\u591A %N1 \u5B57\u8282\u6587\u5B57\u3002\u8FD9\u5C01\u6709 %N2 \u5B57\u8282\u3002"],
-      ["Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.", "\u8981\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u8FD9\u4E2A\u4FE1\u7BB1\u5417\uFF1F\u8BF7\u5148\u5728\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u627E\u5230 %R1\uFF1A\u8FD9\u662F\u52A0\u5BC6\u5907\u4EFD\uFF0C\u4EE5\u540E\u8981\u7528\u5B83\u548C\u5BC6\u7801\u624D\u80FD\u518D\u6B21\u6253\u5F00\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u7136\u540E\u518D\u70B9\u4E00\u6B21\u300C\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u300D\u3002"],
+      ["Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again. The names of people you know are removed too.", "\u8981\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u8FD9\u4E2A\u4FE1\u7BB1\u5417\uFF1F\u8BF7\u5148\u5728\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u627E\u5230 %R1\uFF1A\u8FD9\u662F\u52A0\u5BC6\u5907\u4EFD\uFF0C\u4EE5\u540E\u8981\u7528\u5B83\u548C\u5BC6\u7801\u624D\u80FD\u518D\u6B21\u6253\u5F00\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u7136\u540E\u518D\u70B9\u4E00\u6B21\u300C\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u300D\u3002\u4F60\u8BA4\u8BC6\u7684\u4EBA\u7684\u540D\u5B57\u4E5F\u4F1A\u4E00\u8D77\u79FB\u9664\u3002"],
       ["Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.", "\u65B0\u4FE1\u7BB1\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u53D6\u4EE3 %1\u3002\u539F\u6765\u90A3\u4E2A\u5E76\u6CA1\u6709\u88AB\u5220\u9664\uFF1A\u70B9\u300C\u521B\u5EFA\u300D\u65F6\uFF0C\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u4E5F\u4F1A\u4FDD\u5B58\u5230\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u4EE5\u540E\u60F3\u8D77\u5BC6\u7801\u65F6\uFF0C\u7528\u300C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u4E86\u300D\u6253\u5F00\u5B83\u3002"],
       ["This device keeps remembering %1.", "\u8FD9\u53F0\u8BBE\u5907\u4F1A\u7EE7\u7EED\u8BB0\u4F4F %1\u3002"],
       ["A link to the mailbox of coin address %1\u2026%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse \u2192 Check it first: anyone can write a link that names someone else's coin address.", "\u8FD9\u662F\u6307\u5411\u5E01\u5730\u5740 %1\u2026%2 \u7684\u4FE1\u7BB1\u7684\u94FE\u63A5\u3002\u8FD9\u91CC\u53EA\u80FD\u68C0\u67E5\u4FE1\u7BB1\u8FD9\u4E00\u4FA7\u3002\u8BF7\u5148\u5728 BRC Pulse \u2192\u300C\u9A8C\u8BC1\u4E00\u4E0B\u300D\u4E0A\u68C0\u67E5\u8FD9\u4E2A\u94FE\u63A5\uFF1A\u4EFB\u4F55\u4EBA\u90FD\u80FD\u5199\u51FA\u4E00\u4E2A\u5192\u7528\u522B\u4EBA\u5E01\u5730\u5740\u7684\u94FE\u63A5\u3002"],
@@ -14224,7 +14229,8 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       if (address === testWallets.bob.address) return "test mailbox Bob";
     }
     if (wallet && !testWallets && address === wallet.address) return "your mailbox";
-    return personName(address);
+    const mine = personName(address);
+    return mine ? `\u201C${mine}\u201D` : "";
   }
   function forgetEverything() {
     if (testWallets) {
@@ -14569,12 +14575,15 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       removeAsked = true;
       removeAddr = stored ? stored.address : null;
       if (stored) saveBackupFile(stored);
-      say("#unlock-msg", `Remove this mailbox from this device? First, check your downloads for ${stored ? backupName(stored) : "its backup file"}: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.`, "warn");
+      say("#unlock-msg", `Remove this mailbox from this device? First, check your downloads for ${stored ? backupName(stored) : "its backup file"}: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again. The names of people you know are removed too.`, "warn");
       return;
     }
     removeAsked = false;
     lockMailbox();
     forgetStored();
+    people = [];
+    savePeople();
+    renderPeople();
     say("#unlock-msg", "");
     renderWallet();
   });
@@ -14757,7 +14766,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     const prev = current;
     if (prev === name) return;
     current = name;
-    if (prev === "words" && !$("#wl-out").hidden) hideWordsLetter();
+    if (prev === "words") hideWordsLetter();
     for (const [n, sel] of Object.entries(SCREENS)) $(sel).hidden = n !== name;
     const screen = $(SCREENS[name]);
     document.body.classList.remove("intro", "returning");
@@ -16265,6 +16274,10 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       $("#keep-name").focus();
       return;
     }
+    if (/brc\s*(works|post|vault|pulse)/i.test(n) || OFFICIAL.some((o) => o.name.toLowerCase() === n.toLowerCase())) {
+      say("#seal-to-note", "That name could be mistaken for one of BRC Post's own. Pick another.", "warn");
+      return;
+    }
     let a;
     try {
       a = parseAddress($("#seal-to").value);
@@ -16298,6 +16311,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   }
   for (const b of $$("#seal-mode button")) b.addEventListener("click", () => setSealMode(b.dataset.mode));
   var wordsLink = "";
+  var painted = () => new Promise((r) => setTimeout(r, 40));
   var lockRun = 0;
   function clearWordsOut() {
     lockRun++;
@@ -16314,8 +16328,11 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     const mine = lockRun, btn = $("#btn-seal"), words = makeWords();
     btn.disabled = true;
     btn.textContent = "Locking\u2026";
+    const text = $("#seal-text").value;
+    await painted();
     try {
-      const L3 = await lockWithWords($("#seal-text").value, words);
+      if (mine !== lockRun) return;
+      const L3 = await lockWithWords(text, words);
       if (mine !== lockRun) return;
       wordsLink = L3.link;
       $("#words-link").textContent = L3.link;
@@ -16334,9 +16351,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       btn.textContent = sealMode === "words" ? "Lock the letter" : "Seal the letter";
     }
   }
-  $("#seal-text").addEventListener("input", () => {
-    if (!$("#words-out").hidden) clearWordsOut();
-  });
+  $("#seal-text").addEventListener("input", clearWordsOut);
   async function copyLink(btn, text) {
     let ok = false;
     try {
@@ -16406,7 +16421,9 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     const btn = $("#btn-wl-open"), mine = ++openRun;
     btn.disabled = true;
     btn.textContent = "Opening\u2026";
+    await painted();
     try {
+      if (mine !== openRun) return;
       const o = await openWithWords(wordsLetter, words);
       if (mine !== openRun) return;
       $("#wl-text").textContent = o.message;
