@@ -4,12 +4,12 @@ function openPage(p, who = null) { const back = S.conv || (S.page ? S.from : nul
 const openPerson = (a) => openPage('person', a);
 const cd = (title, ...k) => el('section', { class: 'cd' }, title ? el('h3', {}, title) : null, ...k);
 const sw = (on, title, sub, fn) => el('label', { class: 'sw' }, el('input', { type: 'checkbox', checked: !!on, onchange: (e) => fn(e.target.checked, e.target) }), el('span', {}, el('b', {}, title), sub ? el('small', {}, sub) : null));
-function qr(text) {
-  const q = qrcode(0, 'M'); q.addData(text); q.make();
+function qr(text, level = 'M', cls = '') {
+  const q = qrcode(0, level); q.addData(text); q.make();
   const n = q.getModuleCount(), NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
   p.setAttribute('d', d); s.append(p); s.setAttribute('viewBox', `0 0 ${n} ${n}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'QR code');
-  return el('div', { class: 'qr' }, s);
+  return el('div', { class: 'qr ' + cls }, s);
 }
 function pageView() {
   const goBack = () => { const f = S.from; if (f && M.convs.has(f)) openConv(f); else closePane(); };
@@ -68,7 +68,7 @@ function settingsPage() {
   const seg = (label, opts, cur, fn) => el('label', { class: 'field' }, el('span', {}, label), el('select', { onchange: (e) => fn(e.target.value) }, opts.map(([v, t]) => el('option', { value: v, ...(String(v) === String(cur) ? { selected: true } : {}) }, T(t)))));
   const dropDev = async (d) => { if (await ask('Remove that device?', 'It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.', 'Remove', { danger: true })) M.removeDevice(d).catch(oops); };
   const saveMail = async () => { await M.saving; save(JSON.stringify(M.exportBackup()), `brc-mail-${M.me.slice(0, 8)}-${new Date().toISOString().slice(0, 10)}.json`, 'application/json'); toast('Saved. Photos and files are not in it.'); };
-  const bring = () => { const p = $('#pick-one'); p.onchange = async () => { const f = p.files[0]; p.value = ''; if (!f) return; try { let o; try { o = JSON.parse(await f.text()); } catch { throw new MailError('file'); } const n = M.importBackup(o); toast(n === 1 ? '1 message brought back.' : `${n} messages brought back.`); } catch (e) { oops(e); } }; p.click(); };
+  const bring = () => { const p = $('#pick-one'); p.accept = '.json,application/json'; p.onchange = async () => { const f = p.files[0]; p.value = ''; if (!f) return; try { let o; try { o = JSON.parse(await f.text()); } catch { throw new MailError('file'); } const n = M.importBackup(o); toast(n === 1 ? '1 message brought back.' : `${n} messages brought back.`); } catch (e) { oops(e); } }; p.click(); };
   const saveKey = () => { const b = ls.get(KEYBOX); if (b && JSON.parse(b).address === M.me) save(b, `brc-mailbox-key-${M.me.slice(0, 8)}.json`, 'application/json'); else toast('This browser doesn\'t have it. Use the file you saved when you made the mailbox.'); };
   return [
     el('button', { type: 'button', class: 'cd it', style: 'display:flex', onclick: () => openPage('you') }, face(M.me), el('div', { class: 'grow' }, own(M.self.at ? '@' + M.self.at : nameOf(M.me), 'b'), el('div', { class: 'small muted' }, 'Your link, @name and six words')), icon('fwd')),
@@ -78,12 +78,19 @@ function settingsPage() {
     cd('Notifications', sw(prefs.notify && 'Notification' in window && Notification.permission === 'granted', 'Tell me about new mail', 'Shows a name, never the text. On a phone, add BRC Mail to the home screen first.', setNotify), sw(s.sound, 'Play a soft sound', null, (x) => { set('sound', x); if (x) ping(); })),
     cd('Look', seg('Light or dark', [['auto', 'Same as this device'], ['light', 'Light'], ['dark', 'Dark']], theme, setTheme), el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Language'), langBtn())),
     demo ? null : cd('This device', sw(prefs.stay, 'Stay signed in on this device', 'Anyone who can open this browser can then read your mail.', async (x) => { prefs.stay = x; savePrefs(); if (x) await keepSignedIn(wallet).catch(() => {}); else await forgetKept(); }), seg('Lock by itself when I\'m away', [[0, 'Never'], [5, 'After 5 minutes'], [30, 'After 30 minutes'], [120, 'After 2 hours']], prefs.idle, (x) => { prefs.idle = Number(x); savePrefs(); }), btn('Lock now', () => lock(), 'sm', 'lock')),
+    demo ? null : cd('Add your phone', el('p', {}, 'Point your phone\'s camera at a code here, then type your password on the phone. No file to move.'), btn('Show the code', phoneSheet, 'sm main', 'dev')),
     cd('Your devices', M.self.profile.devs.map((d) => el('div', { class: 'row' }, icon('dev'), el('span', { class: 'grow' }, el('span', {}, d === M.dev.d ? 'This device' : 'Another device'), ' ', el('span', { class: 'mono muted' }, d.slice(0, 6))), d === M.dev.d ? null : btn('Remove', () => dropDev(d), 'sm warn'))), el('p', { class: 'small muted' }, 'To add one, open BRC Mail there and choose “I already have one” with your backup file and password. Up to 5 devices.')),
     cd('Backup', el('p', {}, 'Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox.'), el('div', { class: 'row wrap' }, demo ? null : btn('Save key file', saveKey, 'sm', 'down'), btn('Save my mail', saveMail, 'sm', 'down'), btn('Bring mail back', bring, 'sm')), M.usage ? el('p', { class: 'small muted' }, `Waiting files use ${size(M.usage.files)} of ${size(M.usage.limit)} on the relay.`) : null, M.usage?.files ? btn('Clear waiting files', async () => { if (await ask('Clear waiting files?', 'Files you haven\'t opened yet are lost. Ones you have opened stay on this device.', 'Clear', { danger: true })) M.clearFiles().then(() => toast('Cleared.')).catch(oops); }, 'sm') : null),
     cd('Good to know', el('p', {}, 'The relay sees which mailbox a message is for, when, and roughly how big. It can\'t read it, and it isn\'t told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom.'), el('p', {}, 'If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.'), el('p', {}, 'This is a test version. No outside security expert has checked it yet, so don\'t trust it with anything dangerous to lose.'), linkBtn('Keyboard shortcuts', keysSheet)),
     demo ? btn('Leave practice mode', () => location.reload(), 'warn') : cd('Delete', el('p', {}, 'Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free.'), btn('Delete this mailbox', delMailbox, 'warn')),
     el('p', { class: 'small muted' }, 'BRC Mail __VERSION__ · ', el('span', { class: 'mono' }, '__BUILD__')),
   ];
+}
+function phoneSheet() {
+  const b = storedBox(); if (!b || b.address !== M.me) { toast('This browser doesn\'t have it. Use the file you saved when you made the mailbox.'); return; }
+  const link = `${SITE}#open=${encodeURIComponent(vault.backupToCompact(b))}`;
+  sheet('Add your phone', el('ol', { class: 'small', style: 'margin:0;padding-left:1.2rem' }, el('li', {}, 'Open the camera on your phone and point it at this code.'), el('li', {}, 'Tap the link that appears.'), el('li', {}, 'Type your mailbox password on the phone.')), qr(link, 'L', 'wide'),
+    el('p', { class: 'small muted' }, 'The code holds your mailbox, still locked with your password. Even so, don\'t show it to anyone or post a picture of it.'));
 }
 function delMailbox() {
   const i = el('input', { type: 'text', 'aria-label': 'Type DELETE', autocapitalize: 'characters', autofocus: true });
@@ -152,6 +159,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files || [])]; if (!f.length) return; e.preventDefault(); if (!M) return; const c = $('#pane .compose'); if (c) c.dropFiles(f); else if (S.conv && compNode) addFiles(f); });
 async function goHash() {
+  if (!M && location.hash.startsWith('#open=')) { openLink(); return; }
   const m = /^#to=(.+)$/.exec(location.hash); if (!m || !M) return;
   history.replaceState(null, '', location.pathname + location.search);
   try {
@@ -160,6 +168,8 @@ async function goHash() {
     if (['friend', 'out'].includes(M.contact(r.a)?.state) || await ask('Write to this mailbox?', `${p.nm ? `@${p.nm} · ` : ''}${r.a.slice(0, 10)}…${r.a.slice(-8)}`, 'Write')) startChat(r.a, r);
   } catch (e) { oops(e); }
 }
+/** Arriving from the code on the computer: take the locked mailbox out of the address bar, then ask for the password. */
+function openLink() { const t = location.hash; history.replaceState(null, '', location.pathname + location.search); if (RELAYS.length && !EMBEDDED) openGate(t); else welcome(); }
 window.addEventListener('hashchange', goHash);
 document.addEventListener('visibilitychange', () => {
   if (!M) return;
@@ -170,6 +180,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => { if (M && !M.ws && !M.stopped) { M.wsTries = 0; clearTimeout(M.retryTimer); M.connect(); } });
 window.addEventListener('pagehide', flushDraft);
+// iPhones lay the keyboard over the page without telling it. Shrink to the part that can be seen, and bring the field into it.
+const vv = window.visualViewport;
+function fitSeen() {
+  if (!vv || vv.scale > 1.05) return;
+  const covered = window.innerHeight - vv.height > 80 || document.documentElement.clientHeight - vv.height > 80;
+  if (covered) document.documentElement.style.setProperty('--seen', `${Math.round(vv.height)}px`); else document.documentElement.style.removeProperty('--seen');
+  if (!covered) return;
+  const f = document.activeElement; if (!f?.matches?.('input,textarea')) return;
+  requestAnimationFrame(() => { window.scrollTo(0, 0); if (f.closest('.gate,.sheet,.page,.compose')) f.scrollIntoView({ block: 'center' }); });
+}
+vv?.addEventListener('resize', fitSeen);
+document.addEventListener('focusin', () => setTimeout(fitSeen, 350));
 window.addEventListener('beforeunload', (e) => { if (M && !demo && [...M.out.values()].some((o) => o.mid && !o.failed && !(o.at > Date.now() + 60000))) e.preventDefault(); });
 let lastUse = Date.now();
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => { lastUse = Date.now(); }, { passive: true, capture: true });
@@ -180,9 +202,9 @@ i18n.start();
 i18n.onChange(() => { paneKey = ''; if (M) draw(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.origin === new URL(SITE).origin && !EMBEDDED) navigator.serviceWorker.register('sw.js').catch(() => {});
 (async () => {
-  if (RELAYS.length && !EMBEDDED && prefs.stay) {
+  if (RELAYS.length && !EMBEDDED && prefs.stay && !location.hash.startsWith('#open=')) {
     const k = await keptKey(), box = storedBox();
     if (k && (!box || box.address === k.a)) { try { await enter({ privateKey: k.key, address: k.a, purpose: 'mailbox' }); return; } catch (e) { toast(explain(e)); } }
   }
-  welcome();
+  if (location.hash.startsWith('#open=')) openLink(); else welcome();
 })();

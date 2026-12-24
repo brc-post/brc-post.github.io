@@ -1,6 +1,7 @@
 // BRC Mail: private letters and chats, locked on this device before they leave it.
 // The files in this folder are one program in reading order; the build joins them.
 import qrcode from 'qrcode-generator';
+import jsQR from 'jsqr';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import * as vault from '../../vault-core.js';
 import * as known from '../../known-core.js';
@@ -135,7 +136,7 @@ function welcome() {
   gate(lockup(), el('h1', {}, 'Mail only you and they can read.'), el('p', {}, 'Letters and chats, locked on your device before they leave it. No email address, no phone number.'), live ? el('p', { class: 'strip', style: 'margin:0' }, 'Early version: no outside security expert has checked it yet. Don\'t use it for anything dangerous to lose.') : null,
     el('ul', {}, li('The relay that carries your mail can\'t open it, and isn\'t told who sent it.'), li('Strangers need a stamp: a few seconds of their computer\'s work. That makes spam expensive.'), li('People you accept write to you for free.')),
     gone ? el('p', { class: 'strip b', role: 'status', style: 'margin:0' }, 'Your mailbox was deleted from the relay and this device.') : null,
-    live ? [btn('Make a mailbox', makeGate, 'main full'), btn('I already have one', openGate, 'full')] : el('p', { class: 'strip', style: 'margin:0' }, 'This copy isn\'t connected to a relay, so real mail is off. Practice mode has everything, with pretend people.'),
+    live ? [btn('Make a mailbox', makeGate, 'main full'), btn('I already have one', () => openGate(), 'full')] : el('p', { class: 'strip', style: 'margin:0' }, 'This copy isn\'t connected to a relay, so real mail is off. Practice mode has everything, with pretend people.'),
     btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'));
 }
 const pwField = (label, id, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { type: 'password', id, autocomplete: auto, maxlength: 200 }));
@@ -190,27 +191,45 @@ function unlockGate(box, { file = false } = {}) {
     try {
       const w = await vault.decryptBackup(box, $('#un-pw').value);
       if (w.purpose !== 'mailbox') { vault.wipeWallet(w); throw new Error(COINS); }
-      if (file && !storedBox()) ls.set(KEYBOX, JSON.stringify(box));
+      const gone = prefs.deleted;
+      if (file && (!storedBox() || storedBox().address === gone)) ls.set(KEYBOX, JSON.stringify(box));
       prefs.stay = $('#stay').checked; delete prefs.deleted; savePrefs();
       await enter(w, { onStep: st.tell });
     } catch (err) { go.disabled = false; go.textContent = 'Open my mail'; st.node.hidden = true; msg.textContent = explain(err); $('#un-pw')?.select(); }
   } }, pf, stayBox(), msg, go);
-  gate(lockup(), el('h1', {}, 'Welcome back'), el('p', {}, el('span', {}, 'Mailbox'), ' ', el('span', { class: 'mono' }, `${box.address.slice(0, 8)}…${box.address.slice(-6)}`)), f, st.node, el('div', { class: 'row wrap', style: 'gap:1.2rem' }, linkBtn('Use a different mailbox', openGate), linkBtn('Try it with pretend people', runDemo)));
+  gate(lockup(), el('h1', {}, 'Welcome back'), el('p', {}, el('span', {}, 'Mailbox'), ' ', el('span', { class: 'mono' }, `${box.address.slice(0, 8)}…${box.address.slice(-6)}`)), f, st.node, el('div', { class: 'row wrap', style: 'gap:1.2rem' }, linkBtn('Use a different mailbox', () => openGate()), linkBtn('Try it with pretend people', runDemo)));
 }
-function openGate() {
+/** The text in a photo of a square code, or ''. Tried at a few sizes, because phone photos are huge. */
+async function codeInPhoto(file) {
+  let b; try { b = await createImageBitmap(file); } catch { return ''; }
+  for (const max of [1200, 1800, 800, 2600]) {
+    const k = Math.min(1, max / Math.max(b.width, b.height)), c = el('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height), q = jsQR(d.data, d.width, d.height); if (q?.data) return q.data;
+    await new Promise((r) => setTimeout(r));
+  }
+  return '';
+}
+/** Codes from "Add your phone" are links to this page with the locked mailbox after the #. */
+const lockedIn = (t) => { const m = /#open=([^&\s]+)/.exec(t); try { return m ? decodeURIComponent(m[1]) : t; } catch { return t; } };
+function openGate(given = '') {
   const msg = el('p', { class: 'bad small', role: 'alert' }), t = el('textarea', { rows: 3, placeholder: 'BRCMBOX1:…', 'aria-label': 'Paper code' });
   const read = (text) => {
     msg.textContent = '';
     try {
-      const id = vault.identifyInput(text);
+      const id = vault.identifyInput(lockedIn(text));
       if (id.wallet) { vault.wipeWallet(id.wallet); throw new Error('That is an unlocked key. BRC Mail opens only a mailbox backup made by BRC Post or BRC Mail.'); }
       if (id.kind !== 'vault-backup' || id.backup.type !== vault.MAILBOX_TYPE) throw new Error(COINS);
       unlockGate(id.backup, { file: true });
     } catch (e) { msg.textContent = explain(e); }
   };
-  const pick = () => { const p = $('#pick-one'); p.onchange = async () => { const x = p.files[0]; p.value = ''; if (x && x.size < 60000) read(await x.text()); else if (x) msg.textContent = ERR.file; }; p.click(); };
-  gate(lockup(), el('h1', {}, 'Open your mailbox'), el('p', {}, 'Choose the backup file you saved (brc-mailbox-key-….json). It works for mailboxes made in BRC Post too.'), btn('Choose the backup file', pick, 'main full', 'file'), msg,
-    el('details', {}, el('summary', {}, 'Type the paper code instead'), el('div', { class: 'stack', style: 'margin-top:.7rem' }, t, btn('Continue', () => read(t.value), 'sm'))), el('div', { class: 'row', style: 'gap:1.2rem' }, linkBtn('Make a new mailbox', makeGate), linkBtn('Back', welcome)));
+  const choose = (accept, fn) => { const p = $('#pick-one'); p.accept = accept; p.onchange = async () => { const x = p.files[0]; p.value = ''; p.accept = ''; msg.textContent = ''; if (x) await fn(x); }; p.click(); };
+  const photo = async (x) => { msg.textContent = 'Looking for the code…'; const s = await codeInPhoto(x); if (s) read(s); else msg.textContent = 'There is no square code in that photo. On your computer, open Settings, choose Add your phone, and photograph the code it shows.'; };
+  const pick = () => choose('.json,application/json', async (x) => { if (/^image\//.test(x.type)) await photo(x); else if (x.size < 60000) read(await x.text()); else msg.textContent = ERR.file; });
+  gate(lockup(), el('h1', {}, 'Open your mailbox'), el('p', {}, 'Choose the backup file you saved (brc-mailbox-key-….json). It works for mailboxes made in BRC Post too.'), btn('Choose the backup file', pick, 'main full', 'file'), btn('Take a photo of the code on your computer', () => choose('image/*', photo), 'full', 'dev'), msg,
+    el('p', { class: 'small' }, 'On a phone? Open BRC Mail on your computer, then Settings, then Add your phone. Point your phone\'s camera at the code.'),
+    el('details', {}, el('summary', {}, 'Paste or type the paper code instead'), el('div', { class: 'stack', style: 'margin-top:.7rem' }, t, btn('Continue', () => read(t.value), 'sm'))), el('div', { class: 'row', style: 'gap:1.2rem' }, linkBtn('Make a new mailbox', makeGate), linkBtn('Back', welcome)));
+  if (given) read(given);
 }
 const hooks = () => ({ onChange: changed, onNew: arrived });
 async function enter(w, { name = '', onStep = () => {} } = {}) {

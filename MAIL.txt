@@ -75,4 +75,8 @@ and .github/workflows/relay.yml does steps 1 to 3 on every push to this branch.
    The tile on Post's home screen appears when mailTile is true.
 On your own server instead: npm run relay, with HTTPS in front. See relay/server.mjs.
 
+Add your phone: Settings shows a QR code, a link to the page with the locked mailbox
+(the same text as the paper code) after the #, which browsers don't send. It opens
+only with the password. Photos of the code are read with jsQR (Apache-2.0).
+
 Tests: npm run test:mail

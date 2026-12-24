@@ -89,6 +89,20 @@ try:
     with A.p.expect_download() as d: A.p.get_by_role('button', name='Save my mail').click()
     f = f'{OUT}/_mail.json'; d.value.save_as(f); assert 'Hello' not in open(f).read()
     A.p.get_by_label('Light or dark').select_option('dark'); A.p.evaluate("document.activeElement.blur()"); A.nav('Inbox'); A.row('Spring').click(); time.sleep(.4); A.shot('dark'); ok('settings, backup, dark')
+    # the code for a phone: as a link from the camera, and as a photo inside the page
+    A.p.get_by_role('button', name='Settings').click(); A.p.get_by_role('button', name='Show the code').click(); A.p.wait_for_selector('.qr.wide svg'); time.sleep(.6); A.shot('phone-code'); A.p.screenshot(path=f'{OUT}/_code.png')
+    F = P(b, 'Phone', viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True); F.p.goto(URL); F.p.get_by_role('button', name='I already have one').click(); F.shot('open-phone')
+    with F.p.expect_file_chooser() as fc: F.p.get_by_role('button', name='Take a photo').click()
+    fc.value.set_files(png); expect(F.p.get_by_text('There is no square code in that photo')).to_be_visible()
+    from PIL import Image
+    im = Image.open(f'{OUT}/_code.png').convert('RGB'); im = im.resize((im.width * 3, im.height * 3)).rotate(6, expand=True, fillcolor='#777'); im.save(f'{OUT}/_photo.jpg', quality=70)
+    with F.p.expect_file_chooser() as fc: F.p.get_by_role('button', name='Take a photo').click()
+    fc.value.set_files(f'{OUT}/_photo.jpg'); F.p.locator('#un-pw').wait_for(); expect(F.p.get_by_text(A.addr[:8])).to_be_visible(); ok('a phone reads the code from a photo of the screen')
+    F.p.evaluate("()=>{Object.defineProperty(visualViewport,'height',{get:()=>360,configurable:true});document.querySelector('#un-pw').focus();visualViewport.dispatchEvent(new Event('resize'))}"); time.sleep(.6); r = F.p.locator('#un-pw').bounding_box(); assert 0 < r['y'] and r['y'] + r['height'] < 360, r; ok('the phone keyboard never covers the field being typed in')
+    G = P(b, 'Phone2', viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True); code = open(A.key).read(); link = F.p.evaluate("localStorage.getItem('brc-post:mailbox')"); assert link is None
+    k = json.loads(code); G.p.goto(URL + '#open=' + ':'.join(str(x) for x in ['BRCMBOX1', k['address'], k['kdf']['logN'], k['kdf']['r'], k['kdf']['p'], k['kdf']['salt'], k['cipher']['iv'], k['ciphertext']]).upper().replace(':', '%3A')); G.p.locator('#un-pw').fill(PW); assert '#' not in G.p.url
+    G.p.get_by_role('button', name='Open my mail').click(); G.p.wait_for_selector('#app:not([hidden])', timeout=60000); assert G.p.evaluate("!!localStorage.getItem('brc-post:mailbox')"); ok('the camera link opens the mailbox on a phone, and leaves the address bar')
+    A.p.keyboard.press('Escape')
     A.p.get_by_role('button', name='Settings').click(); A.p.get_by_role('button', name='Delete this mailbox').click(); A.p.get_by_label('Type DELETE').fill('DELETE'); A.p.locator('.sheet').get_by_role('button', name='Delete', exact=True).click(); expect(A.p.get_by_text('Your mailbox was deleted')).to_be_visible(); expect(A.p.get_by_role('button', name='Make a mailbox')).to_be_visible(); ok('delete the mailbox')
     # practice mode, small and large, and layout
     E = P(b, 'demo', viewport={'width': 360, 'height': 700}, has_touch=True, is_mobile=True); E.p.goto('file://' + os.path.abspath('dist/brc-mail.html')); E.p.get_by_role('button', name='Try it with pretend people').click(); E.p.wait_for_selector('#app:not([hidden])', timeout=90000); expect(E.row('Rosa')).to_be_visible(); E.shot('demo-phone'); E.row('Maya').click(); E.p.wait_for_selector('.pc textarea'); w = E.p.evaluate('document.documentElement.scrollWidth'); assert w <= 360, w; E.shot('demo-phone-chat'); ok('practice mode on a small phone')

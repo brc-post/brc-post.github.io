@@ -4,6 +4,11 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+BRC Mail 0.2.0 (Dec 24, 2026)
+  - Add your phone: Settings shows a square code. Point the phone's camera at
+    it, tap the link, type your password. A photo of the code works too.
+  - On iPhones the keyboard no longer covers the field you are typing in.
+
 0.10.2 (Dec 24, 2026)
   - Making a mailbox: password managers may open their box again, because that
     is how the password gets saved. What it covers now is a note, not the next

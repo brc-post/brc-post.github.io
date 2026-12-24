@@ -62,7 +62,6 @@
 "Open your mailbox": "打开你的信箱",
 "Choose the backup file you saved (brc-mailbox-key-….json). It works for mailboxes made in BRC Post too.": "选择你保存的备份文件（brc-mailbox-key-….json）。在 BRC Post 创建的信箱也可以用。",
 "Choose the backup file": "选择备份文件",
-"Type the paper code instead": "改为输入纸质代码",
 "Continue": "继续",
 "Make a new mailbox": "创建新信箱",
 "This browser is blocking storage, so mail can't be kept here. Private windows often do that.": "这个浏览器禁止了存储，所以信件无法保存在这里。隐私窗口常常会这样。",
@@ -508,7 +507,19 @@
 "Opening your mailbox": "正在打开你的信箱",
 "Type the word DELETE first.": "请先输入 DELETE 这个词。",
 "Deleting…": "正在删除…",
-"Your mailbox was deleted from the relay and this device.": "你的信箱已从中继和这台设备上删除。"
+"Your mailbox was deleted from the relay and this device.": "你的信箱已从中继和这台设备上删除。",
+"Paste or type the paper code instead": "改为粘贴或输入纸质代码",
+"Looking for the code…": "正在查找代码…",
+"There is no square code in that photo. On your computer, open Settings, choose Add your phone, and photograph the code it shows.": "照片里没有方形码。请在电脑上打开“设置”，选择“添加手机”，然后拍下显示的方形码。",
+"Take a photo of the code on your computer": "拍下电脑上的方形码",
+"On a phone? Open BRC Mail on your computer, then Settings, then Add your phone. Point your phone's camera at the code.": "在用手机？请在电脑上打开 BRC Mail，进入“设置”，再选“添加手机”，然后用手机相机对准方形码。",
+"Add your phone": "添加手机",
+"Point your phone's camera at a code here, then type your password on the phone. No file to move.": "用手机相机对准这里的方形码，然后在手机上输入密码。不用传文件。",
+"Show the code": "显示方形码",
+"Open the camera on your phone and point it at this code.": "打开手机相机，对准这个方形码。",
+"Tap the link that appears.": "点按出现的链接。",
+"Type your mailbox password on the phone.": "在手机上输入信箱密码。",
+"The code holds your mailbox, still locked with your password. Even so, don't show it to anyone or post a picture of it.": "方形码里是你的信箱，仍由你的密码锁着。即便如此，也不要给别人看或发布它的照片。"
 },
 "p": [
 [
