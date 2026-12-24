@@ -4,6 +4,30 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+0.9.0 (in progress, Dec 24, 2026)
+  - Write to anyone, with secret words. No mailbox, app or BrowserCoin needed
+    on the other end: they get a link, you tell them five words another way,
+    and they read the letter. The words are always made by the page, so they
+    can't be weak. New format, described in README.txt; every existing format
+    is unchanged.
+  - Letters and signed messages travel as a link. "Copy as a link" is now the
+    main button; the block of text is still there, one tap away. The letter
+    sits after the #, which no server ever receives, and leaves the address
+    bar as soon as it is read. Links can be pasted on the first page too.
+  - People you know: give a mailbox a name, then write to it with one tap. The
+    name shows on letters that come from it. On this device only.
+  - Write back: a signed letter can be answered straight from where it opened.
+  - QR codes for your mailbox link and for a letter's link.
+  - Light and dark. Follows your device, or choose with the button at the top;
+    shared with BRC Vault and BRC Pulse where the browser allows it.
+  - Fixed: opening the mailbox card while it was still sliding shut did
+    nothing, because the card finished closing. Found by the page tests.
+  - Fixed: README.txt still described the first test build, which took coin
+    wallets and private keys. BRC Post has refused those since 0.6.0.
+  - An opened letter with secret words is wiped when you leave it, press Hide
+    it, or don't touch the page for 10 minutes.
+  - 中文 for all of it.
+
 0.8.1 (Dec 20, 2026)
   - Found by Patrick: selecting a too-short password to retype it, and
     letting go of the mouse outside the card, closed the whole mailbox

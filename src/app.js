@@ -224,6 +224,7 @@ function mailboxMode() {
 }
 
 function renderWallet() {
+  if (!wallet) { $('#share-qr').hidden = true; $('#share-qr').replaceChildren(); $('#btn-share-qr').setAttribute('aria-expanded', 'false'); }
   const mode = mailboxMode();
   const card = $('#wallet');
   const title = $('#wallet-title');
@@ -698,6 +699,8 @@ function show(name) {
   const prev = current;
   if (prev === name) return;
   current = name;
+  // An opened words letter doesn't stay on the page once you leave it.
+  if (prev === 'words' && !$('#wl-out').hidden) hideWordsLetter();
   for (const [n, sel] of Object.entries(SCREENS)) $(sel).hidden = n !== name;
   const screen = $(SCREENS[name]);
   document.body.classList.remove('intro', 'returning');
@@ -1915,6 +1918,7 @@ const IDLE_MS = 10 * 60 * 1000;
 let lastActive = Date.now();
 for (const ev of ['pointerdown', 'keydown', 'input', 'touchstart']) document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
 function idleCheck() {
+  if (Date.now() - lastActive > IDLE_MS && !$('#words-out').hidden) clearWordsOut();
   if (Date.now() - lastActive > IDLE_MS && !$('#wl-out').hidden) { hideWordsLetter(); say('#wl-msg', 'Hidden after 10 minutes without use. Type the words again to read it.', 'info'); }
   if (wallet && !testWallets && Date.now() - lastActive > IDLE_MS) {
     lockMailbox();
@@ -1981,7 +1985,7 @@ for (const b of $$('#seal-mode button')) b.addEventListener('click', () => setSe
 
 let wordsLink = '';
 let lockRun = 0;
-function clearWordsOut() { lockRun++; wordsLink = ''; $('#words-link').textContent = ''; $('#words-show').textContent = ''; $('#words-out').hidden = true; }
+function clearWordsOut() { lockRun++; wordsLink = ''; $('#words-link').textContent = ''; $('#words-show').textContent = ''; $('#words-out').hidden = true; $('#words-qr').hidden = true; $('#words-qr').replaceChildren(); $('#btn-words-qr').setAttribute('aria-expanded', 'false'); }
 async function lockWithWords() {
   clearWordsOut();
   const mine = lockRun, btn = $('#btn-seal'), words = pass.makeWords();
@@ -2060,15 +2064,20 @@ function openCarried(kind, code, push = false) {
 const signedNow = () => $('#sign-block').textContent;
 new MutationObserver(() => { $('#btn-sign-link').hidden = !/^-----BEGIN BRC SIGNED MESSAGE-----/.test(signedNow()); }).observe($('#sign-block'), { childList: true, characterData: true, subtree: true });
 $('#btn-sign-link').addEventListener('click', () => copyLink($('#btn-sign-link'), pass.signedToLink(signedNow())));
-$('#btn-share-qr').addEventListener('click', () => {
-  const box = $('#share-qr'), on = box.hidden;
-  box.hidden = !on; $('#btn-share-qr').setAttribute('aria-expanded', String(on));
-  if (!on || !wallet) return;
-  const q = qrcode(0, 'M'); q.addData(shareLink(wallet.address), 'Byte'); q.make();
+/** Show or hide a QR code of a link, drawn here on the page. */
+function toggleQr(btn, box, text, label) {
+  const on = box.hidden && !!text;
+  box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); box.replaceChildren();
+  if (!on) return;
+  let q;
+  try { q = qrcode(0, 'L'); q.addData(text, 'Byte'); q.make(); if (q.getModuleCount() > 141) throw new Error('too dense'); } catch { box.append(el('p', { class: 'field-help', text: 'This letter is too long for a QR code a phone can read. Send the link instead.' })); return; }
   const n = q.getModuleCount(), z = n + 8; let d = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
-  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges" role="img" aria-label="QR code of your mailbox link"><rect width="${z}" height="${z}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
-});
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges" role="img"><rect width="${z}" height="${z}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  box.firstChild.setAttribute('aria-label', label);
+}
+$('#btn-share-qr').addEventListener('click', () => toggleQr($('#btn-share-qr'), $('#share-qr'), wallet ? shareLink(wallet.address) : '', 'QR code of your mailbox link'));
+$('#btn-words-qr').addEventListener('click', () => toggleQr($('#btn-words-qr'), $('#words-qr'), wordsLink, 'QR code of the letter\'s link'));
 
 // Light, dark, or the same as the device. Remembered on this device.
 const THEMES = ['auto', 'light', 'dark'], THEME_SAY = { auto: 'Theme: same as your device', light: 'Theme: light', dark: 'Theme: dark' };

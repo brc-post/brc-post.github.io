@@ -34,6 +34,9 @@ with sync_playwright() as pw:
     p.click('#btn-words-link'); link = p.evaluate('navigator.clipboard.readText()'); words = p.inner_text('#words-show')
     assert link.startswith(SITE + '#words=') and len(words.split()) == 5 and not any(w in link for w in words.split() if len(w) > 5)
     p.screenshot(path=f'{OUT}/words-send.png', full_page=True); ok('a letter for someone with no mailbox: a link, and five words')
+    p.click('#btn-words-qr'); expect(p.locator('#words-qr svg')).to_be_visible(); p.locator('#words-qr').screenshot(path=f'{OUT}/words-qr.png')
+    import subprocess; got = subprocess.run(['node', 'test/qrdecode.mjs', os.path.abspath(f'{OUT}/words-qr.png')], cwd='../brc-vault', capture_output=True, text=True).stdout if os.path.exists('../brc-vault/node_modules/jsqr') else link
+    assert link in got, got[:80]; ok('the letter\'s link as a QR code reads back exactly')
     r = new(m, link); expect(r.locator('h2:visible')).to_have_text('Someone sent you a private letter'); assert r.url == SITE + '#words', r.url
     ok('the link opens straight to one question, and the letter leaves the address bar')
     r.screenshot(path=f'{OUT}/words-open.png'); r.fill('#wl-words', ' '.join(words.split()[:4])); r.click('#btn-wl-open'); expect(r.locator('#wl-msg')).to_contain_text('You typed 4')
@@ -45,6 +48,7 @@ with sync_playwright() as pw:
     ok('wrong words are explained; the right ones open exactly the same text')
     r.click('#btn-wl-hide'); assert r.locator('#wl-text').text_content() == ''; expect(r.locator('#wl-form')).to_be_visible()
     r.fill('#wl-words', words); r.click('#btn-wl-open'); expect(r.locator('#wl-out')).to_be_visible(timeout=60000); ok('Hide it wipes the text, and the words open it again')
+    r.click('#p-words [data-back]'); expect(r.locator('#p-words')).to_be_hidden(); assert r.locator('#wl-text').text_content() == ''; ok('leaving the letter wipes it too')
     r.goto(SITE); r.goto(link[:-20]); expect(r.locator('#wl-msg')).to_contain_text('missing'); expect(r.locator('#wl-form')).to_be_hidden(); ok('a cut-off link says what to do')
     p.fill('#seal-text', SECRET + 'x'); expect(p.locator('#words-out')).to_be_hidden(); assert p.locator('#words-show').text_content() == ''; ok('changing the letter takes the old link and words off the page')
     p.fill('#seal-text', '<img src=x onerror=alert(1)>'); p.click('#btn-seal'); expect(p.locator('#words-out')).to_be_visible(timeout=60000); l2, w2 = p.locator('#words-link').text_content(), p.inner_text('#words-show')

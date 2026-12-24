@@ -1,8 +1,9 @@
-BRC Post (test build, not published)
-====================================
+BRC Post
+========
 
-Sign, verify and seal messages with BrowserCoin (BRC) addresses.
-One offline web page: dist/brc-post.html. Open it in Chrome or Safari.
+Sign it. Seal it. Postmark it. Messages and files, with BrowserCoin (BRC) addresses.
+Use it online:  https://brc-post.github.io/
+Or download it: dist/brc-post.html, one file that also works offline.
 Nothing about you, your keys, letters or files is ever sent. Its one connection
 is fetching the public drand time beacon when you postmark a file (untick
 "Also prove when it was made" to skip it; drand's servers see your IP address,
@@ -16,23 +17,24 @@ Independent tools by pb-hash. Not part of the official BrowserCoin project.
 
 What it does
 ------------
-Sign    Your wallet signs a short statement. Anyone can check it, nobody can
-        fake it or change a word. Uses: Discord miner roles, raffle entries,
-        proving a pool payout address is yours.
-Verify  Paste a signed block; the page says whether it is genuine and which
-        address signed it. No wallet needed.
-Seal    Encrypt a note to any BRC address. Post it anywhere; only that wallet
-        can open it. Optionally sign it inside the encryption so only the
-        recipient learns who sent it. No wallet needed for anonymous notes.
-Open    Open a note sealed to your address. Needs that wallet.
+Sign      Prove a coin address is yours by locking a tiny amount in the official
+          app with a phrase made here (your key never leaves that app), or sign
+          at once with your BRC Post mailbox. Anyone can check either.
+Seal      Write a letter only one mailbox can open, anonymous or signed inside
+          the encryption. Send it as a link or as a block of text.
+Secret    Write to someone with no mailbox: they get a link, and you tell them
+words     five words another way. No app, account or BrowserCoin needed.
+Postmark  Prove a file existed by a date. Only its fingerprint goes on the chain.
+Received  Paste or open anything made here: a letter, a link, a signature, a
+          postmark receipt. It goes to the right place by itself.
+People    Give the mailboxes you write to a name. Kept on your device only.
 
-"Use test wallets" makes two throwaway wallets, Alice and Bob, so every
-feature can be tried without a real key.
-
-Wallets load the same way as in BRC Vault: a BrowserCoin wallet file,
-a private key or BRCKEY1 code, 24 recovery words, a BRC Vault backup, or a
-BRC Wallet desktop backup. Keys stay in memory only and are wiped on
-"Forget wallet" or when the page closes.
+Keys: BRC Post never takes a key that can hold coins. Wallet files, private
+keys, recovery words and coin backups are refused and not kept. It uses its own
+mailbox key, made here, locked with your password (the same way as a BRC Vault
+backup) and saved as brc-mailbox-key-....json. The unlocked key stays in memory
+only and is wiped when the mailbox locks, after 10 minutes without use, or when
+the page closes.
 
 Formats (v1)
 ------------
@@ -58,6 +60,24 @@ are the same size), the text, zero padding to a multiple of 64 bytes.
 The optional sender signature covers
 "BrowserCoin Sealed Note v1\n" || recipient address || one-time key || text.
 The recipient can show others that the sender wrote it.
+
+Letter with secret words (since 0.9.0): five words picked at random from the
+2,048-word BIP39 English list (55 bits; never chosen by a person), joined by
+single spaces -> scrypt (N = 2^17, r = 8, p = 1, 16-byte random salt; 128 MB a
+guess) -> 32-byte key; XChaCha20-Poly1305 with a random 24-byte nonce and
+associated data "BRCWORDS1" || version || log2(N) || salt.
+Payload: version (1), log2(N) (17), salt, nonce, ciphertext. Body: text length
+(2 bytes), text, zero padding to a multiple of 64 bytes. Only N = 2^17 is
+accepted when opening, so a link can't ask for a huge amount of memory. It says
+nothing about who wrote it, and the link works for as long as someone has it.
+Code: src/pass-core.js. Tests: test/pass.test.mjs (includes a second reading of
+the format with Node's own scrypt).
+
+Links: https://brc-post.github.io/#words=, #letter= and #signed= carry the
+letter or signed message after the #, which browsers never send to a server.
+Base64url; #letter= is the 32-byte mailbox address, then the sealed payload.
+The page takes it out of the address bar as soon as it is read. #to=<address>
+starts a letter to a mailbox.
 Limit: no forward secrecy. If a wallet key leaks, past notes to it can be read.
 
 Raffle (for BRC Pulse): entrants sign raffleEntryText(height). Only ELIGIBLE
@@ -87,4 +107,6 @@ normalised, published list hash checked), an address pasted as a key (now needs
 an explicit "this is my address" confirmation), messages that couldn't verify,
 hidden characters, signed/anonymous size difference, and loader leftovers.
 
-Test build. Not for real coins until it has had an outside security review.
+Later versions had further reviews by independent AI agents, with every finding
+fixed (see CHANGES.txt). It has had no professional human audit. The secret-words
+letters added in 0.9.0 are covered by tests and by the author's own review only.

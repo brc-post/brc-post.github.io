@@ -733,7 +733,9 @@
 "Part of this link is missing. Ask for it again, and copy all of it.": "这个链接不完整。请让对方重新发送，并完整复制。",
 "This letter was made by a newer version of BRC Post, or its link is damaged.": "这封信由更新版本的 BRC Post 制作，或者链接已损坏。",
 "This letter is damaged inside.": "这封信的内容已损坏。",
-"The last line of the letter is missing. Copy the whole block.": "信件缺少最后一行。请复制整段文字。"
+"The last line of the letter is missing. Copy the whole block.": "信件缺少最后一行。请复制整段文字。",
+"This letter is too long for a QR code a phone can read. Send the link instead.": "这封信太长，手机扫不了这么密的二维码。请改为发送链接。",
+"QR code of the letter's link": "信件链接的二维码"
 },
 "p": [
 ["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
