@@ -3,7 +3,8 @@ BRC Mail
 Letters and chats only the two sides can read. Part of BRC Post, served from
 docs/mail/. It uses the same mailbox (key, password and backup file) as Post.
 
-STATUS: early version. Its relay is https://brc-relay.pb-59f.workers.dev, run on
+STATUS: early version, at https://brc-post.github.io/mail/, with a
+tile on BRC Post's home screen (mailTile in package.json). Its relay is https://brc-relay.pb-59f.workers.dev, run on
 the maintainer's Cloudflare account. Practice mode, with pretend people inside
 the page, needs no relay.
 No outside security expert has reviewed it. Do that before inviting people
@@ -71,7 +72,7 @@ and .github/workflows/relay.yml does steps 1 to 3 on every push to this branch.
    The relay answers "IP_SALT is not set" until the first is there.
 4. Put its address in relays.json, for example ["https://brc-relay.NAME.workers.dev"]
 5. npm run build && npm run build:mail, test, commit, push.
-   The tile on Post's home screen appears by itself in that build.
+   The tile on Post's home screen appears when mailTile is true.
 On your own server instead: npm run relay, with HTTPS in front. See relay/server.mjs.
 
 Tests: npm run test:mail

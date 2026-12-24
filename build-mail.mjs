@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 const read = (p) => readFileSync(p, 'utf8'), test = !!process.env.BRC_RELAYS;
 const relays = test ? process.env.BRC_RELAYS.split(',') : JSON.parse(read('relays.json'));
 for (const r of relays) { const u = new URL(r); if (u.origin !== r || (u.protocol !== 'https:' && !test)) throw new Error(`bad relay ${r}`); }
-const { mailVersion } = JSON.parse(read('package.json'));
+const { mailVersion, mailTile } = JSON.parse(read('package.json'));
 if (!/^\d+\.\d+\.\d+(-test\.\d+)?$/.test(mailVersion)) throw new Error('bad mailVersion');
 
 const base = { bundle: true, format: 'iife', target: ['es2022'], legalComments: 'none', write: false };
@@ -39,7 +39,7 @@ let html = read('src/mail/index.html')
   .replace('__RELAYS__', relays.length ? relays.flatMap((r) => [r, r.replace(/^http/, 'ws')]).join(' ') : "'none'");
 html = html.replace("'__SCRIPT_HASH__'", `'sha256-${createHash('sha256').update(html.match(/<script>([\s\S]*?)<\/script>/)[1]).digest('base64')}'`);
 if (html.match(/<script/g).length !== 1) throw new Error('Expected exactly one script tag');
-if (/-test/.test(mailVersion)) html = html.replace('</title>', '</title>\n<meta name="robots" content="noindex, nofollow">');
+if (!mailTile || /-test/.test(mailVersion)) html = html.replace('</title>', '</title>\n<meta name="robots" content="noindex, nofollow">');
 const single = html.replace(/<!--SITE-ONLY-->[\s\S]*?<!--\/SITE-ONLY-->\n?/, ''), site = html.replace(/<!--\/?SITE-ONLY-->/g, '');
 
 const dir = test ? 'build/mail-test' : 'docs/mail';

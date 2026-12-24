@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sc85xB330cBplJxSD0bLmet2KbfcSf2QdX91u7CT74A='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AbxoszgxEGC0opJxCdDgVUMegECA6wyi4Rfc6E1vxu4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BRC Mail">
 <title>BRC Mail</title>
-<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22307.6%2090.0%201316.0%201316.0%22%3E%3Crect%20x%3D%22361.5%22%20y%3D%22143.9%22%20width%3D%221208.2%22%20height%3D%221208.2%22%20rx%3D%22198.7%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%2F%3E%3Cpath%20d%3D%22M544.8%20430.0L965.6%20790.0L1386.4%20430.0%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22965.6%22%20cy%3D%22820.0%22%20r%3D%22190.0%22%20fill%3D%22%235956FD%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* Geist © Vercel, SIL Open Font License 1.1 */
@@ -170,7 +169,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0-test.5, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.0, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -16076,7 +16075,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.5 \xB7 ", el("span", { class: "mono" }, "3c728aa0"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.0 \xB7 ", el("span", { class: "mono" }, "6da1846a"))
     ];
   }
   function delMailbox() {

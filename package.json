@@ -26,5 +26,6 @@
     "ws": "8.18.3"
   },
   "private": true,
-  "mailVersion": "0.1.0-test.5"
+  "mailVersion": "0.1.0",
+  "mailTile": true
 }

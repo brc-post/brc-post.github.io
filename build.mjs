@@ -82,8 +82,8 @@ let html = readFileSync('src/index.html', 'utf8')
   .replace('/*__FAVICON__*/', () => favicon)
   .replace('/*__FONTS__*/', () => fonts)
   .replace('/*__APP__*/', () => header + js);
-// BRC Mail gets its tile on the home screen once there is a relay to carry the mail (relays.json).
-if (JSON.parse(readFileSync('relays.json', 'utf8')).length) {
+// BRC Mail gets its tile on the home screen when mailTile is true in package.json.
+if (JSON.parse(readFileSync('package.json', 'utf8')).mailTile) {
   html = html.replace(/(<nav class="tiles"[\s\S]*?)(\n {6}<\/nav>)/, (_, tiles, end) => `${tiles}
         <a class="tile" href="https://brc-post.github.io/mail/" id="go-mail">
           <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 3.5v-3.5H4z"/></svg></span>
