@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qQ2eP75qZy2jUbDUBaszviCURc982ltPW946VYg7FUQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yGYLxPhA28djal0SQTEuTSbYFXE87Z1rJOrZaE57FUo='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -170,7 +170,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.2.3, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.2.4, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -26274,7 +26274,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.2.3 \xB7 ", el("span", { class: "mono" }, "22f5419c"))
+      el("p", { class: "small muted" }, "BRC Mail 0.2.4 \xB7 ", el("span", { class: "mono" }, "f26b033c"))
     ];
   }
   function phoneSheet() {
@@ -26523,8 +26523,9 @@ ${fresh}`)) return;
   });
   window.addEventListener("pagehide", flushDraft);
   var vv = window.visualViewport;
+  var ASKED = new URLSearchParams(location.search);
   function fitSeen() {
-    if (!vv || vv.scale > 1.05) return;
+    if (!vv || vv.scale > 1.05 || ASKED.get("fit") === "0") return;
     const covered = window.innerHeight - vv.height > 80 || document.documentElement.clientHeight - vv.height > 80;
     if (covered) document.documentElement.style.setProperty("--seen", `${Math.round(vv.height)}px`);
     else document.documentElement.style.removeProperty("--seen");
@@ -26535,6 +26536,36 @@ ${fresh}`)) return;
       window.scrollTo(0, 0);
       if (f.closest(".gate,.sheet,.page,.compose")) f.scrollIntoView({ block: "center" });
     });
+  }
+  if (ASKED.has("log")) {
+    const out = el("pre", { translate: "no", style: "position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:.3rem;max-height:46vh;overflow:hidden;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;pointer-events:none;white-space:pre-wrap" }), lines = [], t0 = Date.now();
+    const name = (n) => n?.tagName ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (typeof n.className === "string" && n.className ? "." + n.className.split(" ").slice(0, 2).join(".") : "") : String(n && "page");
+    const say = (s) => {
+      if (lines.at(-1)?.s === s) lines.at(-1).n++;
+      else lines.push({ s, n: 1, t: ((Date.now() - t0) / 1e3).toFixed(1) });
+      lines.splice(0, lines.length - 24);
+      out.textContent = `BRC Mail 0.2.4 fit ${ASKED.get("fit") ?? "on"} ${/CriOS/.test(navigator.userAgent) ? "Chrome" : "Safari"} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ""}
+` + lines.map((l) => `${l.t} ${l.s}${l.n > 1 ? " x" + l.n : ""}`).join("\n");
+    };
+    const size2 = () => `see ${Math.round(vv?.height)}+${Math.round(vv?.offsetTop)} z${vv?.scale.toFixed(2)} in ${window.innerHeight} doc ${document.documentElement.clientHeight} y ${Math.round(window.scrollY)}`;
+    for (const k of ["touchstart", "touchend", "touchcancel", "click", "focusin", "focusout", "beforeinput", "input", "keydown", "compositionstart"]) document.addEventListener(k, (e) => {
+      const p = e.changedTouches?.[0], f = field2()?.getBoundingClientRect?.();
+      say(`${k} ${name(e.target)}${e.defaultPrevented ? " PREVENTED" : ""}${p ? ` ${Math.round(p.clientX)},${Math.round(p.clientY)}${k === "touchstart" && f ? ` box ${Math.round(f.top)}-${Math.round(f.bottom)}` : ""}` : ""}${e.inputType ? " " + e.inputType : ""}`);
+    }, true);
+    vv?.addEventListener("resize", () => say("resize " + size2()));
+    vv?.addEventListener("scroll", () => say("scroll " + size2()));
+    window.addEventListener("error", (e) => say("ERROR " + e.message));
+    window.addEventListener("unhandledrejection", (e) => say("REJECT " + (e.reason?.message || e.reason)));
+    let act = null;
+    setInterval(() => {
+      const a = name(document.activeElement);
+      if (a !== act) {
+        act = a;
+        say("active " + a);
+      }
+    }, 300);
+    document.body.append(out);
+    say(size2());
   }
   vv?.addEventListener("resize", fitSeen);
   document.addEventListener("focusin", () => setTimeout(fitSeen, 350));

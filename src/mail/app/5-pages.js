@@ -181,14 +181,29 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { if (M && !M.ws && !M.stopped) { M.wsTries = 0; clearTimeout(M.retryTimer); M.connect(); } });
 window.addEventListener('pagehide', flushDraft);
 // iPhones lay the keyboard over the page without telling it. Shrink to the part that can be seen, and bring the field into it.
-const vv = window.visualViewport;
+const vv = window.visualViewport, ASKED = new URLSearchParams(location.search);
 function fitSeen() {
-  if (!vv || vv.scale > 1.05) return;
+  if (!vv || vv.scale > 1.05 || ASKED.get('fit') === '0') return;
   const covered = window.innerHeight - vv.height > 80 || document.documentElement.clientHeight - vv.height > 80;
   if (covered) document.documentElement.style.setProperty('--seen', `${Math.round(vv.height)}px`); else document.documentElement.style.removeProperty('--seen');
   if (!covered) return;
   const f = document.activeElement; if (!f?.matches?.('input,textarea')) return;
   requestAnimationFrame(() => { window.scrollTo(0, 0); if (f.closest('.gate,.sheet,.page,.compose')) f.scrollIntoView({ block: 'center' }); });
+}
+// ?log shows what the browser does with taps and keys, for finding faults on a phone. Never what is typed, and it goes nowhere.
+if (ASKED.has('log')) {
+  const out = el('pre', { translate: 'no', style: 'position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:.3rem;max-height:46vh;overflow:hidden;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;pointer-events:none;white-space:pre-wrap' }), lines = [], t0 = Date.now();
+  const name = (n) => (n?.tagName ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.split(' ').slice(0, 2).join('.') : '') : String(n && 'page'));
+  const say = (s) => { if (lines.at(-1)?.s === s) lines.at(-1).n++; else lines.push({ s, n: 1, t: ((Date.now() - t0) / 1000).toFixed(1) }); lines.splice(0, lines.length - 24); out.textContent = `BRC Mail __VERSION__ fit ${ASKED.get('fit') ?? 'on'} ${/CriOS/.test(navigator.userAgent) ? 'Chrome' : 'Safari'} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ''}\n` + lines.map((l) => `${l.t} ${l.s}${l.n > 1 ? ' x' + l.n : ''}`).join('\n'); };
+  const size = () => `see ${Math.round(vv?.height)}+${Math.round(vv?.offsetTop)} z${vv?.scale.toFixed(2)} in ${window.innerHeight} doc ${document.documentElement.clientHeight} y ${Math.round(window.scrollY)}`;
+  for (const k of ['touchstart', 'touchend', 'touchcancel', 'click', 'focusin', 'focusout', 'beforeinput', 'input', 'keydown', 'compositionstart']) document.addEventListener(k, (e) => {
+    const p = e.changedTouches?.[0], f = field()?.getBoundingClientRect?.();
+    say(`${k} ${name(e.target)}${e.defaultPrevented ? ' PREVENTED' : ''}${p ? ` ${Math.round(p.clientX)},${Math.round(p.clientY)}${k === 'touchstart' && f ? ` box ${Math.round(f.top)}-${Math.round(f.bottom)}` : ''}` : ''}${e.inputType ? ' ' + e.inputType : ''}`);
+  }, true);
+  vv?.addEventListener('resize', () => say('resize ' + size())); vv?.addEventListener('scroll', () => say('scroll ' + size()));
+  window.addEventListener('error', (e) => say('ERROR ' + e.message)); window.addEventListener('unhandledrejection', (e) => say('REJECT ' + (e.reason?.message || e.reason)));
+  let act = null; setInterval(() => { const a = name(document.activeElement); if (a !== act) { act = a; say('active ' + a); } }, 300);
+  document.body.append(out); say(size());
 }
 vv?.addEventListener('resize', fitSeen);
 document.addEventListener('focusin', () => setTimeout(fitSeen, 350));
