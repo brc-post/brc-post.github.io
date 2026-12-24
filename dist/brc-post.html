@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hOEFmrN5MB1RtnNd+/AgNdQd7tX8Y3xS1bRDqGDCUPA='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vIYcn5X/dwz5ZXhbs5i08IOsTHSeYtVLdxuJLWdO7x4='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -556,7 +556,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
         </a>
         <a class="tile" href="#seal" id="go-seal">
           <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/><circle cx="12" cy="14" r="2.3" fill="currentColor" stroke="none"/></svg></span>
-          <span class="tile-text"><strong>Seal a letter</strong><span>Only the address you choose can open it. Send it any way you like.</span></span>
+          <span class="tile-text"><strong>Seal a letter</strong><span>To a mailbox, or to anyone with five secret words.</span></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </a>
         <a class="tile" href="#postmark" id="go-postmark">
@@ -953,7 +953,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.9.0-test.2</span>, build <span class="mono">84e1059a</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.9.0-test.3</span>, build <span class="mono">bc861c9f</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -13962,7 +13962,8 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "This letter is damaged inside.": "\u8FD9\u5C01\u4FE1\u7684\u5185\u5BB9\u5DF2\u635F\u574F\u3002",
       "The last line of the letter is missing. Copy the whole block.": "\u4FE1\u4EF6\u7F3A\u5C11\u6700\u540E\u4E00\u884C\u3002\u8BF7\u590D\u5236\u6574\u6BB5\u6587\u5B57\u3002",
       "This letter is too long for a QR code a phone can read. Send the link instead.": "\u8FD9\u5C01\u4FE1\u592A\u957F\uFF0C\u624B\u673A\u626B\u4E0D\u4E86\u8FD9\u4E48\u5BC6\u7684\u4E8C\u7EF4\u7801\u3002\u8BF7\u6539\u4E3A\u53D1\u9001\u94FE\u63A5\u3002",
-      "QR code of the letter's link": "\u4FE1\u4EF6\u94FE\u63A5\u7684\u4E8C\u7EF4\u7801"
+      "QR code of the letter's link": "\u4FE1\u4EF6\u94FE\u63A5\u7684\u4E8C\u7EF4\u7801",
+      "To a mailbox, or to anyone with five secret words.": "\u5BC4\u7ED9\u4FE1\u7BB1\uFF0C\u6216\u7528\u4E94\u4E2A\u5BC6\u8BED\u5355\u8BCD\u5BC4\u7ED9\u4EFB\u4F55\u4EBA\u3002"
     },
     p: [
       ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],

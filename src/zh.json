@@ -735,7 +735,8 @@
 "This letter is damaged inside.": "这封信的内容已损坏。",
 "The last line of the letter is missing. Copy the whole block.": "信件缺少最后一行。请复制整段文字。",
 "This letter is too long for a QR code a phone can read. Send the link instead.": "这封信太长，手机扫不了这么密的二维码。请改为发送链接。",
-"QR code of the letter's link": "信件链接的二维码"
+"QR code of the letter's link": "信件链接的二维码",
+"To a mailbox, or to anyone with five secret words.": "寄给信箱，或用五个密语单词寄给任何人。"
 },
 "p": [
 ["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
