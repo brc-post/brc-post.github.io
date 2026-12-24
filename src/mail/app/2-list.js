@@ -172,6 +172,7 @@ function drawList() {
 function strips() {
   const out = [], strip = (c, ...k) => out.push(el('div', { class: 'strip ' + c }, ...k)), wipe = btn('Remove everything here', wipeHere, 'sm warn');
   if (demo && S.nav === 'inbox') strip('b', el('span', {}, 'Practice mode: pretend people, real encryption. Nothing leaves this page and nothing is kept.'));
+  if (S.newer) strip('b', el('span', {}, 'A new version of BRC Mail is ready.'), el('div', { class: 'row' }, btn('Reload', async () => { flushDraft(); await M.saving; location.reload(); }, 'sm main')));
   if (M.problem === 'storage') strip('r', el('span', {}, 'This device couldn\'t save your mail. Free some space, then reload. New mail stays on the relay until then.'));
   if (M.problem === 'removed') strip('r', el('span', {}, 'This device was removed from your mailbox. What is here stays readable, but nothing new arrives.'), el('div', { class: 'row' }, wipe));
   if (M.problem === 'gone') strip('r', el('span', {}, 'The relay no longer has this mailbox. It may have been deleted from another device.'), el('div', { class: 'row' }, wipe));

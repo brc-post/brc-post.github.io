@@ -4,6 +4,10 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+BRC Mail 0.2.3 (Dec 24, 2026)
+  - New versions arrive right away: a reload always gets the newest page, and
+    an open one says when there is something newer.
+
 BRC Mail 0.2.2 (Dec 24, 2026)
   - Fixed on iPhones: with the keyboard open, the box to type in was hidden
     behind it (0.2.0 and 0.2.1).

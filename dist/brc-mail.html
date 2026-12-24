@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kTvi18Z62CxYhhcgrt/Wf+SVNs7dpk5eCescUcDEzVQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qQ2eP75qZy2jUbDUBaszviCURc982ltPW946VYg7FUQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -170,7 +170,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.2.2, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.2.3, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -17278,7 +17278,9 @@ zoo`.split("\n");
       "This isn't the mailbox you know": "\u8FD9\u4E0D\u662F\u4F60\u8BA4\u8BC6\u7684\u90A3\u4E2A\u4FE1\u7BB1",
       "now leads to a different mailbox than the one you know as": "\u73B0\u5728\u6307\u5411\u53E6\u4E00\u4E2A\u4FE1\u7BB1\uFF0C\u4E0D\u662F\u4F60\u8BA4\u8BC6\u7684",
       "Write anyway": "\u4ECD\u7136\u5199\u4FE1",
-      "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "\u53EF\u80FD\u662F\u540C\u4E00\u4E2A\u4EBA\u6362\u4E86\u65B0\u4FE1\u7BB1\uFF0C\u4E5F\u53EF\u80FD\u662F\u522B\u4EBA\u3002\u8BF7\u5148\u7528\u5176\u4ED6\u65B9\u5F0F\u786E\u8BA4\uFF0C\u6216\u6838\u5BF9\u516D\u4E2A\u8BCD\u3002"
+      "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "\u53EF\u80FD\u662F\u540C\u4E00\u4E2A\u4EBA\u6362\u4E86\u65B0\u4FE1\u7BB1\uFF0C\u4E5F\u53EF\u80FD\u662F\u522B\u4EBA\u3002\u8BF7\u5148\u7528\u5176\u4ED6\u65B9\u5F0F\u786E\u8BA4\uFF0C\u6216\u6838\u5BF9\u516D\u4E2A\u8BCD\u3002",
+      "A new version of BRC Mail is ready.": "BRC Mail \u6709\u65B0\u7248\u672C\u4E86\u3002",
+      Reload: "\u91CD\u65B0\u52A0\u8F7D"
     },
     p: [
       [
@@ -24845,6 +24847,11 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
   function strips() {
     const out = [], strip = (c, ...k) => out.push(el("div", { class: "strip " + c }, ...k)), wipe = btn("Remove everything here", wipeHere, "sm warn");
     if (demo && S.nav === "inbox") strip("b", el("span", {}, "Practice mode: pretend people, real encryption. Nothing leaves this page and nothing is kept."));
+    if (S.newer) strip("b", el("span", {}, "A new version of BRC Mail is ready."), el("div", { class: "row" }, btn("Reload", async () => {
+      flushDraft();
+      await M2.saving;
+      location.reload();
+    }, "sm main")));
     if (M2.problem === "storage") strip("r", el("span", {}, "This device couldn't save your mail. Free some space, then reload. New mail stays on the relay until then."));
     if (M2.problem === "removed") strip("r", el("span", {}, "This device was removed from your mailbox. What is here stays readable, but nothing new arrives."), el("div", { class: "row" }, wipe));
     if (M2.problem === "gone") strip("r", el("span", {}, "The relay no longer has this mailbox. It may have been deleted from another device."), el("div", { class: "row" }, wipe));
@@ -26267,7 +26274,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.2.2 \xB7 ", el("span", { class: "mono" }, "1f940219"))
+      el("p", { class: "small muted" }, "BRC Mail 0.2.3 \xB7 ", el("span", { class: "mono" }, "22f5419c"))
     ];
   }
   function phoneSheet() {
@@ -26548,8 +26555,31 @@ ${fresh}`)) return;
     paneKey = "";
     if (M2) draw();
   });
-  if ("serviceWorker" in navigator && location.protocol === "https:" && location.origin === new URL(SITE).origin && !EMBEDDED) navigator.serviceWorker.register("sw.js").catch(() => {
-  });
+  if ("serviceWorker" in navigator && location.protocol === "https:" && location.origin === new URL(SITE).origin && !EMBEDDED) {
+    const had = !!navigator.serviceWorker.controller;
+    let looked = Date.now();
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => {
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - looked > 3e5) {
+          looked = Date.now();
+          r.update().catch(() => {
+          });
+        }
+      });
+      setInterval(() => {
+        looked = Date.now();
+        r.update().catch(() => {
+        });
+      }, 36e5);
+    }).catch(() => {
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!had) return;
+      S.newer = true;
+      if (M2) draw();
+      else if (![...document.querySelectorAll("#gate input,#gate textarea")].some((i) => i.type !== "checkbox" && i.value) && !$("#gate .stamp")?.offsetParent) location.reload();
+    });
+  }
   (async () => {
     if (RELAYS.length && !EMBEDDED && prefs.stay && !location.hash.startsWith("#open=")) {
       const k = await keptKey(), box = storedBox();

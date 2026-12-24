@@ -200,7 +200,15 @@ setInterval(() => { if (!M) return; M.tick(); if (!demo && prefs.idle && Date.no
 // ---------------------------------------------------------------- start
 i18n.start();
 i18n.onChange(() => { paneKey = ''; if (M) draw(); });
-if ('serviceWorker' in navigator && location.protocol === 'https:' && location.origin === new URL(SITE).origin && !EMBEDDED) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.origin === new URL(SITE).origin && !EMBEDDED) {
+  // Pages stay open for days on a phone. Look for a new version now and then, and offer it; nobody is interrupted.
+  const had = !!navigator.serviceWorker.controller; let looked = Date.now();
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - looked > 300000) { looked = Date.now(); r.update().catch(() => {}); } });
+    setInterval(() => { looked = Date.now(); r.update().catch(() => {}); }, 3600000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; S.newer = true; if (M) draw(); else if (![...document.querySelectorAll('#gate input,#gate textarea')].some((i) => i.type !== 'checkbox' && i.value) && !$('#gate .stamp')?.offsetParent) location.reload(); });
+}
 (async () => {
   if (RELAYS.length && !EMBEDDED && prefs.stay && !location.hash.startsWith('#open=')) {
     const k = await keptKey(), box = storedBox();

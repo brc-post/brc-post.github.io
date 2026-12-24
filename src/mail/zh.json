@@ -523,7 +523,9 @@
 "This isn't the mailbox you know": "这不是你认识的那个信箱",
 "now leads to a different mailbox than the one you know as": "现在指向另一个信箱，不是你认识的",
 "Write anyway": "仍然写信",
-"It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "可能是同一个人换了新信箱，也可能是别人。请先用其他方式确认，或核对六个词。"
+"It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "可能是同一个人换了新信箱，也可能是别人。请先用其他方式确认，或核对六个词。",
+"A new version of BRC Mail is ready.": "BRC Mail 有新版本了。",
+"Reload": "重新加载"
 },
 "p": [
 [
