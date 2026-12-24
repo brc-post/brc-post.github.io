@@ -81,6 +81,13 @@ await t('a name that was given up rests, and an old friend is warned when it mov
   clock += 91 * 86400000; await X.claimName('pit_real'); const f = await H.find('@pit_real'); is(f.a, X.me); is(H.knewAs('pit_real', f.a).a, P.me); is(H.knewAs('pit_real', P.me), null); await sleep(300); is(X.msgs.size, 0, 'nothing meant for the old mailbox arrives');
   const Y = await make('', w0); is(Y.msgs.size, 0);
 });
+await t('the order holds when one clock is minutes off', async () => {
+  const [P] = [await make('Pil')], store = new M.MemStore(), off = () => now() + 170000, W = M.newWallet(), Q = new M.Mail({ wallet: W, store, relays: [R], net, now: off, mine: async (...a) => M.mineStamp(...a) }); await Q.open(); await Q.join({ name: 'Late' }); await Q.start(); await until(() => Q.online, 'online');
+  await Q.poll(); yes(Math.abs(Q.skew + 170000) < 3000, 'knows how far off it is: ' + Q.skew);
+  const a = say(P, Q.me, 'one'); await until(() => Q.msgs.has(a.id), 'one', 9000); Q.accept(P.me); await until(() => P.passFor(Q.me), 'pass', 9000); await until(() => Q.passFor(P.me), 'pass', 9000);
+  for (const [e, x] of [[Q, 'two'], [P, 'three'], [Q, 'four'], [P, 'five']]) { const to = e === P ? Q : P, m = say(e, to.me, x); await until(() => to.msgs.has(m.id), x, 9000); }
+  const want = ['one', 'two', 'three', 'four', 'five']; is(texts(P, 'd:' + Q.me), want); is(texts(Q, 'd:' + P.me), want);
+});
 await t('blocking works even if the connection drops in the middle', async () => {
   const [P, Q] = await pair('Pat', 'Ray'), old = P.passFor && P.myPass, real = net.fetch;
   net.fetch = async (u, o) => { if (/passes|profile/.test(u) && u.includes(P.me)) throw new Error('dropped'); return real(u, o); };

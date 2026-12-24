@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Eyn+NpQ7ckITMiQafc6m9M8QtRb1F2IcTA2IYzRfnI='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kTvi18Z62CxYhhcgrt/Wf+SVNs7dpk5eCescUcDEzVQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -144,7 +144,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 @keyframes fade { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 70rem) { .app { grid-template-columns: 4.2rem 19rem minmax(0, 1fr); } .nav { padding: 0.9rem 0.5rem; align-items: center; } .nav .wordmark, .ni span:not(.n), .nav .btn span, .who > div:last-child { display: none; } .nav .btn { padding: 0; width: 2.9rem; } .ni { width: 2.9rem; justify-content: center; padding: 0; position: relative; } .ni .n { display: none; } .ni .n.hot { display: block; position: absolute; top: 0; right: -0.1rem; margin: 0; } }
 @media (max-width: 47.9rem) {
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .nav { display: none; } .list { border: 0; } .pane { display: none; position: fixed; inset: 0; z-index: 10; padding-top: env(safe-area-inset-top); } .app.open .pane { display: flex; } .app.open .tabs { display: none; } .ph .back { display: inline-grid; } .ph { padding-left: 0.3rem; } .lh { padding-top: calc(0.9rem + env(safe-area-inset-top)); }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .nav { display: none; } .list { border: 0; } .pane { display: none; position: fixed; inset: 0 0 auto; height: var(--seen, 100dvh); z-index: 10; padding-top: env(safe-area-inset-top); } .app.open .pane { display: flex; } .app.open .tabs { display: none; } .ph .back { display: inline-grid; } .ph { padding-left: 0.3rem; } .lh { padding-top: calc(0.9rem + env(safe-area-inset-top)); }
   .tabs { display: flex; border-top: 1px solid var(--hairline); background: var(--surface); padding: 0.25rem 0.3rem calc(0.25rem + env(safe-area-inset-bottom)); } .tabs button { appearance: none; border: 0; background: none; flex: 1; display: grid; justify-items: center; gap: 1px; padding: 0.35rem 0; font-size: 0.72rem; font-weight: 550; color: var(--muted); position: relative; border-radius: 10px; } .tabs button[aria-current] { color: var(--brand-deep); } .tabs .badge { position: absolute; top: 0.1rem; left: calc(50% + 0.35rem); }
   .veil { place-items: end center; padding: 0; } .sheet { border-radius: 22px 22px 0 0; width: 100%; padding-bottom: calc(1.3rem + env(safe-area-inset-bottom)); max-height: calc(var(--seen, 100dvh) * 0.92); } .fab { display: grid !important; } .bm { max-width: 86%; } .page { padding-inline: 1rem; }
 }
@@ -171,7 +171,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.2.1, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.2.2, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -21555,6 +21555,12 @@ ${body}`);
     members(v) {
       return v.kind === "dm" ? [v.a] : v.kind === "group" ? v.members.filter((m) => m.a !== this.me && m.in).map((m) => m.a) : v.people.filter((a) => a !== this.me);
     }
+    /** When a message of mine was written, by the relay's clock: phones and computers disagree by seconds or minutes.
+     *  Always after everything already in the conversation, so an answer never lands above what it answers. */
+    writeTime(id) {
+      const now = Math.round(this.now() + this.skew), last = this.list(id).at(-1)?.ts || 0;
+      return last >= now && last < now + 3e5 ? last + 1 : now;
+    }
     addMsg(m, { unread: unread2 = false } = {}) {
       this.index(m);
       const v = this.convs.get(m.conv);
@@ -21603,7 +21609,7 @@ ${body}`);
       if (!x.trim() && !files2.length && !brc && !poll && !who) return null;
       const to = this.members(v);
       if (files2.length && !this.canAttach(to)) throw new MailError("files");
-      const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: "msg", x, to: Object.fromEntries(to.map((a) => [a, "q"])) };
+      const m = { id: newId(), conv: id, from: this.me, ts: at || this.writeTime(id), kind: "msg", x, to: Object.fromEntries(to.map((a) => [a, "q"])) };
       if (re) m.re = re;
       if (files2.length) m.at = files2;
       if (brc) m.brc = brc;
@@ -21637,7 +21643,7 @@ ${body}`);
       const now = this.now(), when2 = at || now + (this.self.settings.undo || 0) * 1e3, thread = th || newId(), id = "l:" + thread;
       const v = this.conv(id, { kind: "letter", su: clean3(su, 200), people: [] });
       v.people = [.../* @__PURE__ */ new Set([...v.people, ...to, ...cc, ...bcc])];
-      const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: "mail", su: clean3(su, 200), x: cleanText(text), tos: to, cc, bcc, to: Object.fromEntries(all.map((a) => [a, "q"])), when: when2 };
+      const m = { id: newId(), conv: id, from: this.me, ts: at || this.writeTime(id), kind: "mail", su: clean3(su, 200), x: cleanText(text), tos: to, cc, bcc, to: Object.fromEntries(all.map((a) => [a, "q"])), when: when2 };
       if (re) m.re = re;
       if (files2.length) m.at = files2;
       this.addMsg(m);
@@ -22249,7 +22255,7 @@ ${body}`);
       let after = "";
       try {
         for (let i = 0; i < 50; i++) {
-          const res = await this.call("GET", this.me, `/mail?d=${this.dev.d}${after && "&after=" + after}`, { auth: true });
+          const t0 = this.now(), res = await this.call("GET", this.me, `/mail?d=${this.dev.d}${after && "&after=" + after}`, { auth: true });
           if (res.status !== 200) {
             if (res.status === 404) {
               this.problem = "gone";
@@ -22257,6 +22263,7 @@ ${body}`);
             }
             break;
           }
+          if (Number.isFinite(res.body.now)) this.skew = Math.round(res.body.now - (t0 + this.now()) / 2);
           if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf();
           if (this.stopped) break;
           if (res.body.m.length) await this.take(res.body.m);
@@ -22415,7 +22422,7 @@ ${body}`);
         const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h2]) => d === this.dev.d && h2 === hex(sha256(bytes)));
         paid = mine && checkStamp(it.st, this.me, rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) && it.st.p >= Math.min(PRICE.light, Math.max(1, this.self.profile.price)) ? it.st.p : 0;
       }
-      const now = this.now(), at = Number.isFinite(it.at) && it.at > 16e11 && it.at <= now + DAY ? Math.min(it.at, now) : now;
+      const now = this.now() + this.skew, at = Number.isFinite(it.at) && it.at > 16e11 && it.at <= now + DAY ? Math.min(it.at, now) : now;
       this.handle(o.from, o.p, at, paid);
     }
     takeEphemeral(e) {
@@ -23202,7 +23209,7 @@ ${body}`);
         bytes += v.length;
         last = k.split("|")[0];
       }
-      return json(200, { m: out, more, last, missed: this.obj("miss", d) || 0, ver: this.profile().ver });
+      return json(200, { m: out, more, last, missed: this.obj("miss", d) || 0, now, ver: this.profile().ver });
     }
     ack({ d, ids, missed }, now) {
       if (!isDevice(d) || !Array.isArray(ids)) return no(400, "bad request");
@@ -26261,7 +26268,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.2.1 \xB7 ", el("span", { class: "mono" }, "366812a7"))
+      el("p", { class: "small muted" }, "BRC Mail 0.2.2 \xB7 ", el("span", { class: "mono" }, "1f940219"))
     ];
   }
   function phoneSheet() {

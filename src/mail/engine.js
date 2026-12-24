@@ -318,6 +318,9 @@ export class Mail {
     this.convs.delete(id); this.byConv.delete(id); await this.save(['convs', id, null]); this.onChange('convs');
   }
   members(v) { return v.kind === 'dm' ? [v.a] : v.kind === 'group' ? v.members.filter((m) => m.a !== this.me && m.in).map((m) => m.a) : v.people.filter((a) => a !== this.me); }
+  /** When a message of mine was written, by the relay's clock: phones and computers disagree by seconds or minutes.
+   *  Always after everything already in the conversation, so an answer never lands above what it answers. */
+  writeTime(id) { const now = Math.round(this.now() + this.skew), last = this.list(id).at(-1)?.ts || 0; return last >= now && last < now + 300000 ? last + 1 : now; }
   addMsg(m, { unread = false } = {}) {
     this.index(m);
     const v = this.convs.get(m.conv);
@@ -350,7 +353,7 @@ export class Mail {
     if (!x.trim() && !files.length && !brc && !poll && !who) return null;
     const to = this.members(v);
     if (files.length && !this.canAttach(to)) throw new MailError('files');
-    const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: 'msg', x, to: Object.fromEntries(to.map((a) => [a, 'q'])) };
+    const m = { id: newId(), conv: id, from: this.me, ts: at || this.writeTime(id), kind: 'msg', x, to: Object.fromEntries(to.map((a) => [a, 'q'])) };
     if (re) m.re = re; if (files.length) m.at = files; if (brc) m.brc = brc; if (poll) m.poll = poll; if (who) m.who = who; if (at) m.when = at;
     if (v.ttl) { m.ttl = v.ttl; m.exp = (at || now) + v.ttl * 1000; }
     v.draft = ''; v.lastTy = 0; this.addMsg(m);
@@ -371,7 +374,7 @@ export class Mail {
     const now = this.now(), when = at || now + (this.self.settings.undo || 0) * 1000, thread = th || newId(), id = 'l:' + thread;
     const v = this.conv(id, { kind: 'letter', su: clean(su, 200), people: [] });
     v.people = [...new Set([...v.people, ...to, ...cc, ...bcc])];
-    const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: 'mail', su: clean(su, 200), x: cleanText(text), tos: to, cc, bcc, to: Object.fromEntries(all.map((a) => [a, 'q'])), when };
+    const m = { id: newId(), conv: id, from: this.me, ts: at || this.writeTime(id), kind: 'mail', su: clean(su, 200), x: cleanText(text), tos: to, cc, bcc, to: Object.fromEntries(all.map((a) => [a, 'q'])), when };
     if (re) m.re = re; if (files.length) m.at = files;
     this.addMsg(m);
     for (const a of all) this.writeTo(a);
@@ -626,7 +629,7 @@ export class Mail {
   async poll() {
     if (this.polling || this.stopped) return; this.polling = true;
     let after = '';
-    try { for (let i = 0; i < 50; i++) { const res = await this.call('GET', this.me, `/mail?d=${this.dev.d}${after && '&after=' + after}`, { auth: true }); if (res.status !== 200) { if (res.status === 404) { this.problem = 'gone'; this.onChange('problem'); } break; } if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf(); if (this.stopped) break; if (res.body.m.length) await this.take(res.body.m); if (res.body.missed) { this.self.missed = (this.self.missed || 0) + res.body.missed; await this.saveSelf(); this.onChange('self'); this.call('POST', this.me, '/ack', { auth: true, json: { d: this.dev.d, ids: [], missed: res.body.missed } }).catch(() => {}); } if (!res.body.more || !/^\d+$/.test(res.body.last || '')) break; after = res.body.last; } }
+    try { for (let i = 0; i < 50; i++) { const t0 = this.now(), res = await this.call('GET', this.me, `/mail?d=${this.dev.d}${after && '&after=' + after}`, { auth: true }); if (res.status !== 200) { if (res.status === 404) { this.problem = 'gone'; this.onChange('problem'); } break; } if (Number.isFinite(res.body.now)) this.skew = Math.round(res.body.now - (t0 + this.now()) / 2); if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf(); if (this.stopped) break; if (res.body.m.length) await this.take(res.body.m); if (res.body.missed) { this.self.missed = (this.self.missed || 0) + res.body.missed; await this.saveSelf(); this.onChange('self'); this.call('POST', this.me, '/ack', { auth: true, json: { d: this.dev.d, ids: [], missed: res.body.missed } }).catch(() => {}); } if (!res.body.more || !/^\d+$/.test(res.body.last || '')) break; after = res.body.last; } }
     catch { /* offline: the live connection keeps trying */ } finally { this.polling = false; }
   }
   /** Something couldn't be checked: ask for it again soon, without waiting for a new connection. */
@@ -692,7 +695,7 @@ export class Mail {
     if (o.from === this.me) { if (o.p.t === 'sync') this.takeSync(o.p, o.dev); else if (o.p.t === 'retry') this.resend(this.me, o.p.e); return; }
     let paid = null;
     if (it.st) { const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h]) => d === this.dev.d && h === w.hex(sha256(bytes))); paid = mine && w.checkStamp(it.st, this.me, w.rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) && it.st.p >= Math.min(w.PRICE.light, Math.max(1, this.self.profile.price)) ? it.st.p : 0; }
-    const now = this.now(), at = Number.isFinite(it.at) && it.at > 1.6e12 && it.at <= now + DAY ? Math.min(it.at, now) : now;
+    const now = this.now() + this.skew, at = Number.isFinite(it.at) && it.at > 1.6e12 && it.at <= now + DAY ? Math.min(it.at, now) : now;
     this.handle(o.from, o.p, at, paid);
   }
   takeEphemeral(e) { try { const h = r.openEnvelope(this.dev, w.unb64(e)).head; if (!this.contacts.get(h.a)?.prof?.devs.includes(h.d)) return; const o = this.unwrap(w.unb64(e)); if (o.p.t === 'ty' && this.contacts.get(o.from)?.state !== 'blocked') { const id = o.p.g ? 'g:' + o.p.g : 'd:' + o.from; if (!this.convs.has(id)) return; this.typing.set(id, { a: o.from, t: this.now() }); this.onChange('typing'); } } catch { /* nothing lost */ } }

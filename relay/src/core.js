@@ -255,7 +255,7 @@ export class MailboxCore {
       const v = this.db.get('q', k);
       out.push(JSON.parse(v)); bytes += v.length; last = k.split('|')[0];
     }
-    return json(200, { m: out, more, last, missed: this.obj('miss', d) || 0, ver: this.profile().ver });
+    return json(200, { m: out, more, last, missed: this.obj('miss', d) || 0, now, ver: this.profile().ver });
   }
   ack({ d, ids, missed }, now) {
     if (!w.isDevice(d) || !Array.isArray(ids)) return no(400, 'bad request');

@@ -1,5 +1,5 @@
 // BRC Mail's helper: opens the app without a connection, and says "you have mail".
-const NAME = 'brc-mail-366812a7';
+const NAME = 'brc-mail-1f940219';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png'])).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((n) => n.startsWith('brc-mail-') && n !== NAME).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
