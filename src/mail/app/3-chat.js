@@ -67,7 +67,7 @@ function toBin(v) {
 const snooze = (v) => laterSheet((at) => { if (S.conv === v.id) closePane(); M.flag(v.id, { snooze: at }); toast('It comes back to your inbox then.', ['Undo', () => M.flag(v.id, { snooze: 0 })]); }, 'Remind me later', 'The conversation leaves your inbox and comes back at the top at this time.', 'Remind me then');
 const TTLS = [[0, 'Off'], [3600, '1 hour'], [86400, '1 day'], [604800, '1 week'], [2592000, '30 days']], ttlName = (s) => TTLS.find((t) => t[0] === (s || 0))?.[1] || `${Math.round(s / 3600)} h`;
 function ttlSheet(v) {
-  const s = sheet('Disappearing messages', el('p', {}, 'New messages in this chat are removed from everyone\'s device this long after they are read. Someone can still take a photo of the screen.'),
+  const s = sheet('Disappearing messages', el('p', {}, 'New messages in this chat are removed from everyone\'s device this long after they are read, and from yours this long after you send them. Someone can still take a photo of the screen.'),
     el('div', { class: 'pick', role: 'radiogroup' }, TTLS.map(([n, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String((v.ttl || 0) === n), onclick: () => { if ((v.ttl || 0) !== n) M.setTtl(v.id, n); s.close(); } }, el('b', {}, t)))));
 }
 function labelSheet(v) {
@@ -90,7 +90,7 @@ function convMenu(at, v) {
   ]);
 }
 async function blockAsk(a) {
-  if (!(await ask('Block this person?', 'Their messages stop arriving and they aren\'t told. Everyone else can keep writing to you as before.', 'Block', { danger: true }))) return;
+  if (!(await ask('Block this person?', 'Their messages stop arriving. They aren\'t told, though they may notice. Everyone else can keep writing to you as before.', 'Block', { danger: true }))) return;
   const v = M.convs.get(S.conv); if (v && (v.a === a || v.req === a)) closePane();
   try { await M.block(a); toast('Blocked', ['Undo', () => M.unblock(a)]); } catch (e) { oops(e); }
 }
@@ -108,6 +108,7 @@ function convStrips(v) {
   }
   if (v.invited) out.push(el('div', { class: 'strip b' }, el('span', {}, own(nameOf(v.admin), 'b'), ' invites you to this group. Everyone in it can write to you there for free.'), el('div', { class: 'row' }, btn('Join', () => { S.stick = true; M.joinGroup(v.id); }, 'sm'), btn('No thanks', () => { closePane(); M.leaveGroup(v.id); M.removeConv(v.id); }, 'sm'))));
   if (v.kind === 'dm' && !a && known.lookalikeOf(v.a)) out.push(el('div', { class: 'strip r' }, IMIT));
+  if (v.kind === 'dm' && !a && sameName(v.a)) out.push(el('div', { class: 'strip' }, 'Someone else you know has the same name. Look at their six words if you aren\'t sure who this is.'));
   if (v.noadmin && !v.left) out.push(el('div', { class: 'strip' }, 'The person who made this group has left, so nobody can add or remove people now.'));
   if (S.find?.conv === v.id) out.push(findBar(v));
   return out;
@@ -120,7 +121,7 @@ function findBar(v) {
 }
 function noteText(m) {
   const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el('span', {}, s);
-  return { ttl: () => (m.s ? [who, ' ', t('set messages to disappear after'), ' ', t(ttlName(m.s))] : [who, ' ', t('turned disappearing messages off')]), made: () => [who, ' ', t('made the group')], joined: () => [who, ' ', t('joined')], left: () => [who, ' ', t('left')], named: () => [who, ' ', t('named the group'), ' ', own(m.x)], added: () => [who, ' ', t('invited'), ' ', n(m.who)], removed: () => [who, ' ', t('removed'), ' ', n(m.who)], youout: () => [t('You were removed from the group')] }[m.what]?.() || '';
+  return { ttl: () => (m.s ? [who, ' ', t('set messages to disappear after'), ' ', t(ttlName(m.s))] : [who, ' ', t('turned disappearing messages off')]), made: () => [who, ' ', t('made the group')], renamed: () => [own(m.was), ' ', t('now goes by'), ' ', own(m.x)], joined: () => [who, ' ', t('joined')], left: () => [who, ' ', t('left')], named: () => [who, ' ', t('named the group'), ' ', own(m.x)], added: () => [who, ' ', t('invited'), ' ', n(m.who)], removed: () => [who, ' ', t('removed'), ' ', n(m.who)], youout: () => [t('You were removed from the group')] }[m.what]?.() || '';
 }
 function chatView(v) {
   const all = M.list(v.id), l = all.slice(-S.shown), box = el('div', { class: 'chat' }), near = (a, b) => a && b && a.kind !== 'note' && b.kind !== 'note' && a.from === b.from && Math.abs(b.ts - a.ts) < 300000 && day(a.ts) === day(b.ts);
@@ -143,7 +144,7 @@ function msgMenu(at, m, v) {
     mine && !m.gone && !v.left && ['bin', 'Take back for everyone', back, 'bad'], ['bin', 'Delete here only', () => M.removeHere(m.id), 'bad'],
   ]);
 }
-const failText = (s) => ({ 'f:closed': 'Only takes mail from people they know', 'f:nomail': 'Has no mailbox here', 'f:files': 'Files not accepted yet', 'f:big': 'File too big' }[s] || 'Not sent');
+const failText = (s) => ({ 'f:closed': 'Only takes mail from people they know', 'f:nomail': 'Has no mailbox here', 'f:files': 'Files not accepted yet', 'f:big': 'File too big', 'f:old': 'Their mailbox looks out of date on the relay' }[s] || 'Not sent');
 function seenSheet(m) {
   const n = { q: 'Waiting to go', st: 'Making a stamp', s: 'Sent', d: 'Delivered', r: 'Read' };
   sheet('Who has seen it', el('div', { class: 'stack' }, Object.entries(m.to || {}).map(([a, s]) => el('div', { class: 'row' }, face(a, 's'), own(nameOf(a), 'span', { class: 'grow' }), (m.bcc || []).includes(a) ? el('span', { class: 'tag' }, 'Hidden copy') : null, el('span', { class: 'small ' + (String(s).startsWith('f') ? 'bad' : 'muted') }, n[s] || failText(s))))), el('p', { class: 'small muted' }, full(m.ts)));

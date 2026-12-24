@@ -64,12 +64,12 @@ export class MailboxCore {
 
     const bad = owner();
     if (bad) return bad;
-    if (route === 'GET /mail') return this.mail(query);
+    if (route === 'GET /mail') return this.mail(query, now);
     if (route === 'POST /ack') return this.ack(data(), now);
     if (route === 'PUT /profile') return this.putProfile(data(), now);
     if (route === 'PUT /device') return this.putDevice(data(), now);
     if (route === 'POST /prekeys') return this.addKeys(data(), now);
-    if (route === 'GET /status') return this.status(query);
+    if (route === 'GET /status') return this.status(query, now);
     if (route === 'PUT /passes') {
       const { add = [], del = [] } = data(), ok = (l) => Array.isArray(l) && l.length <= LIMITS.passes && l.every((x) => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x));
       if (!ok(add) || !ok(del)) return no(400, 'bad passes');
@@ -89,6 +89,7 @@ export class MailboxCore {
       return json(200, { ok: 1 });
     }
     if (method === 'DELETE' && path.startsWith('/blob/')) { this.dropBlob(path.slice(6)); return json(200, { ok: 1 }); }
+    if (route === 'DELETE /blobs') { for (const [k] of this.db.keys('b')) this.dropBlob(k); this.recount(); return json(200, { ok: 1 }); }
     if (route === 'PUT /name') return this.claim(data(), now);
     if (route === 'DELETE /name') {
       const n = this.obj('m', 'name');
@@ -110,8 +111,9 @@ export class MailboxCore {
     if (!this.limit('reg', who, 10, now, DAY / 24)) return no(429, 'slow down');
     const p = w.openRecord('profile', profile, this.address), d = w.openRecord('device', device, this.address);
     if (!p || !d || !this.goodProfile(p) || !w.isDevice(d.d) || p.devs.length !== 1 || p.devs[0] !== d.d) return no(400, 'bad mailbox');
+    if (p.nm) return no(400, 'name differs', { name: '' });
     if (!w.checkStamp(stamp, this.address, sha256(w.utf8(device.b)), w.REGISTER_PRICE, now)) return no(402, 'stamp needed', { price: w.REGISTER_PRICE });
-    this.set('m', 'profile', profile);
+    this.set('m', 'profile', profile); this.set('m', 'born', now);
     this.set('dev', d.d, { rec: device, seen: now });
     this.saveKeys(d.d, keys);
     this.set('m', 'passes', (Array.isArray(passes) ? passes : []).filter((x) => /^[0-9a-f]{64}$/.test(x)).slice(0, LIMITS.passes));
@@ -126,6 +128,7 @@ export class MailboxCore {
   putProfile({ profile, device, keys }, now) {
     const p = w.openRecord('profile', profile, this.address), cur = this.profile();
     if (!p || !this.goodProfile(p)) return no(400, 'bad profile');
+    if ((p.nm || '') !== (this.obj('m', 'name') || '') && p.nm) return no(400, 'name differs', { name: this.obj('m', 'name') || '' });
     if (p.ver !== cur.ver + 1) return no(409, 'newer profile here', { profile: this.obj('m', 'profile') });
     if (device) {
       const d = w.openRecord('device', device, this.address);
@@ -136,6 +139,7 @@ export class MailboxCore {
     if (!p.devs.every((d) => this.db.get('dev', d) != null)) return no(400, 'unknown device');
     this.set('m', 'profile', profile);
     for (const [d] of this.db.keys('dev')) if (!p.devs.includes(d)) this.dropDevice(d);
+    for (const d of p.devs) this.live.send(d, { t: 'prof' }); // so the other devices look at once
     return json(200, { ok: 1 });
   }
   dropDevice(d) {
@@ -176,8 +180,10 @@ export class MailboxCore {
     }
     return json(200, out);
   }
-  status({ d }) {
-    return json(200, { one: (this.obj('one', d) || []).length, name: this.obj('m', 'name'), waiting: this.db.keys('q').filter(([k]) => k.split('|')[1] === d).length, files: this.obj('m', 'blobBytes') || 0, limit: LIMITS.blobs, profile: this.obj('m', 'profile') });
+  /** New mailboxes start with less room for files. */
+  fileRoom(now) { return now - (this.obj('m', 'born') || 0) < 7 * DAY ? LIMITS.blobs / 5 : LIMITS.blobs; }
+  status({ d }, now) {
+    return json(200, { one: (this.obj('one', d) || []).length, name: this.obj('m', 'name'), waiting: this.db.keys('q').filter(([k]) => k.split('|')[1] === d).length, files: this.obj('m', 'blobBytes') || 0, limit: this.fileRoom(now), passes: this.obj('m', 'passes') || [], profile: this.obj('m', 'profile') });
   }
 
   // -------------------------------------------------------------- messages
@@ -213,30 +219,34 @@ export class MailboxCore {
       for (const it of items) this.live.send(it.d, { t: 'eph', e: it.e });
       return json(200, { ok: 1 });
     }
-    const n = this.obj('m', 'queue') || { n: 0, b: 0, seq: 0 };
-    const size = items.reduce((a, it) => a + it.e.length, 0);
-    if (n.n + items.length > LIMITS.queue || n.b + size > LIMITS.queueBytes) return no(507, 'mailbox full');
-    const exp = now + LIMITS.keepDays * DAY;
+    // One device that is off, or one busy sender, must not stop the others from getting mail.
+    const n = this.queue(), exp = now + LIMITS.keepDays * DAY, other = p.devs.length > 1, wake = [];
+    const room = items.map((it) => { const c = n.d[it.d] || { n: 0, b: 0 }; return c.n < LIMITS.queue && c.b + it.e.length <= LIMITS.queueBytes && !(other && now - (this.obj('dev', it.d)?.seen || 0) > LIMITS.keepDays * DAY); });
+    if (!room.some(Boolean)) return no(507, 'mailbox full');
     for (let i = 0; i < items.length; i++) {
-      const id = hashes[i][1].slice(0, 32);
-      if (this.db.get('seen', id) != null) continue; // sent twice: once is enough
+      const id = hashes[i][1].slice(0, 32), { d, e } = items[i];
+      if (!room[i] || this.db.get('seen', id) != null) continue; // sent twice: once is enough
       this.db.put('seen', id, '1', exp + 10 * DAY);
-      n.seq++; n.n++; n.b += items[i].e.length;
-      const rec = { id, e: items[i].e, at: now, ...(free ? {} : { st: { ...stamp, h: hashes, p: p.price } }) };
-      this.db.put('q', `${String(n.seq).padStart(12, '0')}|${items[i].d}|${id}|${items[i].e.length}`, JSON.stringify(rec), exp);
-      if (!this.live.send(items[i].d, { t: 'mail', m: [rec] })) await this.nudge(items[i].d, now);
+      const c = n.d[d] ||= { n: 0, b: 0 }; n.seq++; c.n++; c.b += e.length;
+      const rec = { id, e, at: now, ...(free ? {} : { st: { ...stamp, h: hashes, p: p.price } }) };
+      this.db.put('q', `${String(n.seq).padStart(12, '0')}|${d}|${id}|${e.length}`, JSON.stringify(rec), exp);
+      if (!this.live.send(d, { t: 'mail', m: [rec] })) wake.push(d);
     }
     this.set('m', 'queue', n);
+    for (const d of wake) await this.nudge(d, now); // only now: nothing below touches the counts
     return json(200, { ok: 1 });
   }
+  queue() { const q = this.obj('m', 'queue'); return q && q.d ? q : { seq: q?.seq || 0, d: {} }; }
   async nudge(d, now) {
     const s = this.obj('push', d);
     if (!s || !this.push || now - s.last < 20000) return;
     s.last = now; this.set('push', d, s);
     try { if (await this.push(s.url) === 'gone') this.db.del('push', d); } catch { /* the mail waits either way */ }
   }
-  mail({ d }) {
+  mail({ d }, now) {
     if (!w.isDevice(d)) return no(400, 'bad device');
+    const dev = this.obj('dev', d);
+    if (dev && now - dev.seen > DAY / 4) { dev.seen = now; this.set('dev', d, dev); }
     const out = []; let bytes = 0, more = false;
     for (const [k] of this.db.keys('q')) {
       if (k.split('|')[1] !== d) continue;
@@ -244,7 +254,7 @@ export class MailboxCore {
       const v = this.db.get('q', k);
       out.push(JSON.parse(v)); bytes += v.length;
     }
-    return json(200, { m: out, more });
+    return json(200, { m: out, more, ver: this.profile().ver });
   }
   ack({ d, ids }, now) {
     if (!w.isDevice(d) || !Array.isArray(ids)) return no(400, 'bad request');
@@ -255,9 +265,18 @@ export class MailboxCore {
     return json(200, { ok: 1 });
   }
   dropMail(k) {
-    const n = this.obj('m', 'queue') || { n: 0, b: 0, seq: 0 };
-    n.n = Math.max(0, n.n - 1); n.b = Math.max(0, n.b - Number(k.split('|')[3]));
+    if (this.db.get('q', k) == null) return;
+    const n = this.queue(), [, d, , len] = k.split('|'), c = n.d[d];
+    if (c) { c.n--; c.b -= Number(len); if (c.n <= 0) delete n.d[d]; }
     this.set('m', 'queue', n); this.db.del('q', k);
+  }
+  /** Count again from what is really there, so a slip can never build up. */
+  recount() {
+    const n = this.queue(); n.d = {};
+    for (const [k] of this.db.keys('q')) { const [, d, , len] = k.split('|'), c = n.d[d] ||= { n: 0, b: 0 }; c.n++; c.b += Number(len); }
+    this.set('m', 'queue', n);
+    let b = 0; for (const [k] of this.db.keys('b')) b += this.obj('b', k).size;
+    this.set('m', 'blobBytes', b);
   }
 
   // -------------------------------------------------------------- files (locked by the sender)
@@ -267,7 +286,7 @@ export class MailboxCore {
     if (!w.isId(id) || !body || !body.length || body.length > LIMITS.blob * 1.2) return no(413, 'too big');
     if (this.db.get('b', id) != null) return no(409, 'taken');
     const used = this.obj('m', 'blobBytes') || 0;
-    if (used + body.length > LIMITS.blobs) return no(507, 'mailbox full');
+    if (used + body.length > this.fileRoom(now)) return no(507, 'mailbox full');
     const CH = 1 << 20, n = Math.ceil(body.length / CH), exp = now + LIMITS.keepDays * DAY;
     for (let i = 0; i < n; i++) this.db.put('bc', `${id}|${String(i).padStart(3, '0')}`, body.slice(i * CH, (i + 1) * CH), exp);
     this.set('b', id, { n, size: body.length }, exp);
@@ -293,6 +312,11 @@ export class MailboxCore {
   async claim({ name }, now) {
     if (!w.nameAllowed(String(name))) return no(400, 'name not allowed');
     if (!this.limit('name', 'me', 10, now, DAY / 24)) return no(429, 'slow down');
+    if (this.naming) return no(429, 'slow down');
+    this.naming = true;
+    try { return await this.claimOne(name); } finally { this.naming = false; }
+  }
+  async claimOne(name) {
     const old = this.obj('m', 'name');
     if (old === name) return json(200, { ok: 1 });
     const r = await this.names('claim', { name, a: this.address });
@@ -307,17 +331,29 @@ export class MailboxCore {
     if (!this.exists) return;
     for (const [k, exp] of this.db.keys('q')) if (exp && exp < now) this.dropMail(k);
     for (const [k, exp] of this.db.keys('b')) if (exp && exp < now) this.dropBlob(k);
-    this.db.sweep(now);
+    this.db.sweep(now); this.recount();
   }
 }
 
 /** One @name. Its key is the look-alike form, so "maya" and "rnaya" are the same entry. */
-export function nameOp(db, op, { name, a }) {
+export function nameOp(db, op, { name, a, who, now, done }) {
+  if (op === 'open') return openGate(db, who, now, done);
   const v = db.get('n', 'n'), cur = v ? JSON.parse(v) : null;
   if (op === 'get') return cur && cur.name === name ? { a: cur.a } : {};
   if (op === 'claim') { if (cur && cur.a !== a) return {}; db.put('n', 'n', JSON.stringify({ name, a }), 0); return { ok: 1 }; }
   if (op === 'release') { if (cur && cur.a === a && cur.name === name) db.del('n', 'n'); return { ok: 1 }; }
   return {};
+}
+
+/** Limits on opening mailboxes across the whole relay: a few a day from one place, and so many a day in all. */
+export const OPEN = { each: 20, all: 1000 };
+function openGate(db, who, now, done) {
+  const day = String(w.today(now)), n = (k) => Number(db.get('open', k) || 0), put = (k, v) => db.put('open', k, String(v), now + 2 * DAY);
+  if (done) { put(day, n(day) + 1); return { ok: 1 }; }
+  db.sweep(now);
+  const k = `${day}|${who}`;
+  if (n(k) >= OPEN.each || n(day) >= OPEN.all) return {};
+  put(k, n(k) + 1); return { ok: 1 };
 }
 
 /** Notifications only ever go to the browsers' own notification services. */

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8jRcZlUyPL5TRjY6/r0bCq2XVRYsrwd8KFqi7UvBtLw='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HxLLV26WZekDlpgWKPQQK3w8Dh36KA1M7nyN5k/14mQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -171,7 +171,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0-test.2, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.0-test.3, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -6916,7 +6916,7 @@ zoo`.split("\n");
       "Remind me then": "\u5230\u65F6\u63D0\u9192\u6211",
       Off: "\u5173\u95ED",
       "Disappearing messages": "\u9650\u65F6\u6D88\u606F",
-      "New messages in this chat are removed from everyone's device this long after they are read. Someone can still take a photo of the screen.": "\u8FD9\u4E2A\u804A\u5929\u4E2D\u7684\u65B0\u6D88\u606F\u5728\u88AB\u9605\u8BFB\u540E\uFF0C\u8FC7\u4E86\u8FD9\u6BB5\u65F6\u95F4\u5C31\u4F1A\u4ECE\u6240\u6709\u4EBA\u7684\u8BBE\u5907\u4E0A\u5220\u9664\u3002\u4F46\u522B\u4EBA\u4ECD\u7136\u53EF\u4EE5\u62CD\u4E0B\u5C4F\u5E55\u3002",
+      "New messages in this chat are removed from everyone's device this long after they are read, and from yours this long after you send them. Someone can still take a photo of the screen.": "\u8FD9\u4E2A\u804A\u5929\u4E2D\u7684\u65B0\u6D88\u606F\u5728\u88AB\u9605\u8BFB\u540E\uFF0C\u8FC7\u4E86\u8FD9\u6BB5\u65F6\u95F4\u5C31\u4F1A\u4ECE\u6240\u6709\u4EBA\u7684\u8BBE\u5907\u4E0A\u5220\u9664\uFF1B\u4F60\u81EA\u5DF1\u8BBE\u5907\u4E0A\u7684\uFF0C\u4ECE\u53D1\u51FA\u65F6\u5F00\u59CB\u8BA1\u65F6\u3002\u4F46\u522B\u4EBA\u4ECD\u7136\u53EF\u4EE5\u62CD\u4E0B\u5C4F\u5E55\u3002",
       "New label": "\u65B0\u6807\u7B7E",
       Labels: "\u6807\u7B7E",
       Add: "\u6DFB\u52A0",
@@ -6940,7 +6940,7 @@ zoo`.split("\n");
       "Leave the group": "\u9000\u51FA\u7FA4",
       Block: "\u5C4F\u853D",
       "Block this person?": "\u5C4F\u853D\u8FD9\u4E2A\u4EBA\uFF1F",
-      "Their messages stop arriving and they aren't told. Everyone else can keep writing to you as before.": "\u4F60\u4E0D\u4F1A\u518D\u6536\u5230\u5BF9\u65B9\u7684\u6D88\u606F\uFF0C\u5BF9\u65B9\u4E5F\u4E0D\u4F1A\u5F97\u5230\u901A\u77E5\u3002\u5176\u4ED6\u4EBA\u7167\u5E38\u53EF\u4EE5\u7ED9\u4F60\u5199\u4FE1\u3002",
+      "Their messages stop arriving. They aren't told, though they may notice. Everyone else can keep writing to you as before.": "\u4F60\u4E0D\u4F1A\u518D\u6536\u5230\u5BF9\u65B9\u7684\u6D88\u606F\u3002\u5BF9\u65B9\u4E0D\u4F1A\u5F97\u5230\u901A\u77E5\uFF0C\u4F46\u53EF\u80FD\u4F1A\u5BDF\u89C9\u3002\u5176\u4ED6\u4EBA\u7167\u5E38\u53EF\u4EE5\u7ED9\u4F60\u5199\u4FE1\u3002",
       "Careful: this address imitates an official BRC Works address.": "\u5C0F\u5FC3\uFF1A\u8FD9\u4E2A\u5730\u5740\u5728\u6A21\u4EFF BRC Works \u7684\u5B98\u65B9\u5730\u5740\u3002",
       "{0} isn't in your people yet. The name is what they call themselves.": "{0} \u8FD8\u4E0D\u662F\u4F60\u7684\u8054\u7CFB\u4EBA\u3002\u8FD9\u4E2A\u540D\u5B57\u662F\u5BF9\u65B9\u81EA\u5DF1\u53D6\u7684\u3002",
       "You already know someone with this name. This is a different mailbox.": "\u4F60\u5DF2\u8BA4\u8BC6\u4E00\u4E2A\u540C\u540D\u7684\u4EBA\u3002\u8FD9\u662F\u53E6\u4E00\u4E2A\u4FE1\u7BB1\u3002",
@@ -7214,7 +7214,19 @@ zoo`.split("\n");
       List: "\u5217\u8868",
       Sections: "\u5206\u533A",
       Mail: "\u4FE1\u7BB1",
-      "Earlier text": "\u4E4B\u524D\u7684\u5185\u5BB9"
+      "Earlier text": "\u4E4B\u524D\u7684\u5185\u5BB9",
+      "Already open on 5 devices": "\u5DF2\u5728 5 \u53F0\u8BBE\u5907\u4E0A\u6253\u5F00",
+      "Sign out all of them and use only this one? Mail kept on them stays there, but they get nothing new.": "\u8981\u8BA9\u5B83\u4EEC\u5168\u90E8\u9000\u51FA\uFF0C\u53EA\u7528\u8FD9\u4E00\u53F0\u5417\uFF1F\u5B83\u4EEC\u4E0A\u9762\u5DF2\u6709\u7684\u90AE\u4EF6\u4F1A\u7559\u4E0B\uFF0C\u4F46\u4E0D\u4F1A\u518D\u6536\u5230\u65B0\u7684\u3002",
+      "Use only this one": "\u53EA\u7528\u8FD9\u4E00\u53F0",
+      "This device couldn't save your mail, so nothing was sent.": "\u8FD9\u53F0\u8BBE\u5907\u65E0\u6CD5\u4FDD\u5B58\u4F60\u7684\u90AE\u4EF6\uFF0C\u6240\u4EE5\u4EC0\u4E48\u90FD\u6CA1\u6709\u53D1\u51FA\u3002",
+      "Their mailbox looks out of date on the relay": "\u5BF9\u65B9\u7684\u4FE1\u7BB1\u5728\u4E2D\u7EE7\u4E0A\u770B\u8D77\u6765\u662F\u65E7\u7684",
+      "Someone else you know has the same name. Look at their six words if you aren't sure who this is.": "\u4F60\u8BA4\u8BC6\u7684\u53E6\u4E00\u4E2A\u4EBA\u4E5F\u53EB\u8FD9\u4E2A\u540D\u5B57\u3002\u5982\u679C\u4E0D\u786E\u5B9A\u662F\u8C01\uFF0C\u8BF7\u6838\u5BF9\u5BF9\u65B9\u7684\u516D\u4E2A\u8BCD\u3002",
+      "now goes by": "\u73B0\u5728\u7684\u540D\u5B57\u662F",
+      "Clear waiting files": "\u6E05\u9664\u7B49\u5F85\u4E2D\u7684\u6587\u4EF6",
+      "Clear waiting files?": "\u6E05\u9664\u7B49\u5F85\u4E2D\u7684\u6587\u4EF6\uFF1F",
+      "Files you haven't opened yet are lost. Ones you have opened stay on this device.": "\u8FD8\u6CA1\u6253\u5F00\u7684\u6587\u4EF6\u4F1A\u4E22\u5931\u3002\u5DF2\u6253\u5F00\u8FC7\u7684\u4F1A\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002",
+      "Cleared.": "\u5DF2\u6E05\u9664\u3002",
+      "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u90AE\u4EF6\uFF0C\u597D\u53CB\u4E5F\u4E0D\u4F1A\u518D\u6536\u5230\u5B83\u53D1\u7684\u5185\u5BB9\uFF0C\u5B83\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u7559\u5728\u4E0A\u9762\u3002\u5982\u679C\u5B83\u4E22\u5931\u6216\u88AB\u76D7\uFF0C\u8BF7\u6539\u4E3A\u65B0\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u5B83\u91CC\u9762\u4E5F\u6709\u4F60\u7684\u5BC6\u94A5\u3002"
     },
     p: [
       [
@@ -9141,8 +9153,8 @@ ${body}`);
     devices: 5,
     envelope: 180 * 1024,
     items: 5,
-    queue: 3e3,
-    queueBytes: 60 * 1024 * 1024,
+    queue: 2e3,
+    queueBytes: 25 * 1024 * 1024,
     blob: 10 * 1024 * 1024,
     blobs: 250 * 1024 * 1024,
     keepDays: 30,
@@ -10899,6 +10911,9 @@ ${body}`);
       this.renew = /* @__PURE__ */ new Set();
       this.renewed = /* @__PURE__ */ new Map();
       this.batch = null;
+      this.alias = /* @__PURE__ */ new Map();
+      this.unlisted = /* @__PURE__ */ new Map();
+      this.taking = Promise.resolve();
     }
     // ------------------------------------------------------------------ saving
     /** Save changes in order. Returns a promise that settles once they are on disk. */
@@ -10908,8 +10923,9 @@ ${body}`);
         this.batch.push(...ops);
         return this.saving;
       }
+      if (this.problem === "storage") return this.saving;
       const batch = ops.map(([t, k, v]) => [t, k, v == null ? null : structuredClone(v)]);
-      const p = this.saving.then(() => this.store.commit(batch));
+      const p = this.saving.then(() => this.problem === "storage" ? null : this.store.commit(batch));
       this.saving = p.catch((e) => {
         this.problem = "storage";
         this.onChange("problem");
@@ -10935,6 +10951,10 @@ ${body}`);
     index(m) {
       const had = this.msgs.has(m.id);
       this.msgs.set(m.id, m);
+      if (m.rid) {
+        if (!this.alias.has(m.rid)) this.alias.set(m.rid, /* @__PURE__ */ new Set());
+        this.alias.get(m.rid).add(m.id);
+      }
       let l = this.byConv.get(m.conv);
       if (!l) this.byConv.set(m.conv, l = []);
       const i = had ? l.findIndex((x) => x.id === m.id) : -1;
@@ -10954,7 +10974,32 @@ ${body}`);
         this.save(["sent", id, null]);
       }
     }
+    /** Copies still waiting to be sent, to others or to my own devices. */
+    dropOut(ids) {
+      const s = new Set(ids);
+      for (const o of [...this.out.values()]) if (s.has(o.mid) || ["msg", "mail", "ed"].includes(o.p.t) && s.has(o.p.id) || o.p.op === "msg" && s.has(o.p.m?.id)) {
+        this.out.delete(o.id);
+        this.save(["out", o.id, null]);
+      }
+    }
+    /** Removes messages from this device with every copy of them. */
+    purge(list) {
+      const ids = list.map((m) => m.id);
+      this.dropLog(ids);
+      this.dropOut(ids);
+      for (const m of list) {
+        for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
+        this.unindex(m);
+      }
+      if (ids.length) this.save(...ids.map((id) => ["msgs", id, null]));
+    }
+    /** What others call a message, when its number was already taken by someone else's here. */
+    wid(id) {
+      const m = this.msgs.get(id);
+      return m?.rid || id;
+    }
     unindex(m) {
+      if (m.rid) this.alias.get(m.rid)?.delete(m.id);
       this.msgs.delete(m.id);
       const l = this.byConv.get(m.conv);
       if (l) {
@@ -11010,7 +11055,7 @@ ${body}`);
     }
     /** Open this mailbox for mail on this device: a new mailbox, or one more device for an old one. */
     async join({ name = "", onStep = () => {
-    } } = {}) {
+    }, replace = false } = {}) {
       const relay = this.relays[0], now = this.now();
       onStep("look");
       let res, home = relay;
@@ -11026,7 +11071,7 @@ ${body}`);
       const device = deviceRecord(dev, this.wallet, now), keys = oneTimePublic(dev);
       const settings = { read: true, typing: true, undo: 5, sign: "", sound: false, preview: true };
       if (res.status === 404) {
-        const profile = { a: this.me, ver: 1, devs: [dev.d], price: PRICE.light, pn: 0, nm: "", ts: now };
+        const profile = { a: this.me, ver: Math.floor(now / 1e3), devs: [dev.d], price: PRICE.light, pn: 0, nm: "", ts: now };
         onStep("stamp");
         const stamp = await this.mine(this.me, sha256(utf8(device.b)), REGISTER_PRICE, now + this.skew, (p) => onStep("stamp", p));
         const json2 = { profile: signRecord("profile", profile, this.wallet), device, keys, stamp, passes: [this.passHash(this.passOf(0))] };
@@ -11050,8 +11095,8 @@ ${body}`);
         let old = openRecord("profile", res.body.profile, this.me);
         for (let i = 0; ; i++) {
           if (!old) throw new MailError("refused", "bad profile");
-          if (old.devs.length >= LIMITS.devices) throw new MailError("devices");
-          const profile = { ...old, ver: old.ver + 1, devs: [...old.devs, dev.d], ts: now };
+          if (!replace && old.devs.length >= LIMITS.devices) throw new MailError("devices");
+          const profile = { ...old, ver: old.ver + 1, devs: replace ? [dev.d] : [...old.devs, dev.d], ts: now };
           const a = await this.call("PUT", this.me, "/profile", { relay: home, auth: true, json: { profile: signRecord("profile", profile, this.wallet), device, keys } });
           if (a.status === 200) {
             this.self = { dev, relay: home, profile, name: clean3(name, 30), settings, made: now, known: profile.devs, asked: profile.devs.length > 1 ? now : 0 };
@@ -11095,6 +11140,10 @@ ${body}`);
       this.adoptProfile(res.body.profile);
       if (this.problem === "removed") return;
       this.usage = { files: res.body.files, limit: res.body.limit };
+      if (Array.isArray(res.body.passes)) {
+        const miss = [this.myPass, ...this.groups().filter((v) => !v.left && !v.invited).map((v) => this.groupPass(v.gid))].map((p) => this.passHash(p)).filter((h2) => !res.body.passes.includes(h2));
+        if (miss.length) await this.call("PUT", this.me, "/passes", { auth: true, json: { add: miss } });
+      }
       if (res.body.name !== this.self.at) {
         this.self.at = res.body.name || "";
         this.saveSelf();
@@ -11146,8 +11195,9 @@ ${body}`);
     }
     /** Change the public, signed part of the mailbox (price, devices, pass number, name). */
     async changeProfile(change) {
+      let fix = {};
       for (let i = 0; i < 4; i++) {
-        const cur = this.self.profile, p = { ...cur, ...change(cur), a: this.me, ver: cur.ver + 1, ts: this.now() };
+        const cur = this.self.profile, p = { ...cur, ...fix, ...change(cur), a: this.me, ver: cur.ver + 1, ts: this.now() };
         const a = await this.call("PUT", this.me, "/profile", { auth: true, json: { profile: signRecord("profile", p, this.wallet) } });
         if (a.status === 200) {
           this.self.profile = p;
@@ -11155,6 +11205,10 @@ ${body}`);
           await this.saveSelf();
           this.onChange("self");
           return;
+        }
+        if (a.body?.error === "name differs" && i < 2) {
+          fix = { nm: String(a.body.name || "") };
+          continue;
         }
         if (a.status !== 409) throw new MailError(a.status === 429 ? "slow" : "refused", a.body?.error);
         this.adoptProfile(a.body.profile);
@@ -11173,7 +11227,12 @@ ${body}`);
       }
       this.self.alerts = (this.self.alerts || []).filter((x) => x.d !== d);
       await this.saveSelf();
+      this.tellDevices();
       this.onChange("self");
+    }
+    /** Friends stop listening to a removed device as soon as they hear that the list changed. */
+    tellDevices() {
+      for (const c of this.contacts.values()) if (c.state === "friend") this.queue(c.a, { t: "dev", v: this.self.profile.ver });
     }
     async claimName(name) {
       if (!nameAllowed(name)) throw new MailError("name");
@@ -11190,6 +11249,12 @@ ${body}`);
       await this.changeProfile(() => ({ nm: "" }));
       this.self.at = "";
       await this.saveSelf();
+      this.onChange("self");
+    }
+    async clearFiles() {
+      const a = await this.call("DELETE", this.me, "/blobs", { auth: true });
+      if (a.status !== 200) throw new MailError("refused");
+      if (this.usage) this.usage.files = 0;
       this.onChange("self");
     }
     async deleteMailbox() {
@@ -11241,7 +11306,27 @@ ${body}`);
       return c;
     }
     async lookup(a) {
-      return this.peer(a, { fresh: true });
+      const p = await this.peer(a, { fresh: true }), say = p.say ?? p.nm;
+      return { ...p, nm: say && await this.holdsName(a, say) ? say : "" };
+    }
+    /** Anyone can write any @name in their own profile. It is shown only if the relay's list says it is theirs. */
+    async holdsName(a, say) {
+      let ok = false;
+      try {
+        const res = await this.net.fetch(`${this.relayOf(a)}/v1/name/${say}`, { method: "GET", headers: {} });
+        ok = res.status === 200 && res.body.a === a;
+        if (!ok && res.status !== 200 && res.status !== 404) return false;
+      } catch {
+        return false;
+      }
+      const c = this.contacts.get(a);
+      if (c?.prof?.say === say) {
+        c.prof.nm = ok ? say : "";
+        c.nmAt = this.now();
+        this.saveContact(c);
+        this.onChange("contacts");
+      }
+      return ok;
     }
     /** Their signed profile. Never goes back to an older one. */
     async peer(a, { fresh = false } = {}) {
@@ -11268,13 +11353,20 @@ ${body}`);
       const p = openRecord("profile", rec, a), c = this.contacts.get(a);
       if (!p || !Array.isArray(p.devs) || !p.devs.length || p.devs.length > LIMITS.devices || !p.devs.every(isDevice)) return null;
       if (c) {
+        const had = c.prof;
         if (c.prof && p.ver < c.prof.ver) return c.prof;
         for (const d of c.prof?.devs || []) if (!p.devs.includes(d)) {
           this.sessions.delete(`${a}|${d}`);
           this.save(["sessions", `${a}|${d}`, null]);
         }
-        c.prof = { ver: p.ver, devs: p.devs, price: Number.isInteger(p.price) ? p.price : PRICE.light, nm: p.nm && NAME_RULE.test(p.nm) ? p.nm : "" };
+        c.prof = { ver: p.ver, devs: p.devs, price: Number.isInteger(p.price) ? Math.min(p.price, MAX_PRICE) : PRICE.light, say: typeof p.nm === "string" && NAME_RULE.test(p.nm) ? p.nm : "", nm: "" };
+        c.profAt = this.now();
+        if (c.prof.say && c.prof.say === had?.nm) c.prof.nm = had.nm;
         this.saveContact(c);
+        if (c.prof.say && (!c.prof.nm || this.now() - (c.nmAt || 0) > DAY)) {
+          c.nmAt = this.now();
+          this.holdsName(a, c.prof.say);
+        }
         return c.prof;
       }
       return p;
@@ -11304,18 +11396,23 @@ ${body}`);
       this.queue(a, { t: "ok" });
       this.syncContact(c);
       const ids = [];
-      for (const m of this.msgs.values()) if (m.from === a) ids.push(m.id);
+      for (const m of this.msgs.values()) if (m.from === a) ids.push(m.rid || m.id);
       if (ids.length) this.receipt(a, "d", ids);
       this.onChange("contacts");
     }
     async block(a) {
-      const c = this.touch(a, "blocked"), hadPass = ["friend", "out"].includes(c.state);
+      const before = this.contacts.get(a)?.state, c = this.touch(a, "blocked");
       c.state = "blocked";
       c.pass = null;
+      if (["friend", "out"].includes(before)) {
+        this.self.needPass = 1;
+        this.saveSelf();
+      }
       await this.saveContact(c);
       this.syncContact(c);
       this.onChange("contacts");
-      if (hadPass) await this.newPass();
+      await this.newPass().catch(() => {
+      });
     }
     unblock(a) {
       const c = this.contacts.get(a);
@@ -11327,9 +11424,21 @@ ${body}`);
     }
     /** After blocking someone: the old "write to me for free" pass stops working, and everyone else gets the new one. */
     async newPass() {
-      const old = this.myPass;
-      await this.changeProfile((p) => ({ pn: (p.pn || 0) + 1 }));
-      await this.call("PUT", this.me, "/passes", { auth: true, json: { add: [this.passHash(this.myPass)], del: [this.passHash(old)] } });
+      if (!this.self.needPass || this.rotating || this.stopped) return;
+      this.rotating = true;
+      try {
+        const old = this.self.profile.pn || 0, next = old + 1, put = async (json2) => {
+          const a = await this.call("PUT", this.me, "/passes", { auth: true, json: json2 });
+          if (a.status !== 200) throw new MailError("busy");
+        };
+        await put({ add: [this.passHash(this.passOf(next))] });
+        await this.changeProfile(() => ({ pn: next }));
+        await put({ del: [next - 1, next - 2, next - 3].filter((n) => n >= 0).map((n) => this.passHash(this.passOf(n))) });
+        this.self.needPass = 0;
+        await this.saveSelf();
+      } finally {
+        this.rotating = false;
+      }
       for (const c of this.contacts.values()) if (c.state === "friend") this.queue(c.a, { t: "pass" });
     }
     async forget(a) {
@@ -11373,17 +11482,10 @@ ${body}`);
     async removeConv(id) {
       const v = this.convs.get(id);
       if (!v) return;
-      const ops = [["convs", id, null]];
-      for (const m of [...this.list(id)]) {
-        ops.push(["msgs", m.id, null]);
-        this.unindex(m);
-        for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
-        this.cancel(m.id);
-      }
-      this.dropLog(ops.slice(1).map((o) => o[1]));
+      this.purge([...this.list(id)]);
       this.convs.delete(id);
       this.byConv.delete(id);
-      await this.save(...ops);
+      await this.save(["convs", id, null]);
       this.onChange("convs");
     }
     members(v) {
@@ -11424,6 +11526,11 @@ ${body}`);
       }
       return null;
     }
+    /** Writing to someone whose request is waiting accepts them. */
+    writeTo(a) {
+      if (this.contacts.get(a)?.state === "request") this.accept(a);
+      else this.saveContact(this.touch(a, "out"));
+    }
     /** Send into a chat or a group. */
     sendChat(id, { text = "", files: files2 = [], re = null, brc = null, poll = null, who = null, at = 0 }) {
       const v = this.convs.get(id);
@@ -11446,8 +11553,8 @@ ${body}`);
       v.draft = "";
       v.lastTy = 0;
       this.addMsg(m);
-      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...who ? { who } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
-      if (v.kind === "dm") this.saveContact(this.touch(v.a, "out"));
+      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re: this.wid(re) } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...who ? { who } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
+      if (v.kind === "dm") this.writeTo(v.a);
       for (const a of to) this.queue(a, p, { mid: m.id, at });
       this.syncMsg(m);
       this.onChange("msgs");
@@ -11470,8 +11577,8 @@ ${body}`);
       if (re) m.re = re;
       if (files2.length) m.at = files2;
       this.addMsg(m);
-      for (const a of all) this.saveContact(this.touch(a, "out"));
-      const p = { t: "mail", id: m.id, th: v.id.slice(2, 34), ts: m.ts, su: m.su, x: m.x, to, cc, ...re ? { re } : {}, ...files2.length ? { at: files2 } : {} };
+      for (const a of all) this.writeTo(a);
+      const p = { t: "mail", id: m.id, th: v.id.slice(2, 34), ts: m.ts, su: m.su, x: m.x, to, cc, ...re ? { re: this.wid(re) } : {}, ...files2.length ? { at: files2 } : {} };
       for (const a of all) this.queue(a, p, { mid: m.id, at: when2 });
       this.syncMsg(m);
       this.onChange("msgs");
@@ -11519,6 +11626,15 @@ ${body}`);
     toAll(v, p, opt) {
       for (const a of this.members(v)) this.queue(a, { ...p, ...v.kind === "group" ? { g: v.gid } : {} }, opt);
     }
+    /** Everyone who got this message, and nobody who didn't: someone with a hidden copy only answers its writer. */
+    toThese(v, m, p) {
+      if (v.kind !== "letter") {
+        this.toAll(v, p);
+        return;
+      }
+      const seen = [...m.tos || [], ...m.cc || []], to = m.from === this.me ? Object.keys(m.to || {}) : seen.includes(this.me) ? [m.from, ...seen] : [m.from];
+      for (const a of new Set(to)) if (a !== this.me) this.queue(a, p);
+    }
     react(mid, e) {
       const m = this.msgs.get(mid), v = m && this.convs.get(m.conv);
       if (!m) return;
@@ -11529,7 +11645,7 @@ ${body}`);
         e = "";
       }
       this.save(["msgs", mid, m]);
-      this.toAll(v, { t: "re", id: mid, e });
+      this.toThese(v, m, { t: "re", id: this.wid(mid), e });
       this.syncMsg(m);
       this.onChange("msgs");
     }
@@ -11541,7 +11657,7 @@ ${body}`);
       if (cur == null) delete m.v[this.me];
       else m.v[this.me] = i;
       this.save(["msgs", mid, m]);
-      this.toAll(this.convs.get(m.conv), { t: "vote", id: mid, i: cur });
+      this.toThese(this.convs.get(m.conv), m, { t: "vote", id: this.wid(mid), i: cur });
       this.syncMsg(m);
       this.onChange("msgs");
     }
@@ -11555,7 +11671,7 @@ ${body}`);
         o.p.x = x;
         this.save(["out", o.id, o]);
       }
-      this.toAll(this.convs.get(m.conv), { t: "ed", id: mid, x });
+      this.toThese(this.convs.get(m.conv), m, { t: "ed", id: mid, x });
       this.syncMsg(m);
       this.onChange("msgs");
     }
@@ -11563,7 +11679,7 @@ ${body}`);
       const m = this.msgs.get(mid);
       if (!m || m.from !== this.me) return;
       if (this.unsend(mid)) return;
-      this.toAll(this.convs.get(m.conv), { t: "del", id: mid });
+      this.toThese(this.convs.get(m.conv), m, { t: "del", id: mid });
       this.blank(m);
       this.syncMsg(m);
       this.onChange("msgs");
@@ -11571,15 +11687,13 @@ ${body}`);
     removeHere(mid) {
       const m = this.msgs.get(mid);
       if (!m) return;
-      this.dropLog([mid]);
-      for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
-      this.unindex(m);
-      this.save(["msgs", mid, null]);
+      this.purge([m]);
       this.toSelf({ op: "del", ids: [mid] });
       this.onChange("msgs");
     }
     blank(m) {
       this.dropLog([m.id]);
+      this.dropOut([m.id]);
       for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
       m.x = "";
       m.gone = 1;
@@ -11624,6 +11738,7 @@ ${body}`);
       try {
         const items = await this.encrypt(a, p);
         await this.saving;
+        if (this.problem === "storage") return;
         await this.call("POST", a, "/send", { json: { items, pass: this.passFor(a), eph: true } });
       } catch {
       }
@@ -11636,7 +11751,7 @@ ${body}`);
         m.rd = now;
         if (m.ttl) m.exp = now + m.ttl * 1e3;
         ops.push(["msgs", m.id, m]);
-        by.set(m.from, [...by.get(m.from) || [], m.id]);
+        by.set(m.from, [...by.get(m.from) || [], m.rid || m.id]);
       }
       v.unread = 0;
       v.mark = 0;
@@ -11676,7 +11791,7 @@ ${body}`);
     makeGroup(name, people) {
       people = [...new Set(people)].filter((a) => a !== this.me);
       if (!people.length || people.length + 1 > MAX_GROUP) throw new MailError("many");
-      if (this.groups().length + 2 > LIMITS.passes) throw new MailError("many");
+      if (this.groups().filter((v2) => !v2.left && !v2.invited).length + 2 > LIMITS.passes) throw new MailError("many");
       const gid = newId(), v = this.conv("g:" + gid, { kind: "group", gid, name: clean3(name, 60) || "Group", admin: this.me, rv: 1, gpn: 0 });
       v.members = [{ a: this.me, n: this.self.name, p: this.groupPass(gid), in: 1 }, ...people.map((a) => ({ a, n: this.contacts.get(a)?.their || "" }))];
       v.last = this.now();
@@ -11784,7 +11899,7 @@ ${body}`);
       this.toSelf({ op: "contact", c: x });
     }
     pump() {
-      if (this.stopped || this.batch) return;
+      if (this.stopped || this.batch || this.problem === "storage") return;
       clearTimeout(this.pumpTimer);
       const now = this.now(), next = /* @__PURE__ */ new Map();
       let soon = Infinity;
@@ -11806,7 +11921,7 @@ ${body}`);
         this.deliver(o).catch((e) => {
           o.tries++;
           o.next = this.now() + Math.min(3e5, 2e3 * 2 ** Math.min(o.tries, 8));
-          this.save(["out", o.id, o]);
+          this.keep(o);
           if (!(e instanceof MailError)) this.lastError = e;
         }).finally(() => {
           this.busy.delete(a);
@@ -11827,11 +11942,14 @@ ${body}`);
     fail(o, why) {
       o.failed = why;
       this.mark(o, "f:" + why);
-      if (o.mid) this.save(["out", o.id, o]);
+      if (o.mid) this.keep(o);
       else {
         this.out.delete(o.id);
         this.save(["out", o.id, null]);
       }
+    }
+    keep(o) {
+      return this.out.has(o.id) ? this.save(["out", o.id, o]) : this.saving;
     }
     done(o) {
       this.out.delete(o.id);
@@ -11848,7 +11966,7 @@ ${body}`);
           }
           o.p = { ...o.p, at };
           o.sentFiles = 1;
-          this.save(["out", o.id, o]);
+          this.keep(o);
         }
         if (!o.items) {
           try {
@@ -11859,7 +11977,12 @@ ${body}`);
           }
           if (!o.items.length) return this.done(o);
           o.stamp = null;
-          await this.save(["out", o.id, o]);
+          await this.keep(o);
+        }
+        await this.saving;
+        if (this.problem === "storage") {
+          o.items = null;
+          throw new MailError("storage");
         }
         const pass = this.passFor(o.a), body = { items: o.items };
         if (pass) body.pass = pass;
@@ -11879,12 +12002,14 @@ ${body}`);
             } finally {
               this.stamping.delete(o.a);
             }
-            await this.save(["out", o.id, o]);
+            await this.keep(o);
           }
           body.stamp = o.stamp;
         }
+        if (!this.out.has(o.id)) return;
         const res = await this.call("POST", o.a, "/send", { json: body });
         if (res.status === 200) {
+          if (!this.out.has(o.id)) return;
           if (o.mid || o.p.t !== "rc") for (const it of o.items) {
             const id = hex(sha256(unb64(it.e))).slice(0, 32), e = { a: o.a, p: o.p, ts: this.now() };
             if (WORTH_A_STAMP.has(o.p.t) || ["ed", "del", "re", "ttl"].includes(o.p.t)) {
@@ -11895,6 +12020,8 @@ ${body}`);
           this.mark(o, "s");
           return this.done(o);
         }
+        const known = this.contacts.get(o.a)?.prof?.ver;
+        if (res.status === 409 && o.a !== this.me && openRecord("profile", res.body.profile, o.a)?.ver < known) return this.fail(o, "old");
         if (res.status === 409) {
           if (o.a === this.me) this.adoptProfile(res.body.profile);
           else if (!this.takeProfile(o.a, res.body.profile)) return this.fail(o, "refused");
@@ -12033,6 +12160,8 @@ ${body}`);
           this.pump();
         } else if (m.t === "mail") this.take(m.m);
         else if (m.t === "eph") this.takeEphemeral(m.e);
+        else if (m.t === "prof") this.refreshSelf().catch(() => {
+        });
       };
       s.onclose = () => {
         if (this.ws === s) {
@@ -12063,6 +12192,8 @@ ${body}`);
             }
             break;
           }
+          if (res.body.ver && res.body.ver !== this.self.profile.ver) await this.refreshSelf();
+          if (this.stopped) break;
           if (res.body.m.length) await this.take(res.body.m);
           if (!res.body.more) break;
         }
@@ -12072,10 +12203,57 @@ ${body}`);
       }
     }
     /** Open what arrived, save it, and only then tell the relay it can let go. */
-    async take(list) {
+    take(list) {
+      const p = this.taking.then(() => this.takeNow(list));
+      this.taking = p.catch(() => {
+      });
+      return p;
+    }
+    /** Is the device this came from still on its owner's signed list? 'later' when that can't be checked now. */
+    async listed(it) {
+      let head;
+      try {
+        head = openEnvelope(this.dev, unb64(it.e)).head;
+      } catch {
+        return true;
+      }
+      const { a, d } = head, k = `${a}|${d}`;
+      try {
+        if (a === this.me) {
+          if (!this.self.profile.devs.includes(d)) await this.refreshSelf();
+          return this.self.profile.devs.includes(d);
+        }
+        const c = this.contacts.get(a);
+        if (!c?.prof || !["friend", "out", "group"].includes(c.state)) return true;
+        if (c.prof.devs.includes(d)) {
+          if (this.now() - (c.profAt || 0) > DAY && this.online) {
+            c.profAt = this.now();
+            this.peer(a, { fresh: true }).catch(() => {
+            });
+          }
+          return true;
+        }
+        if (this.now() - (this.unlisted.get(k) || 0) < 6e5) return false;
+        const p = await this.peer(a, { fresh: true });
+        if (p.devs.includes(d)) return true;
+        this.unlisted.set(k, this.now());
+        return false;
+      } catch (e) {
+        return e.code === "nomail" ? true : "later";
+      }
+    }
+    async takeNow(list) {
       const ids = [];
       for (const it of list) {
-        if (typeof it?.id !== "string") continue;
+        if (typeof it?.id !== "string" || typeof it.e !== "string" || this.problem === "storage") continue;
+        if (!this.seen.has(it.id)) {
+          const ok = await this.listed(it);
+          if (ok === "later") continue;
+          if (!ok) {
+            this.seen.set(it.id, this.now());
+            this.save(["seen", it.id, this.now()]);
+          }
+        }
         ids.push(it.id);
         if (this.seen.has(it.id)) continue;
         this.batch = [];
@@ -12125,7 +12303,7 @@ ${body}`);
         const c = this.contacts.get(head.a);
         if (head.a === this.me || c && ["friend", "out"].includes(c.state)) {
           const k = `${head.a}|${head.d}`, last = this.renewed.get(k) || 0;
-          if (this.now() - last > 6e5) {
+          if (this.now() - last > 36e5) {
             this.renewed.set(k, this.now());
             this.renew.add(k);
           }
@@ -12134,8 +12312,6 @@ ${body}`);
         return;
       }
       if (o.from === this.me) {
-        if (!this.self.profile.devs.includes(o.dev)) this.refreshSelf().catch(() => {
-        });
         if (o.p.t === "sync") this.takeSync(o.p, o.dev);
         else if (o.p.t === "retry") this.resend(this.me, o.p.e);
         return;
@@ -12145,10 +12321,13 @@ ${body}`);
         const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h2]) => d === this.dev.d && h2 === hex(sha256(bytes)));
         paid = mine && checkStamp(it.st, this.me, rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) && it.st.p >= Math.min(PRICE.light, Math.max(1, this.self.profile.price)) ? it.st.p : 0;
       }
-      this.handle(o.from, o.p, it.at || this.now(), paid);
+      const now = this.now(), at = Number.isFinite(it.at) && it.at > 16e11 && it.at <= now + DAY ? Math.min(it.at, now) : now;
+      this.handle(o.from, o.p, at, paid);
     }
     takeEphemeral(e) {
       try {
+        const h2 = openEnvelope(this.dev, unb64(e)).head;
+        if (!this.contacts.get(h2.a)?.prof?.devs.includes(h2.d)) return;
         const o = this.unwrap(unb64(e));
         if (o.p.t === "ty" && this.contacts.get(o.from)?.state !== "blocked") {
           const id = o.p.g ? "g:" + o.p.g : "d:" + o.from;
@@ -12179,8 +12358,12 @@ ${body}`);
         else c = this.touch(a, "request");
       }
       if (named != null && named !== c.their) {
-        c.was = c.their || void 0;
+        const was = c.their, v = this.convs.get("d:" + a);
         c.their = named;
+        if (was && v && !v.req && this.now() - (c.renAt || 0) > 6e4) {
+          c.renAt = this.now();
+          this.note(v, a, "renamed", { was, x: named });
+        }
       }
       if (typeof p.p === "string" && /^[0-9a-f]{32}$/.test(p.p)) c.pass = p.p;
       if (c.state === "out" && ["ok", "msg", "mail"].includes(p.t) && !p.g) {
@@ -12189,20 +12372,28 @@ ${body}`);
         this.queue(a, { t: "pass" });
       }
       this.saveContact(c);
-      const stranger = c.state === "request" || c.state === "group" && !p.g;
+      const inGroup = !!(g && member && !g.left && !g.invited), stranger = !inGroup && ["request", "group"].includes(c.state);
       const ts = Number.isFinite(p.ts) && p.ts <= at + 3e5 && p.ts > at - 31 * DAY ? p.ts : at;
       const own2 = (id) => {
-        const m = isId(id) ? this.msgs.get(id) : null;
-        if (!m) return null;
+        if (!isId(id)) return null;
+        const all = [id, ...this.alias.get(id) || []].map((x) => this.msgs.get(x)).filter((m) => m && ours(m));
+        return all.find((m) => m.from === a) || all[0] || null;
+      };
+      const ours = (m) => {
         const v = this.convs.get(m.conv);
-        return v && (v.kind === "dm" ? v.a === a : v.kind === "group" ? v.members.some((x) => x.a === a) : v.people.includes(a)) ? m : null;
+        return v && (!p.g || v.gid === p.g) && (v.kind === "dm" ? v.a === a : v.kind === "group" ? v.members.some((x) => x.a === a) : v.people.includes(a));
       };
       switch (p.t) {
         case "msg":
         case "mail": {
-          if (!isId(p.id) || this.msgs.has(p.id)) return;
-          let v;
-          const m = { id: p.id, from: a, ts, kind: p.t, x: cleanText(p.x) };
+          if (!isId(p.id)) return;
+          let v, started = true, id0 = p.id;
+          if (this.msgs.has(id0)) {
+            if (this.msgs.get(id0).from === a) return;
+            id0 = hex(sha256(utf8(`${a}|${p.id}`))).slice(0, 32);
+            if (this.msgs.has(id0)) return;
+          }
+          const m = { id: id0, ...id0 !== p.id ? { rid: p.id } : {}, from: a, ts, kind: p.t, x: cleanText(p.x) };
           if (p.t === "msg") {
             if (p.g) {
               if (!g || !member || g.left || g.invited) return;
@@ -12217,11 +12408,12 @@ ${body}`);
             let id = "l:" + p.th;
             const old = this.convs.get(id);
             if (old && !old.people.includes(a)) id = `l:${p.th}:${a.slice(0, 16)}`;
+            started = !this.convs.has(id);
             v = this.conv(id, { kind: "letter", su: m.su, people: [] });
             v.people = [.../* @__PURE__ */ new Set([...v.people, a, ...m.tos, ...m.cc])].filter((x) => x !== this.me).slice(0, 60);
           }
           m.conv = v.id;
-          if (isId(p.re)) m.re = p.re;
+          if (isId(p.re)) m.re = own2(p.re)?.id || p.re;
           const files2 = (Array.isArray(p.at) ? p.at : []).slice(0, MAX_FILES).map(cleanFile).filter(Boolean);
           if (files2.length && !stranger) m.at = files2;
           if (p.brc && isAddress(p.brc.a) && /^\d{1,8}(\.\d{1,8})?$/.test(String(p.brc.v))) m.brc = { a: p.brc.a, v: String(p.brc.v), n: clean3(p.brc.n, 80) };
@@ -12236,14 +12428,18 @@ ${body}`);
             if (!files2.length) return;
             m.nofile = files2.length;
           }
-          if (stranger) v.req = a;
+          if (stranger && started) v.req = a;
           this.addMsg(m, { unread: true });
           this.typing.delete(v.id);
-          if (!stranger && !p.g) this.receipt(a, "d", [m.id]);
+          if (!stranger && !p.g) this.receipt(a, "d", [p.id]);
           this.onChange("msgs");
           if (!v.muted) this.onNew(m, v);
           break;
         }
+        case "dev":
+          if (c.prof && Number.isInteger(p.v) && p.v > c.prof.ver) this.taking = this.taking.then(() => this.peer(a, { fresh: true })).catch(() => {
+          });
+          break;
         case "ok":
         case "pass":
           this.onChange("contacts");
@@ -12351,9 +12547,9 @@ ${body}`);
       const seen = /* @__PURE__ */ new Set(), m = p.m.filter((x) => x && isAddress(x.a) && !seen.has(x.a) && seen.add(x.a)).map((x) => ({ a: x.a, n: clean3(x.n, 30), ...x.in ? { in: 1 } : {}, .../^[0-9a-f]{32}$/.test(x.p || "") ? { p: x.p } : {} }));
       const inIt = m.some((x) => x.a === this.me), name = clean3(p.gn, 60) || "Group";
       if (!old) {
-        if (!inIt) return;
+        if (!inIt || this.groups().filter((x) => x.invited && x.admin === a).length >= 5) return;
         const v = this.conv(id, { kind: "group", gid: p.g, admin: a, gpn: 0 });
-        Object.assign(v, { name, members: m, rv: p.rv, invited: 1, ttl: p.ttl || 0, unread: 1, last: at });
+        Object.assign(v, { name, members: m, rv: p.rv, invited: 1, ttl: Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400 ? p.ttl : 0, unread: 1, last: at });
         if (stranger) v.req = a;
         this.saveConv(v);
         this.onChange("convs");
@@ -12407,6 +12603,11 @@ ${body}`);
           this.save(["convs", v.id, v]);
         }
         const old = this.msgs.get(p.m.id);
+        if (old && p.m.gone) {
+          this.blank(old);
+          this.onChange("msgs");
+          return;
+        }
         if (old) Object.assign(old, p.m);
         const m = old || p.m;
         this.addMsg(m);
@@ -12446,13 +12647,7 @@ ${body}`);
           m.star = p.s;
           this.save(["msgs", m.id, m]);
         }
-      } else if (p.op === "del") for (const id of p.ids || []) {
-        const m = this.msgs.get(id);
-        if (m) {
-          this.unindex(m);
-          this.save(["msgs", id, null]);
-        }
-      }
+      } else if (p.op === "del") this.purge((p.ids || []).map((id) => this.msgs.get(id)).filter(Boolean));
       else if (p.op === "ask") {
         this.self.alerts = [...(this.self.alerts || []).filter((x) => x.d !== dev), { d: dev, ts: this.now(), ask: 1, n: clean3(p.n, 40) }];
         this.saveSelf();
@@ -12552,12 +12747,7 @@ ${body}`);
       for (const m of this.msgs.values()) if (m.exp && m.exp <= now) old.push(m);
       if (old.length) {
         ch = true;
-        this.dropLog(old.map((m) => m.id));
-        for (const m of old) {
-          for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
-          this.unindex(m);
-          this.save(["msgs", m.id, null]);
-        }
+        this.purge(old);
       }
       for (const [k, t] of this.typing) if (now - t.t > 7e3) {
         this.typing.delete(k);
@@ -12592,6 +12782,11 @@ ${body}`);
           }
           this.connect();
         }
+      }
+      if (this.self.needPass && this.online && now - (this.lastPass || 0) > 5e3) {
+        this.lastPass = now;
+        this.newPass().catch(() => {
+        });
       }
       if (this.self.passTodo?.length && this.online) {
         const l = this.self.passTodo;
@@ -12682,12 +12877,12 @@ ${body}`);
       }
       const bad = owner();
       if (bad) return bad;
-      if (route === "GET /mail") return this.mail(query);
+      if (route === "GET /mail") return this.mail(query, now);
       if (route === "POST /ack") return this.ack(data(), now);
       if (route === "PUT /profile") return this.putProfile(data(), now);
       if (route === "PUT /device") return this.putDevice(data(), now);
       if (route === "POST /prekeys") return this.addKeys(data(), now);
-      if (route === "GET /status") return this.status(query);
+      if (route === "GET /status") return this.status(query, now);
       if (route === "PUT /passes") {
         const { add: add2 = [], del = [] } = data(), ok = (l) => Array.isArray(l) && l.length <= LIMITS2.passes && l.every((x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x));
         if (!ok(add2) || !ok(del)) return no(400, "bad passes");
@@ -12713,6 +12908,11 @@ ${body}`);
         this.dropBlob(path.slice(6));
         return json(200, { ok: 1 });
       }
+      if (route === "DELETE /blobs") {
+        for (const [k] of this.db.keys("b")) this.dropBlob(k);
+        this.recount();
+        return json(200, { ok: 1 });
+      }
       if (route === "PUT /name") return this.claim(data(), now);
       if (route === "DELETE /name") {
         const n = this.obj("m", "name");
@@ -12736,8 +12936,10 @@ ${body}`);
       if (!this.limit("reg", who, 10, now, DAY2 / 24)) return no(429, "slow down");
       const p = openRecord("profile", profile, this.address), d = openRecord("device", device, this.address);
       if (!p || !d || !this.goodProfile(p) || !isDevice(d.d) || p.devs.length !== 1 || p.devs[0] !== d.d) return no(400, "bad mailbox");
+      if (p.nm) return no(400, "name differs", { name: "" });
       if (!checkStamp(stamp, this.address, sha256(utf8(device.b)), REGISTER_PRICE, now)) return no(402, "stamp needed", { price: REGISTER_PRICE });
       this.set("m", "profile", profile);
+      this.set("m", "born", now);
       this.set("dev", d.d, { rec: device, seen: now });
       this.saveKeys(d.d, keys);
       this.set("m", "passes", (Array.isArray(passes) ? passes : []).filter((x) => /^[0-9a-f]{64}$/.test(x)).slice(0, LIMITS2.passes));
@@ -12753,6 +12955,7 @@ ${body}`);
     putProfile({ profile, device, keys }, now) {
       const p = openRecord("profile", profile, this.address), cur = this.profile();
       if (!p || !this.goodProfile(p)) return no(400, "bad profile");
+      if ((p.nm || "") !== (this.obj("m", "name") || "") && p.nm) return no(400, "name differs", { name: this.obj("m", "name") || "" });
       if (p.ver !== cur.ver + 1) return no(409, "newer profile here", { profile: this.obj("m", "profile") });
       if (device) {
         const d = openRecord("device", device, this.address);
@@ -12763,6 +12966,7 @@ ${body}`);
       if (!p.devs.every((d) => this.db.get("dev", d) != null)) return no(400, "unknown device");
       this.set("m", "profile", profile);
       for (const [d] of this.db.keys("dev")) if (!p.devs.includes(d)) this.dropDevice(d);
+      for (const d of p.devs) this.live.send(d, { t: "prof" });
       return json(200, { ok: 1 });
     }
     dropDevice(d) {
@@ -12803,8 +13007,12 @@ ${body}`);
       }
       return json(200, out);
     }
-    status({ d }) {
-      return json(200, { one: (this.obj("one", d) || []).length, name: this.obj("m", "name"), waiting: this.db.keys("q").filter(([k]) => k.split("|")[1] === d).length, files: this.obj("m", "blobBytes") || 0, limit: LIMITS2.blobs, profile: this.obj("m", "profile") });
+    /** New mailboxes start with less room for files. */
+    fileRoom(now) {
+      return now - (this.obj("m", "born") || 0) < 7 * DAY2 ? LIMITS2.blobs / 5 : LIMITS2.blobs;
+    }
+    status({ d }, now) {
+      return json(200, { one: (this.obj("one", d) || []).length, name: this.obj("m", "name"), waiting: this.db.keys("q").filter(([k]) => k.split("|")[1] === d).length, files: this.obj("m", "blobBytes") || 0, limit: this.fileRoom(now), passes: this.obj("m", "passes") || [], profile: this.obj("m", "profile") });
     }
     // -------------------------------------------------------------- messages
     hasPass(p) {
@@ -12840,23 +13048,31 @@ ${body}`);
         for (const it of items) this.live.send(it.d, { t: "eph", e: it.e });
         return json(200, { ok: 1 });
       }
-      const n = this.obj("m", "queue") || { n: 0, b: 0, seq: 0 };
-      const size2 = items.reduce((a, it) => a + it.e.length, 0);
-      if (n.n + items.length > LIMITS2.queue || n.b + size2 > LIMITS2.queueBytes) return no(507, "mailbox full");
-      const exp = now + LIMITS2.keepDays * DAY2;
+      const n = this.queue(), exp = now + LIMITS2.keepDays * DAY2, other = p.devs.length > 1, wake = [];
+      const room = items.map((it) => {
+        const c = n.d[it.d] || { n: 0, b: 0 };
+        return c.n < LIMITS2.queue && c.b + it.e.length <= LIMITS2.queueBytes && !(other && now - (this.obj("dev", it.d)?.seen || 0) > LIMITS2.keepDays * DAY2);
+      });
+      if (!room.some(Boolean)) return no(507, "mailbox full");
       for (let i = 0; i < items.length; i++) {
-        const id = hashes[i][1].slice(0, 32);
-        if (this.db.get("seen", id) != null) continue;
+        const id = hashes[i][1].slice(0, 32), { d, e } = items[i];
+        if (!room[i] || this.db.get("seen", id) != null) continue;
         this.db.put("seen", id, "1", exp + 10 * DAY2);
+        const c = n.d[d] ||= { n: 0, b: 0 };
         n.seq++;
-        n.n++;
-        n.b += items[i].e.length;
-        const rec = { id, e: items[i].e, at: now, ...free ? {} : { st: { ...stamp, h: hashes, p: p.price } } };
-        this.db.put("q", `${String(n.seq).padStart(12, "0")}|${items[i].d}|${id}|${items[i].e.length}`, JSON.stringify(rec), exp);
-        if (!this.live.send(items[i].d, { t: "mail", m: [rec] })) await this.nudge(items[i].d, now);
+        c.n++;
+        c.b += e.length;
+        const rec = { id, e, at: now, ...free ? {} : { st: { ...stamp, h: hashes, p: p.price } } };
+        this.db.put("q", `${String(n.seq).padStart(12, "0")}|${d}|${id}|${e.length}`, JSON.stringify(rec), exp);
+        if (!this.live.send(d, { t: "mail", m: [rec] })) wake.push(d);
       }
       this.set("m", "queue", n);
+      for (const d of wake) await this.nudge(d, now);
       return json(200, { ok: 1 });
+    }
+    queue() {
+      const q = this.obj("m", "queue");
+      return q && q.d ? q : { seq: q?.seq || 0, d: {} };
     }
     async nudge(d, now) {
       const s = this.obj("push", d);
@@ -12868,8 +13084,13 @@ ${body}`);
       } catch {
       }
     }
-    mail({ d }) {
+    mail({ d }, now) {
       if (!isDevice(d)) return no(400, "bad device");
+      const dev = this.obj("dev", d);
+      if (dev && now - dev.seen > DAY2 / 4) {
+        dev.seen = now;
+        this.set("dev", d, dev);
+      }
       const out = [];
       let bytes = 0, more = false;
       for (const [k] of this.db.keys("q")) {
@@ -12882,7 +13103,7 @@ ${body}`);
         out.push(JSON.parse(v));
         bytes += v.length;
       }
-      return json(200, { m: out, more });
+      return json(200, { m: out, more, ver: this.profile().ver });
     }
     ack({ d, ids }, now) {
       if (!isDevice(d) || !Array.isArray(ids)) return no(400, "bad request");
@@ -12899,11 +13120,29 @@ ${body}`);
       return json(200, { ok: 1 });
     }
     dropMail(k) {
-      const n = this.obj("m", "queue") || { n: 0, b: 0, seq: 0 };
-      n.n = Math.max(0, n.n - 1);
-      n.b = Math.max(0, n.b - Number(k.split("|")[3]));
+      if (this.db.get("q", k) == null) return;
+      const n = this.queue(), [, d, , len] = k.split("|"), c = n.d[d];
+      if (c) {
+        c.n--;
+        c.b -= Number(len);
+        if (c.n <= 0) delete n.d[d];
+      }
       this.set("m", "queue", n);
       this.db.del("q", k);
+    }
+    /** Count again from what is really there, so a slip can never build up. */
+    recount() {
+      const n = this.queue();
+      n.d = {};
+      for (const [k] of this.db.keys("q")) {
+        const [, d, , len] = k.split("|"), c = n.d[d] ||= { n: 0, b: 0 };
+        c.n++;
+        c.b += Number(len);
+      }
+      this.set("m", "queue", n);
+      let b = 0;
+      for (const [k] of this.db.keys("b")) b += this.obj("b", k).size;
+      this.set("m", "blobBytes", b);
     }
     // -------------------------------------------------------------- files (locked by the sender)
     putBlob(id, p, body, who, now) {
@@ -12912,7 +13151,7 @@ ${body}`);
       if (!isId(id) || !body || !body.length || body.length > LIMITS2.blob * 1.2) return no(413, "too big");
       if (this.db.get("b", id) != null) return no(409, "taken");
       const used = this.obj("m", "blobBytes") || 0;
-      if (used + body.length > LIMITS2.blobs) return no(507, "mailbox full");
+      if (used + body.length > this.fileRoom(now)) return no(507, "mailbox full");
       const CH = 1 << 20, n = Math.ceil(body.length / CH), exp = now + LIMITS2.keepDays * DAY2;
       for (let i = 0; i < n; i++) this.db.put("bc", `${id}|${String(i).padStart(3, "0")}`, body.slice(i * CH, (i + 1) * CH), exp);
       this.set("b", id, { n, size: body.length }, exp);
@@ -12941,6 +13180,15 @@ ${body}`);
     async claim({ name }, now) {
       if (!nameAllowed(String(name))) return no(400, "name not allowed");
       if (!this.limit("name", "me", 10, now, DAY2 / 24)) return no(429, "slow down");
+      if (this.naming) return no(429, "slow down");
+      this.naming = true;
+      try {
+        return await this.claimOne(name);
+      } finally {
+        this.naming = false;
+      }
+    }
+    async claimOne(name) {
       const old = this.obj("m", "name");
       if (old === name) return json(200, { ok: 1 });
       const r = await this.names("claim", { name, a: this.address });
@@ -12955,9 +13203,11 @@ ${body}`);
       for (const [k, exp] of this.db.keys("q")) if (exp && exp < now) this.dropMail(k);
       for (const [k, exp] of this.db.keys("b")) if (exp && exp < now) this.dropBlob(k);
       this.db.sweep(now);
+      this.recount();
     }
   };
-  function nameOp(db, op, { name, a }) {
+  function nameOp(db, op, { name, a, who, now, done }) {
+    if (op === "open") return openGate(db, who, now, done);
     const v = db.get("n", "n"), cur = v ? JSON.parse(v) : null;
     if (op === "get") return cur && cur.name === name ? { a: cur.a } : {};
     if (op === "claim") {
@@ -12970,6 +13220,19 @@ ${body}`);
       return { ok: 1 };
     }
     return {};
+  }
+  var OPEN = { each: 20, all: 1e3 };
+  function openGate(db, who, now, done) {
+    const day2 = String(today(now)), n = (k2) => Number(db.get("open", k2) || 0), put = (k2, v) => db.put("open", k2, String(v), now + 2 * DAY2);
+    if (done) {
+      put(day2, n(day2) + 1);
+      return { ok: 1 };
+    }
+    db.sweep(now);
+    const k = `${day2}|${who}`;
+    if (n(k) >= OPEN.each || n(day2) >= OPEN.all) return {};
+    put(k, n(k) + 1);
+    return { ok: 1 };
   }
   function pushAllowed(url2) {
     try {
@@ -13212,7 +13475,7 @@ ${body}`);
 
   // src/mail/stamp.js
   init_define_RELAY_LIST();
-  var WORKER = true ? '(() => {\n  // node_modules/@noble/hashes/esm/utils.js\n  function isBytes(a) {\n    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";\n  }\n  function abytes(b, ...lengths) {\n    if (!isBytes(b))\n      throw new Error("Uint8Array expected");\n    if (lengths.length > 0 && !lengths.includes(b.length))\n      throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);\n  }\n  function aexists(instance, checkFinished = true) {\n    if (instance.destroyed)\n      throw new Error("Hash instance has been destroyed");\n    if (checkFinished && instance.finished)\n      throw new Error("Hash#digest() has already been called");\n  }\n  function aoutput(out, instance) {\n    abytes(out);\n    const min = instance.outputLen;\n    if (out.length < min) {\n      throw new Error("digestInto() expects output buffer of length at least " + min);\n    }\n  }\n  function clean(...arrays) {\n    for (let i = 0; i < arrays.length; i++) {\n      arrays[i].fill(0);\n    }\n  }\n  function createView(arr) {\n    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);\n  }\n  function rotr(word, shift) {\n    return word << 32 - shift | word >>> shift;\n  }\n  function utf8ToBytes(str) {\n    if (typeof str !== "string")\n      throw new Error("string expected");\n    return new Uint8Array(new TextEncoder().encode(str));\n  }\n  function toBytes(data) {\n    if (typeof data === "string")\n      data = utf8ToBytes(data);\n    abytes(data);\n    return data;\n  }\n  var Hash = class {\n  };\n  function createHasher(hashCons) {\n    const hashC = (msg) => hashCons().update(toBytes(msg)).digest();\n    const tmp = hashCons();\n    hashC.outputLen = tmp.outputLen;\n    hashC.blockLen = tmp.blockLen;\n    hashC.create = () => hashCons();\n    return hashC;\n  }\n\n  // node_modules/@noble/hashes/esm/_md.js\n  function setBigUint64(view, byteOffset, value, isLE) {\n    if (typeof view.setBigUint64 === "function")\n      return view.setBigUint64(byteOffset, value, isLE);\n    const _32n = BigInt(32);\n    const _u32_max = BigInt(4294967295);\n    const wh = Number(value >> _32n & _u32_max);\n    const wl = Number(value & _u32_max);\n    const h = isLE ? 4 : 0;\n    const l = isLE ? 0 : 4;\n    view.setUint32(byteOffset + h, wh, isLE);\n    view.setUint32(byteOffset + l, wl, isLE);\n  }\n  function Chi(a, b, c) {\n    return a & b ^ ~a & c;\n  }\n  function Maj(a, b, c) {\n    return a & b ^ a & c ^ b & c;\n  }\n  var HashMD = class extends Hash {\n    constructor(blockLen, outputLen, padOffset, isLE) {\n      super();\n      this.finished = false;\n      this.length = 0;\n      this.pos = 0;\n      this.destroyed = false;\n      this.blockLen = blockLen;\n      this.outputLen = outputLen;\n      this.padOffset = padOffset;\n      this.isLE = isLE;\n      this.buffer = new Uint8Array(blockLen);\n      this.view = createView(this.buffer);\n    }\n    update(data) {\n      aexists(this);\n      data = toBytes(data);\n      abytes(data);\n      const { view, buffer, blockLen } = this;\n      const len = data.length;\n      for (let pos = 0; pos < len; ) {\n        const take = Math.min(blockLen - this.pos, len - pos);\n        if (take === blockLen) {\n          const dataView = createView(data);\n          for (; blockLen <= len - pos; pos += blockLen)\n            this.process(dataView, pos);\n          continue;\n        }\n        buffer.set(data.subarray(pos, pos + take), this.pos);\n        this.pos += take;\n        pos += take;\n        if (this.pos === blockLen) {\n          this.process(view, 0);\n          this.pos = 0;\n        }\n      }\n      this.length += data.length;\n      this.roundClean();\n      return this;\n    }\n    digestInto(out) {\n      aexists(this);\n      aoutput(out, this);\n      this.finished = true;\n      const { buffer, view, blockLen, isLE } = this;\n      let { pos } = this;\n      buffer[pos++] = 128;\n      clean(this.buffer.subarray(pos));\n      if (this.padOffset > blockLen - pos) {\n        this.process(view, 0);\n        pos = 0;\n      }\n      for (let i = pos; i < blockLen; i++)\n        buffer[i] = 0;\n      setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);\n      this.process(view, 0);\n      const oview = createView(out);\n      const len = this.outputLen;\n      if (len % 4)\n        throw new Error("_sha2: outputLen should be aligned to 32bit");\n      const outLen = len / 4;\n      const state = this.get();\n      if (outLen > state.length)\n        throw new Error("_sha2: outputLen bigger than state");\n      for (let i = 0; i < outLen; i++)\n        oview.setUint32(4 * i, state[i], isLE);\n    }\n    digest() {\n      const { buffer, outputLen } = this;\n      this.digestInto(buffer);\n      const res = buffer.slice(0, outputLen);\n      this.destroy();\n      return res;\n    }\n    _cloneInto(to) {\n      to || (to = new this.constructor());\n      to.set(...this.get());\n      const { blockLen, buffer, length, finished, destroyed, pos } = this;\n      to.destroyed = destroyed;\n      to.finished = finished;\n      to.length = length;\n      to.pos = pos;\n      if (length % blockLen)\n        to.buffer.set(buffer);\n      return to;\n    }\n    clone() {\n      return this._cloneInto();\n    }\n  };\n  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([\n    1779033703,\n    3144134277,\n    1013904242,\n    2773480762,\n    1359893119,\n    2600822924,\n    528734635,\n    1541459225\n  ]);\n\n  // node_modules/@noble/hashes/esm/sha2.js\n  var SHA256_K = /* @__PURE__ */ Uint32Array.from([\n    1116352408,\n    1899447441,\n    3049323471,\n    3921009573,\n    961987163,\n    1508970993,\n    2453635748,\n    2870763221,\n    3624381080,\n    310598401,\n    607225278,\n    1426881987,\n    1925078388,\n    2162078206,\n    2614888103,\n    3248222580,\n    3835390401,\n    4022224774,\n    264347078,\n    604807628,\n    770255983,\n    1249150122,\n    1555081692,\n    1996064986,\n    2554220882,\n    2821834349,\n    2952996808,\n    3210313671,\n    3336571891,\n    3584528711,\n    113926993,\n    338241895,\n    666307205,\n    773529912,\n    1294757372,\n    1396182291,\n    1695183700,\n    1986661051,\n    2177026350,\n    2456956037,\n    2730485921,\n    2820302411,\n    3259730800,\n    3345764771,\n    3516065817,\n    3600352804,\n    4094571909,\n    275423344,\n    430227734,\n    506948616,\n    659060556,\n    883997877,\n    958139571,\n    1322822218,\n    1537002063,\n    1747873779,\n    1955562222,\n    2024104815,\n    2227730452,\n    2361852424,\n    2428436474,\n    2756734187,\n    3204031479,\n    3329325298\n  ]);\n  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);\n  var SHA256 = class extends HashMD {\n    constructor(outputLen = 32) {\n      super(64, outputLen, 8, false);\n      this.A = SHA256_IV[0] | 0;\n      this.B = SHA256_IV[1] | 0;\n      this.C = SHA256_IV[2] | 0;\n      this.D = SHA256_IV[3] | 0;\n      this.E = SHA256_IV[4] | 0;\n      this.F = SHA256_IV[5] | 0;\n      this.G = SHA256_IV[6] | 0;\n      this.H = SHA256_IV[7] | 0;\n    }\n    get() {\n      const { A, B, C, D, E, F, G, H } = this;\n      return [A, B, C, D, E, F, G, H];\n    }\n    // prettier-ignore\n    set(A, B, C, D, E, F, G, H) {\n      this.A = A | 0;\n      this.B = B | 0;\n      this.C = C | 0;\n      this.D = D | 0;\n      this.E = E | 0;\n      this.F = F | 0;\n      this.G = G | 0;\n      this.H = H | 0;\n    }\n    process(view, offset) {\n      for (let i = 0; i < 16; i++, offset += 4)\n        SHA256_W[i] = view.getUint32(offset, false);\n      for (let i = 16; i < 64; i++) {\n        const W15 = SHA256_W[i - 15];\n        const W2 = SHA256_W[i - 2];\n        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;\n        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;\n        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;\n      }\n      let { A, B, C, D, E, F, G, H } = this;\n      for (let i = 0; i < 64; i++) {\n        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);\n        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;\n        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);\n        const T2 = sigma0 + Maj(A, B, C) | 0;\n        H = G;\n        G = F;\n        F = E;\n        E = D + T1 | 0;\n        D = C;\n        C = B;\n        B = A;\n        A = T1 + T2 | 0;\n      }\n      A = A + this.A | 0;\n      B = B + this.B | 0;\n      C = C + this.C | 0;\n      D = D + this.D | 0;\n      E = E + this.E | 0;\n      F = F + this.F | 0;\n      G = G + this.G | 0;\n      H = H + this.H | 0;\n      this.set(A, B, C, D, E, F, G, H);\n    }\n    roundClean() {\n      clean(SHA256_W);\n    }\n    destroy() {\n      this.set(0, 0, 0, 0, 0, 0, 0, 0);\n      clean(this.buffer);\n    }\n  };\n  var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());\n\n  // src/mail/sandglass.js\n  var W = 1 << 17;\n  var MASK = W - 1;\n  var STEPS = 1 << 21;\n  var CHAINS = 4;\n  var PER = STEPS / CHAINS;\n  var GOLDEN = 2654435769;\n  function mix(x) {\n    x ^= x >>> 16;\n    x = Math.imul(x, 2146121005);\n    x ^= x >>> 15;\n    x = Math.imul(x, 2221713035);\n    x ^= x >>> 16;\n    return x >>> 0;\n  }\n  var buf = new Uint32Array(W);\n  function readU32be(b, off) {\n    return (b[off] << 24 | b[off + 1] << 16 | b[off + 2] << 8 | b[off + 3]) >>> 0;\n  }\n  function writeU32be(b, off, v) {\n    b[off] = v >>> 24 & 255;\n    b[off + 1] = v >>> 16 & 255;\n    b[off + 2] = v >>> 8 & 255;\n    b[off + 3] = v & 255;\n  }\n  function fillAndWalk(seed) {\n    const sw = new Uint32Array(8);\n    for (let i = 0; i < 8; i++) sw[i] = readU32be(seed, i * 4);\n    let h = mix((sw[0] ^ GOLDEN) >>> 0);\n    for (let i = 0; i < W; i++) {\n      h = mix(h + GOLDEN + sw[i & 7] >>> 0);\n      buf[i] = h;\n    }\n    let x = h;\n    x = mix((x ^ 1) >>> 0);\n    let a0 = mix((x ^ GOLDEN) >>> 0);\n    let i0 = x & MASK;\n    x = mix((x ^ 2) >>> 0);\n    let a1 = mix((x ^ GOLDEN) >>> 0);\n    let i1 = x & MASK;\n    x = mix((x ^ 3) >>> 0);\n    let a2 = mix((x ^ GOLDEN) >>> 0);\n    let i2 = x & MASK;\n    x = mix((x ^ 4) >>> 0);\n    let a3 = mix((x ^ GOLDEN) >>> 0);\n    let i3 = x & MASK;\n    for (let s = 0; s < PER; s++) {\n      a0 = mix((a0 ^ buf[i0]) >>> 0);\n      buf[i0] = a0 + s >>> 0;\n      i0 = a0 & MASK;\n      a1 = mix((a1 ^ buf[i1]) >>> 0);\n      buf[i1] = a1 + s >>> 0;\n      i1 = a1 & MASK;\n      a2 = mix((a2 ^ buf[i2]) >>> 0);\n      buf[i2] = a2 + s >>> 0;\n      i2 = a2 & MASK;\n      a3 = mix((a3 ^ buf[i3]) >>> 0);\n      buf[i3] = a3 + s >>> 0;\n      i3 = a3 & MASK;\n    }\n    return [h, a0, a1, a2, a3];\n  }\n  function sandglassHash(headerBytes) {\n    const seed = sha256(headerBytes);\n    const [h, a0, a1, a2, a3] = fillAndWalk(seed);\n    const fin = new Uint8Array(32 + 4 + 16);\n    fin.set(seed, 0);\n    writeU32be(fin, 32, h);\n    writeU32be(fin, 36, a0);\n    writeU32be(fin, 40, a1);\n    writeU32be(fin, 44, a2);\n    writeU32be(fin, 48, a3);\n    return sha256(fin);\n  }\n\n  // src/mail/wire.js\n  var te = new TextEncoder();\n  var utf8 = (s) => te.encode(s);\n  function concat(...parts) {\n    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));\n    let o = 0;\n    for (const p of parts) {\n      out.set(p, o);\n      o += p.length;\n    }\n    return out;\n  }\n  function hex(b) {\n    let s = "";\n    for (const x of b) s += x.toString(16).padStart(2, "0");\n    return s;\n  }\n  function unhex(s, len) {\n    if (typeof s !== "string" || !/^(?:[0-9a-f]{2})*$/.test(s) || len != null && s.length !== len * 2) throw new Error("bad hex");\n    const out = new Uint8Array(s.length / 2);\n    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);\n    return out;\n  }\n  function random(n) {\n    const b = new Uint8Array(n);\n    globalThis.crypto.getRandomValues(b);\n    return b;\n  }\n  var AUTH_WINDOW = 5 * 60 * 1e3;\n  var PROOFS = 4;\n  var STAMP_TAG = utf8("brc-post-stamp-v1");\n  var stampLimit = (price) => 2 ** 48 * PROOFS / Math.max(PROOFS, price);\n  function stampInput(to, root, day, proof, nonce) {\n    const tail = new Uint8Array(4 + 1 + 8), dv = new DataView(tail.buffer);\n    dv.setUint32(0, day);\n    dv.setUint8(4, proof);\n    tail.set(nonce, 5);\n    return concat(STAMP_TAG, unhex(to, 32), root, tail);\n  }\n  var stampValue = (digest) => {\n    let v = 0;\n    for (let i = 0; i < 6; i++) v = v * 256 + digest[i];\n    return v;\n  };\n  function mineProof(to, root, day, proof, price, start = random(4), more = null) {\n    const nonce = new Uint8Array(8), dv = new DataView(nonce.buffer), limit = stampLimit(price);\n    nonce.set(start, 0);\n    for (let i = 0; ; i++) {\n      dv.setUint32(4, i);\n      if (stampValue(sandglassHash(stampInput(to, root, day, proof, nonce))) < limit) return hex(nonce);\n      if (more && !more(i + 1)) return null;\n    }\n  }\n  function nameSkeleton(name) {\n    return name.replace(/_/g, "").replace(/rn/g, "m").replace(/vv/g, "w").replace(/[1li]/g, "i").replace(/0/g, "o").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z");\n  }\n  var HELD = ["admin", "administrator", "browsercoin", "brc", "brcworks", "brcpost", "brcmail", "brcvault", "brcpulse", "swompy", "support", "help", "helpdesk", "official", "security", "postmaster", "abuse", "root", "system", "mail", "relay", "giveaway", "cryptec", "tabpool", "fulgurpool", "moderator", "staff", "team", "anthropic", "claude"].map(nameSkeleton);\n  var LIMITS = Object.freeze({\n    devices: 5,\n    envelope: 180 * 1024,\n    items: 5,\n    queue: 3e3,\n    queueBytes: 60 * 1024 * 1024,\n    blob: 10 * 1024 * 1024,\n    blobs: 250 * 1024 * 1024,\n    keepDays: 30,\n    prekeys: 60,\n    passes: 60\n  });\n\n  // src/mail/stamp-worker.js\n  self.onmessage = (e) => {\n    const { to, root, day, proof, price } = e.data;\n    let last = Date.now(), done = 0;\n    const n = mineProof(to, unhex(root, 32), day, proof, price, void 0, (i) => {\n      const t = Date.now();\n      if (t - last > 200) {\n        self.postMessage({ proof, more: i - done });\n        done = i;\n        last = t;\n      }\n      return true;\n    });\n    self.postMessage({ proof, n });\n  };\n})();\n' : "";
+  var WORKER = true ? '(() => {\n  // node_modules/@noble/hashes/esm/utils.js\n  function isBytes(a) {\n    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";\n  }\n  function abytes(b, ...lengths) {\n    if (!isBytes(b))\n      throw new Error("Uint8Array expected");\n    if (lengths.length > 0 && !lengths.includes(b.length))\n      throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);\n  }\n  function aexists(instance, checkFinished = true) {\n    if (instance.destroyed)\n      throw new Error("Hash instance has been destroyed");\n    if (checkFinished && instance.finished)\n      throw new Error("Hash#digest() has already been called");\n  }\n  function aoutput(out, instance) {\n    abytes(out);\n    const min = instance.outputLen;\n    if (out.length < min) {\n      throw new Error("digestInto() expects output buffer of length at least " + min);\n    }\n  }\n  function clean(...arrays) {\n    for (let i = 0; i < arrays.length; i++) {\n      arrays[i].fill(0);\n    }\n  }\n  function createView(arr) {\n    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);\n  }\n  function rotr(word, shift) {\n    return word << 32 - shift | word >>> shift;\n  }\n  function utf8ToBytes(str) {\n    if (typeof str !== "string")\n      throw new Error("string expected");\n    return new Uint8Array(new TextEncoder().encode(str));\n  }\n  function toBytes(data) {\n    if (typeof data === "string")\n      data = utf8ToBytes(data);\n    abytes(data);\n    return data;\n  }\n  var Hash = class {\n  };\n  function createHasher(hashCons) {\n    const hashC = (msg) => hashCons().update(toBytes(msg)).digest();\n    const tmp = hashCons();\n    hashC.outputLen = tmp.outputLen;\n    hashC.blockLen = tmp.blockLen;\n    hashC.create = () => hashCons();\n    return hashC;\n  }\n\n  // node_modules/@noble/hashes/esm/_md.js\n  function setBigUint64(view, byteOffset, value, isLE) {\n    if (typeof view.setBigUint64 === "function")\n      return view.setBigUint64(byteOffset, value, isLE);\n    const _32n = BigInt(32);\n    const _u32_max = BigInt(4294967295);\n    const wh = Number(value >> _32n & _u32_max);\n    const wl = Number(value & _u32_max);\n    const h = isLE ? 4 : 0;\n    const l = isLE ? 0 : 4;\n    view.setUint32(byteOffset + h, wh, isLE);\n    view.setUint32(byteOffset + l, wl, isLE);\n  }\n  function Chi(a, b, c) {\n    return a & b ^ ~a & c;\n  }\n  function Maj(a, b, c) {\n    return a & b ^ a & c ^ b & c;\n  }\n  var HashMD = class extends Hash {\n    constructor(blockLen, outputLen, padOffset, isLE) {\n      super();\n      this.finished = false;\n      this.length = 0;\n      this.pos = 0;\n      this.destroyed = false;\n      this.blockLen = blockLen;\n      this.outputLen = outputLen;\n      this.padOffset = padOffset;\n      this.isLE = isLE;\n      this.buffer = new Uint8Array(blockLen);\n      this.view = createView(this.buffer);\n    }\n    update(data) {\n      aexists(this);\n      data = toBytes(data);\n      abytes(data);\n      const { view, buffer, blockLen } = this;\n      const len = data.length;\n      for (let pos = 0; pos < len; ) {\n        const take = Math.min(blockLen - this.pos, len - pos);\n        if (take === blockLen) {\n          const dataView = createView(data);\n          for (; blockLen <= len - pos; pos += blockLen)\n            this.process(dataView, pos);\n          continue;\n        }\n        buffer.set(data.subarray(pos, pos + take), this.pos);\n        this.pos += take;\n        pos += take;\n        if (this.pos === blockLen) {\n          this.process(view, 0);\n          this.pos = 0;\n        }\n      }\n      this.length += data.length;\n      this.roundClean();\n      return this;\n    }\n    digestInto(out) {\n      aexists(this);\n      aoutput(out, this);\n      this.finished = true;\n      const { buffer, view, blockLen, isLE } = this;\n      let { pos } = this;\n      buffer[pos++] = 128;\n      clean(this.buffer.subarray(pos));\n      if (this.padOffset > blockLen - pos) {\n        this.process(view, 0);\n        pos = 0;\n      }\n      for (let i = pos; i < blockLen; i++)\n        buffer[i] = 0;\n      setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);\n      this.process(view, 0);\n      const oview = createView(out);\n      const len = this.outputLen;\n      if (len % 4)\n        throw new Error("_sha2: outputLen should be aligned to 32bit");\n      const outLen = len / 4;\n      const state = this.get();\n      if (outLen > state.length)\n        throw new Error("_sha2: outputLen bigger than state");\n      for (let i = 0; i < outLen; i++)\n        oview.setUint32(4 * i, state[i], isLE);\n    }\n    digest() {\n      const { buffer, outputLen } = this;\n      this.digestInto(buffer);\n      const res = buffer.slice(0, outputLen);\n      this.destroy();\n      return res;\n    }\n    _cloneInto(to) {\n      to || (to = new this.constructor());\n      to.set(...this.get());\n      const { blockLen, buffer, length, finished, destroyed, pos } = this;\n      to.destroyed = destroyed;\n      to.finished = finished;\n      to.length = length;\n      to.pos = pos;\n      if (length % blockLen)\n        to.buffer.set(buffer);\n      return to;\n    }\n    clone() {\n      return this._cloneInto();\n    }\n  };\n  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([\n    1779033703,\n    3144134277,\n    1013904242,\n    2773480762,\n    1359893119,\n    2600822924,\n    528734635,\n    1541459225\n  ]);\n\n  // node_modules/@noble/hashes/esm/sha2.js\n  var SHA256_K = /* @__PURE__ */ Uint32Array.from([\n    1116352408,\n    1899447441,\n    3049323471,\n    3921009573,\n    961987163,\n    1508970993,\n    2453635748,\n    2870763221,\n    3624381080,\n    310598401,\n    607225278,\n    1426881987,\n    1925078388,\n    2162078206,\n    2614888103,\n    3248222580,\n    3835390401,\n    4022224774,\n    264347078,\n    604807628,\n    770255983,\n    1249150122,\n    1555081692,\n    1996064986,\n    2554220882,\n    2821834349,\n    2952996808,\n    3210313671,\n    3336571891,\n    3584528711,\n    113926993,\n    338241895,\n    666307205,\n    773529912,\n    1294757372,\n    1396182291,\n    1695183700,\n    1986661051,\n    2177026350,\n    2456956037,\n    2730485921,\n    2820302411,\n    3259730800,\n    3345764771,\n    3516065817,\n    3600352804,\n    4094571909,\n    275423344,\n    430227734,\n    506948616,\n    659060556,\n    883997877,\n    958139571,\n    1322822218,\n    1537002063,\n    1747873779,\n    1955562222,\n    2024104815,\n    2227730452,\n    2361852424,\n    2428436474,\n    2756734187,\n    3204031479,\n    3329325298\n  ]);\n  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);\n  var SHA256 = class extends HashMD {\n    constructor(outputLen = 32) {\n      super(64, outputLen, 8, false);\n      this.A = SHA256_IV[0] | 0;\n      this.B = SHA256_IV[1] | 0;\n      this.C = SHA256_IV[2] | 0;\n      this.D = SHA256_IV[3] | 0;\n      this.E = SHA256_IV[4] | 0;\n      this.F = SHA256_IV[5] | 0;\n      this.G = SHA256_IV[6] | 0;\n      this.H = SHA256_IV[7] | 0;\n    }\n    get() {\n      const { A, B, C, D, E, F, G, H } = this;\n      return [A, B, C, D, E, F, G, H];\n    }\n    // prettier-ignore\n    set(A, B, C, D, E, F, G, H) {\n      this.A = A | 0;\n      this.B = B | 0;\n      this.C = C | 0;\n      this.D = D | 0;\n      this.E = E | 0;\n      this.F = F | 0;\n      this.G = G | 0;\n      this.H = H | 0;\n    }\n    process(view, offset) {\n      for (let i = 0; i < 16; i++, offset += 4)\n        SHA256_W[i] = view.getUint32(offset, false);\n      for (let i = 16; i < 64; i++) {\n        const W15 = SHA256_W[i - 15];\n        const W2 = SHA256_W[i - 2];\n        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;\n        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;\n        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;\n      }\n      let { A, B, C, D, E, F, G, H } = this;\n      for (let i = 0; i < 64; i++) {\n        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);\n        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;\n        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);\n        const T2 = sigma0 + Maj(A, B, C) | 0;\n        H = G;\n        G = F;\n        F = E;\n        E = D + T1 | 0;\n        D = C;\n        C = B;\n        B = A;\n        A = T1 + T2 | 0;\n      }\n      A = A + this.A | 0;\n      B = B + this.B | 0;\n      C = C + this.C | 0;\n      D = D + this.D | 0;\n      E = E + this.E | 0;\n      F = F + this.F | 0;\n      G = G + this.G | 0;\n      H = H + this.H | 0;\n      this.set(A, B, C, D, E, F, G, H);\n    }\n    roundClean() {\n      clean(SHA256_W);\n    }\n    destroy() {\n      this.set(0, 0, 0, 0, 0, 0, 0, 0);\n      clean(this.buffer);\n    }\n  };\n  var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());\n\n  // src/mail/sandglass.js\n  var W = 1 << 17;\n  var MASK = W - 1;\n  var STEPS = 1 << 21;\n  var CHAINS = 4;\n  var PER = STEPS / CHAINS;\n  var GOLDEN = 2654435769;\n  function mix(x) {\n    x ^= x >>> 16;\n    x = Math.imul(x, 2146121005);\n    x ^= x >>> 15;\n    x = Math.imul(x, 2221713035);\n    x ^= x >>> 16;\n    return x >>> 0;\n  }\n  var buf = new Uint32Array(W);\n  function readU32be(b, off) {\n    return (b[off] << 24 | b[off + 1] << 16 | b[off + 2] << 8 | b[off + 3]) >>> 0;\n  }\n  function writeU32be(b, off, v) {\n    b[off] = v >>> 24 & 255;\n    b[off + 1] = v >>> 16 & 255;\n    b[off + 2] = v >>> 8 & 255;\n    b[off + 3] = v & 255;\n  }\n  function fillAndWalk(seed) {\n    const sw = new Uint32Array(8);\n    for (let i = 0; i < 8; i++) sw[i] = readU32be(seed, i * 4);\n    let h = mix((sw[0] ^ GOLDEN) >>> 0);\n    for (let i = 0; i < W; i++) {\n      h = mix(h + GOLDEN + sw[i & 7] >>> 0);\n      buf[i] = h;\n    }\n    let x = h;\n    x = mix((x ^ 1) >>> 0);\n    let a0 = mix((x ^ GOLDEN) >>> 0);\n    let i0 = x & MASK;\n    x = mix((x ^ 2) >>> 0);\n    let a1 = mix((x ^ GOLDEN) >>> 0);\n    let i1 = x & MASK;\n    x = mix((x ^ 3) >>> 0);\n    let a2 = mix((x ^ GOLDEN) >>> 0);\n    let i2 = x & MASK;\n    x = mix((x ^ 4) >>> 0);\n    let a3 = mix((x ^ GOLDEN) >>> 0);\n    let i3 = x & MASK;\n    for (let s = 0; s < PER; s++) {\n      a0 = mix((a0 ^ buf[i0]) >>> 0);\n      buf[i0] = a0 + s >>> 0;\n      i0 = a0 & MASK;\n      a1 = mix((a1 ^ buf[i1]) >>> 0);\n      buf[i1] = a1 + s >>> 0;\n      i1 = a1 & MASK;\n      a2 = mix((a2 ^ buf[i2]) >>> 0);\n      buf[i2] = a2 + s >>> 0;\n      i2 = a2 & MASK;\n      a3 = mix((a3 ^ buf[i3]) >>> 0);\n      buf[i3] = a3 + s >>> 0;\n      i3 = a3 & MASK;\n    }\n    return [h, a0, a1, a2, a3];\n  }\n  function sandglassHash(headerBytes) {\n    const seed = sha256(headerBytes);\n    const [h, a0, a1, a2, a3] = fillAndWalk(seed);\n    const fin = new Uint8Array(32 + 4 + 16);\n    fin.set(seed, 0);\n    writeU32be(fin, 32, h);\n    writeU32be(fin, 36, a0);\n    writeU32be(fin, 40, a1);\n    writeU32be(fin, 44, a2);\n    writeU32be(fin, 48, a3);\n    return sha256(fin);\n  }\n\n  // src/mail/wire.js\n  var te = new TextEncoder();\n  var utf8 = (s) => te.encode(s);\n  function concat(...parts) {\n    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));\n    let o = 0;\n    for (const p of parts) {\n      out.set(p, o);\n      o += p.length;\n    }\n    return out;\n  }\n  function hex(b) {\n    let s = "";\n    for (const x of b) s += x.toString(16).padStart(2, "0");\n    return s;\n  }\n  function unhex(s, len) {\n    if (typeof s !== "string" || !/^(?:[0-9a-f]{2})*$/.test(s) || len != null && s.length !== len * 2) throw new Error("bad hex");\n    const out = new Uint8Array(s.length / 2);\n    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);\n    return out;\n  }\n  function random(n) {\n    const b = new Uint8Array(n);\n    globalThis.crypto.getRandomValues(b);\n    return b;\n  }\n  var AUTH_WINDOW = 5 * 60 * 1e3;\n  var PROOFS = 4;\n  var STAMP_TAG = utf8("brc-post-stamp-v1");\n  var stampLimit = (price) => 2 ** 48 * PROOFS / Math.max(PROOFS, price);\n  function stampInput(to, root, day, proof, nonce) {\n    const tail = new Uint8Array(4 + 1 + 8), dv = new DataView(tail.buffer);\n    dv.setUint32(0, day);\n    dv.setUint8(4, proof);\n    tail.set(nonce, 5);\n    return concat(STAMP_TAG, unhex(to, 32), root, tail);\n  }\n  var stampValue = (digest) => {\n    let v = 0;\n    for (let i = 0; i < 6; i++) v = v * 256 + digest[i];\n    return v;\n  };\n  function mineProof(to, root, day, proof, price, start = random(4), more = null) {\n    const nonce = new Uint8Array(8), dv = new DataView(nonce.buffer), limit = stampLimit(price);\n    nonce.set(start, 0);\n    for (let i = 0; ; i++) {\n      dv.setUint32(4, i);\n      if (stampValue(sandglassHash(stampInput(to, root, day, proof, nonce))) < limit) return hex(nonce);\n      if (more && !more(i + 1)) return null;\n    }\n  }\n  function nameSkeleton(name) {\n    return name.replace(/_/g, "").replace(/rn/g, "m").replace(/vv/g, "w").replace(/[1li]/g, "i").replace(/0/g, "o").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z");\n  }\n  var HELD = ["admin", "administrator", "browsercoin", "brc", "brcworks", "brcpost", "brcmail", "brcvault", "brcpulse", "swompy", "support", "help", "helpdesk", "official", "security", "postmaster", "abuse", "root", "system", "mail", "relay", "giveaway", "cryptec", "tabpool", "fulgurpool", "moderator", "staff", "team", "anthropic", "claude"].map(nameSkeleton);\n  var LIMITS = Object.freeze({\n    devices: 5,\n    envelope: 180 * 1024,\n    items: 5,\n    queue: 2e3,\n    queueBytes: 25 * 1024 * 1024,\n    blob: 10 * 1024 * 1024,\n    blobs: 250 * 1024 * 1024,\n    keepDays: 30,\n    prekeys: 60,\n    passes: 60\n  });\n\n  // src/mail/stamp-worker.js\n  self.onmessage = (e) => {\n    const { to, root, day, proof, price } = e.data;\n    let last = Date.now(), done = 0;\n    const n = mineProof(to, unhex(root, 32), day, proof, price, void 0, (i) => {\n      const t = Date.now();\n      if (t - last > 200) {\n        self.postMessage({ proof, more: i - done });\n        done = i;\n        last = t;\n      }\n      return true;\n    });\n    self.postMessage({ proof, n });\n  };\n})();\n' : "";
   var url = null;
   function makeStamp(to, root, price, now, onProgress = () => {
   }) {
@@ -13814,6 +14077,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     file: "That isn't a BRC Mail backup, or it is damaged.",
     left: "You're no longer in this group.",
     gone: "That device is no longer in your mailbox.",
+    storage: "This device couldn't save your mail, so nothing was sent.",
     removed: "This device was removed from the mailbox."
   };
   var explain = (e) => ERR[e?.code] || e?.message || "Something went wrong. Try again.";
@@ -13863,7 +14127,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
       el("h1", {}, "Mail only you and they can read."),
       el("p", {}, "Letters and chats, locked on your device before they leave it. No email address, no phone number."),
       el("ul", {}, li("The relay that carries your mail can't open it, and isn't told who sent it."), li("Strangers need a stamp: a few seconds of their computer's work. That makes spam expensive."), li("People you accept write to you for free.")),
-      live ? [btn("Make a mailbox", makeGate, "main full"), btn("I already have one", openGate, "full")] : el("p", { class: "strip", style: "margin:0" }, "This copy isn't connected to a relay, so real mail is off. Practice mode has everything, with pretend people."),
+      live ? [btn("Make a mailbox", makeGate, "main full"), btn("I already have one", openGate2, "full")] : el("p", { class: "strip", style: "margin:0" }, "This copy isn't connected to a relay, so real mail is off. Practice mode has everything, with pretend people."),
       btn("Try it with pretend people", runDemo, live ? "full" : "main full")
     );
   }
@@ -13933,9 +14197,9 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
         $("#un-pw")?.select();
       }
     } }, pf, stayBox(), msg, go);
-    gate(lockup(), el("h1", {}, "Welcome back"), el("p", {}, el("span", {}, "Mailbox"), " ", el("span", { class: "mono" }, `${box.address.slice(0, 8)}\u2026${box.address.slice(-6)}`)), f, st.node, el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("Use a different mailbox", openGate), linkBtn("Try it with pretend people", runDemo)));
+    gate(lockup(), el("h1", {}, "Welcome back"), el("p", {}, el("span", {}, "Mailbox"), " ", el("span", { class: "mono" }, `${box.address.slice(0, 8)}\u2026${box.address.slice(-6)}`)), f, st.node, el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("Use a different mailbox", openGate2), linkBtn("Try it with pretend people", runDemo)));
   }
-  function openGate() {
+  function openGate2() {
     const msg = el("p", { class: "bad small", role: "alert" }), t = el("textarea", { rows: 3, placeholder: "BRCMBOX1:\u2026", "aria-label": "Paper code" });
     const read = (text) => {
       msg.textContent = "";
@@ -13988,7 +14252,14 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
       }
       const m = new Mail({ wallet: w, store: store2, relays: RELAYS, net: webNet, mine: makeStamp, ...hooks() });
       m.deviceName = deviceName();
-      if (!await m.open()) await m.join({ name, onStep });
+      if (!await m.open()) {
+        try {
+          await m.join({ name, onStep });
+        } catch (e) {
+          if (e.code !== "devices" || !await ask("Already open on 5 devices", "Sign out all of them and use only this one? Mail kept on them stays there, but they get nothing new.", "Use only this one")) throw e;
+          await m.join({ name, onStep, replace: true });
+        }
+      }
       if (prefs.stay) keepSignedIn(w).catch(() => {
       });
       else forgetKept();
@@ -14532,7 +14803,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
   function ttlSheet(v) {
     const s = sheet(
       "Disappearing messages",
-      el("p", {}, "New messages in this chat are removed from everyone's device this long after they are read. Someone can still take a photo of the screen."),
+      el("p", {}, "New messages in this chat are removed from everyone's device this long after they are read, and from yours this long after you send them. Someone can still take a photo of the screen."),
       el("div", { class: "pick", role: "radiogroup" }, TTLS.map(([n, t]) => el("button", { type: "button", role: "radio", "aria-checked": String((v.ttl || 0) === n), onclick: () => {
         if ((v.ttl || 0) !== n) M2.setTtl(v.id, n);
         s.close();
@@ -14595,7 +14866,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     ]);
   }
   async function blockAsk(a) {
-    if (!await ask("Block this person?", "Their messages stop arriving and they aren't told. Everyone else can keep writing to you as before.", "Block", { danger: true })) return;
+    if (!await ask("Block this person?", "Their messages stop arriving. They aren't told, though they may notice. Everyone else can keep writing to you as before.", "Block", { danger: true })) return;
     const v = M2.convs.get(S.conv);
     if (v && (v.a === a || v.req === a)) closePane();
     try {
@@ -14644,6 +14915,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       M2.removeConv(v.id);
     }, "sm"))));
     if (v.kind === "dm" && !a && lookalikeOf(v.a)) out.push(el("div", { class: "strip r" }, IMIT));
+    if (v.kind === "dm" && !a && sameName(v.a)) out.push(el("div", { class: "strip" }, "Someone else you know has the same name. Look at their six words if you aren't sure who this is."));
     if (v.noadmin && !v.left) out.push(el("div", { class: "strip" }, "The person who made this group has left, so nobody can add or remove people now."));
     if (S.find?.conv === v.id) out.push(findBar(v));
     return out;
@@ -14678,7 +14950,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function noteText(m) {
     const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
-    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
+    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
@@ -14718,7 +14990,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       ["bin", "Delete here only", () => M2.removeHere(m.id), "bad"]
     ]);
   }
-  var failText = (s) => ({ "f:closed": "Only takes mail from people they know", "f:nomail": "Has no mailbox here", "f:files": "Files not accepted yet", "f:big": "File too big" })[s] || "Not sent";
+  var failText = (s) => ({ "f:closed": "Only takes mail from people they know", "f:nomail": "Has no mailbox here", "f:files": "Files not accepted yet", "f:big": "File too big", "f:old": "Their mailbox looks out of date on the relay" })[s] || "Not sent";
   function seenSheet(m) {
     const n = { q: "Waiting to go", st: "Making a stamp", s: "Sent", d: "Delivered", r: "Read" };
     sheet("Who has seen it", el("div", { class: "stack" }, Object.entries(m.to || {}).map(([a, s]) => el("div", { class: "row" }, face(a, "s"), own(nameOf(a), "span", { class: "grow" }), (m.bcc || []).includes(a) ? el("span", { class: "tag" }, "Hidden copy") : null, el("span", { class: "small " + (String(s).startsWith("f") ? "bad" : "muted") }, n[s] || failText(s))))), el("p", { class: "small muted" }, full(m.ts)));
@@ -15526,6 +15798,7 @@ ${fresh}`)) return;
       return;
     }
     if (M2.contact(a)?.state === "none") M2.contacts.delete(a);
+    if (M2.contact(a)?.state === "request") M2.accept(a);
     const c = M2.touch(a, "out");
     if (r.relay) c.relay = r.relay;
     await M2.saveContact(c);
@@ -15693,7 +15966,7 @@ ${fresh}`)) return;
     const price = el("div", { class: "pick", role: "radiogroup" }, PRICES.map(([p, t, d]) => el("button", { type: "button", role: "radio", "aria-checked": String(M2.self.profile.price === p), onclick: () => M2.setPrice(p).catch(oops) }, el("b", {}, t), el("small", {}, d))));
     const seg = (label, opts2, cur, fn) => el("label", { class: "field" }, el("span", {}, label), el("select", { onchange: (e) => fn(e.target.value) }, opts2.map(([v, t]) => el("option", { value: v, ...String(v) === String(cur) ? { selected: true } : {} }, T(t)))));
     const dropDev = async (d) => {
-      if (await ask("Remove that device?", "It gets no more mail. What it already has stays on it.", "Remove", { danger: true })) M2.removeDevice(d).catch(oops);
+      if (await ask("Remove that device?", "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.", "Remove", { danger: true })) M2.removeDevice(d).catch(oops);
     };
     const saveMail = async () => {
       await M2.saving;
@@ -15748,10 +16021,12 @@ ${fresh}`)) return;
         savePrefs();
       }), btn("Lock now", () => lock(), "sm", "lock")),
       cd("Your devices", M2.self.profile.devs.map((d) => el("div", { class: "row" }, icon("dev"), el("span", { class: "grow" }, el("span", {}, d === M2.dev.d ? "This device" : "Another device"), " ", el("span", { class: "mono muted" }, d.slice(0, 6))), d === M2.dev.d ? null : btn("Remove", () => dropDev(d), "sm warn"))), el("p", { class: "small muted" }, "To add one, open BRC Mail there and choose \u201CI already have one\u201D with your backup file and password. Up to 5 devices.")),
-      cd("Backup", el("p", {}, "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox."), el("div", { class: "row wrap" }, demo ? null : btn("Save key file", saveKey, "sm", "down"), btn("Save my mail", saveMail, "sm", "down"), btn("Bring mail back", bring, "sm")), M2.usage ? el("p", { class: "small muted" }, `Waiting files use ${size(M2.usage.files)} of ${size(M2.usage.limit)} on the relay.`) : null),
+      cd("Backup", el("p", {}, "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox."), el("div", { class: "row wrap" }, demo ? null : btn("Save key file", saveKey, "sm", "down"), btn("Save my mail", saveMail, "sm", "down"), btn("Bring mail back", bring, "sm")), M2.usage ? el("p", { class: "small muted" }, `Waiting files use ${size(M2.usage.files)} of ${size(M2.usage.limit)} on the relay.`) : null, M2.usage?.files ? btn("Clear waiting files", async () => {
+        if (await ask("Clear waiting files?", "Files you haven't opened yet are lost. Ones you have opened stay on this device.", "Clear", { danger: true })) M2.clearFiles().then(() => toast("Cleared.")).catch(oops);
+      }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.2 \xB7 ", el("span", { class: "mono" }, "4764895b"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.3 \xB7 ", el("span", { class: "mono" }, "3e1bd124"))
     ];
   }
   function delMailbox() {

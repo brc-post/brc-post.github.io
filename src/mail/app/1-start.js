@@ -94,7 +94,7 @@ const ERR = {
   taken: 'That name is taken, or looks too much like one that is.', name: 'Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.',
   devices: 'This mailbox is already open on 5 devices. Remove one first.', refused: 'The relay refused that.', nofile: 'This file is no longer available. Files are kept for 30 days.',
   other: 'That backup belongs to a different mailbox.', file: 'That isn\'t a BRC Mail backup, or it is damaged.', left: 'You\'re no longer in this group.',
-  gone: 'That device is no longer in your mailbox.', removed: 'This device was removed from the mailbox.',
+  gone: 'That device is no longer in your mailbox.', storage: 'This device couldn\'t save your mail, so nothing was sent.', removed: 'This device was removed from the mailbox.',
 };
 const explain = (e) => ERR[e?.code] || e?.message || 'Something went wrong. Try again.';
 const oops = (e) => toast(explain(e));
@@ -202,7 +202,12 @@ async function enter(w, { name = '', onStep = () => {} } = {}) {
     try { store = await IdbStore.open(w); } catch { throw new Error('This browser is blocking storage, so mail can\'t be kept here. Private windows often do that.'); }
     const m = new Mail({ wallet: w, store, relays: RELAYS, net: webNet, mine: makeStamp, ...hooks() });
     m.deviceName = deviceName();
-    if (!(await m.open())) await m.join({ name, onStep });
+    if (!(await m.open())) {
+      try { await m.join({ name, onStep }); } catch (e) {
+        if (e.code !== 'devices' || !(await ask('Already open on 5 devices', 'Sign out all of them and use only this one? Mail kept on them stays there, but they get nothing new.', 'Use only this one'))) throw e;
+        await m.join({ name, onStep, replace: true });
+      }
+    }
     if (prefs.stay) keepSignedIn(w).catch(() => {}); else forgetKept();
     wallet = w; M = m; demo = false; await m.start();
   } catch (e) { release?.(); throw e; }

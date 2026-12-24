@@ -31,7 +31,12 @@ Sessions    X3DH with X25519, plus ML-KEM-768 against future quantum computers,
 Envelope    An outer layer to each device from a throwaway key. The relay sees
             which mailbox, when, and a rounded size. Not who sent it.
 Pass        People you accept get a secret that lets them write free. The relay
-            only knows its hash. Blocking someone changes it for everyone else.
+            keeps only its hash, but sees it with each message, so it can tell a
+            contact, a group and a stranger apart. Not who they are. Blocking
+            someone changes it for everyone else.
+Names       An @name is a line in the relay's list. The app shows one only when
+            that list agrees it belongs to that mailbox, so names are as honest
+            as the relay. The six words don't depend on it.
 Stamp       A stranger's computer does some Sandglass work, BrowserCoin's own
             mining hash, tied to that one message, mailbox and day. Prices are in
             hashes: light 1,000, standard 4,000, strong 20,000. One hash took
@@ -44,7 +49,8 @@ What it does not protect against
 - The page comes from GitHub Pages. Whoever controls that can change it, as with
   every web app. Releases should be postmarked like Post's.
 - Someone with your key file and password can add a device. Your other devices
-  say so at once.
+  say so the next time they are online. Removing a device stops its mail, but it
+  still holds your key: if it was lost or stolen, make a new mailbox.
 - A person removed from a group keeps what they already have.
 
 Not done yet
@@ -55,6 +61,8 @@ at once. Calls. Email to and from ordinary addresses.
 
 Turning it on
 -------------
+The easy way: put a Cloudflare token in the repository secret CLOUDFLARE_API_TOKEN
+and .github/workflows/relay.yml does steps 1 to 3 on every push to this branch.
 1. A Cloudflare account and an API token from the "Edit Cloudflare Workers" template.
 2. node relay/make-keys.mjs       makes three secrets; keep them out of the repo.
 3. cd relay && npx wrangler deploy

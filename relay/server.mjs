@@ -38,6 +38,7 @@ export function startRelay({ port = 0, data = ':memory:', publicHost = null, env
   const who = (req) => { const ip = (env.TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || ''; return createHash('sha256').update(salt).update(String(Math.floor(Date.now() / 86400000))).update(ip).digest('hex').slice(0, 16); };
   const head = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'x-brc, content-type', 'access-control-max-age': '86400', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
   const send = (res, status, body) => { const bin = body instanceof Uint8Array; res.writeHead(status, { ...head, 'content-type': bin ? 'application/octet-stream' : 'application/json' }); res.end(bin ? body : JSON.stringify(body)); };
+  const seen = new Map(), slow = (k, max, span) => { const now = Date.now(), r = seen.get(k); if (seen.size > 50000) seen.clear(); if (!r || now - r.t > span) { seen.set(k, { t: now, n: 1 }); return false; } return ++r.n > max; };
   const server = createServer(async (req, res) => {
     try {
       const host = publicHost || req.headers.host, url = new URL(req.url, 'http://x');
@@ -47,32 +48,43 @@ export function startRelay({ port = 0, data = ':memory:', publicHost = null, env
       if (nm && req.method === 'GET') { const r = NAME_RULE.test(nm[1]) ? await names('get', { name: nm[1] }) : {}; return r.a ? send(res, 200, { a: r.a }) : send(res, 404, { error: 'no such name' }); }
       const p = parsePath(url.pathname);
       if (!p) return send(res, 404, { error: 'no such page' });
+      const from = who(req), opening = p.path === '/register' && req.method === 'POST', gate = { who: from, now: Date.now() };
+      if (slow(from, env.TEST ? 1e9 : 600, 60000)) return send(res, 429, { error: 'slow down' });
+      if (opening && !nameOp(dbFor('#open'), 'open', gate).ok) return send(res, 429, { error: 'slow down' });
       const chunks = []; let n = 0;
       for await (const c of req) { n += c.length; if (n > LIMITS.blob * 1.3) { send(res, 413, { error: 'too big' }); req.destroy(); return; } chunks.push(c); }
-      const r = await core(p.address).handle({ method: req.method, path: p.path, query: Object.fromEntries(url.searchParams), body: req.method === 'GET' ? null : new Uint8Array(Buffer.concat(chunks)), auth: req.headers['x-brc'], host, fullPath: url.pathname + url.search, who: who(req) });
+      const r = await core(p.address).handle({ method: req.method, path: p.path, query: Object.fromEntries(url.searchParams), body: req.method === 'GET' ? null : new Uint8Array(Buffer.concat(chunks)), auth: req.headers['x-brc'], host, fullPath: url.pathname + url.search, who: from });
+      if (opening && r.status === 200) nameOp(dbFor('#open'), 'open', { ...gate, done: 1 });
       send(res, r.status, r.body);
     } catch (e) { if (!res.headersSent) send(res, 500, { error: 'relay problem' }); }
   });
   const wss = new WebSocketServer({ server, maxPayload: 4096 });
+  const waiting = new Map();
   wss.on('connection', (ws, req) => {
-    const p = parsePath(new URL(req.url, 'http://x').pathname);
+    ws.on('error', () => {});
+    let p = null; try { p = parsePath(new URL(req.url, 'http://x').pathname); } catch { /* not an address */ }
+    const from = who(req);
+    if ((waiting.get(from) || 0) >= 4) { ws.close(4029, 'slow down'); return; }
     if (!p || p.path !== '/live' || !core(p.address).exists) { ws.close(4004, 'no mailbox'); return; }
-    const c = liveChallenge(), host = publicHost || req.headers.host; let key = null;
+    const c = liveChallenge(), host = publicHost || req.headers.host; let key = null, held = true;
+    waiting.set(from, (waiting.get(from) || 0) + 1);
+    const free = () => { if (!held) return; held = false; const n = waiting.get(from) - 1; if (n > 0) waiting.set(from, n); else waiting.delete(from); };
     const timer = setTimeout(() => { if (!key) ws.close(4001, 'not proven'); }, 30000);
     ws.send(JSON.stringify({ t: 'hi', c }));
     ws.on('message', (m) => {
       const s = String(m);
       if (s === 'ping') { ws.send('pong'); return; }
       if (key) return;
-      try { const o = JSON.parse(s); if (!liveOk(p.address, host, c, o, Date.now())) throw 0; key = `${p.address}|${o.d}`; if (!live.has(key)) live.set(key, new Set()); live.get(key).add(ws); ws.send('{"t":"ok"}'); } catch { ws.close(4001, 'not proven'); }
+      try { const o = JSON.parse(s); if (!liveOk(p.address, host, c, o, Date.now())) throw 0; key = `${p.address}|${o.d}`; if (!live.has(key)) live.set(key, new Set()); live.get(key).add(ws); free(); ws.send('{"t":"ok"}'); } catch { ws.close(4001, 'not proven'); }
     });
-    ws.on('close', () => { clearTimeout(timer); if (key) { live.get(key)?.delete(ws); if (!live.get(key)?.size) live.delete(key); } });
-    ws.on('error', () => {});
+    ws.on('close', () => { free(); clearTimeout(timer); if (key) { live.get(key)?.delete(ws); if (!live.get(key)?.size) live.delete(key); } });
   });
   const timer = setInterval(() => { for (const { o } of st.owners.all()) core(o).sweep(Date.now()); }, 6 * 3600000);
   return new Promise((ok) => server.listen(port, () => ok({ port: server.address().port, core, close: () => { clearInterval(timer); for (const c of wss.clients) c.terminate(); server.close(); file.close(); } })));
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Requests are signed for one relay by name. Without the real name, another relay could pass them on here.
+  if (!process.env.PUBLIC_HOST) { console.error('Set PUBLIC_HOST to the name people reach this relay by, for example relay.example.org'); process.exit(1); }
   const r = await startRelay({ port: Number(process.env.PORT || 8790), data: process.env.DATA || './relay-data', publicHost: process.env.PUBLIC_HOST || null, env: process.env });
   console.log(`BRC Mail relay on port ${r.port}`);
 }

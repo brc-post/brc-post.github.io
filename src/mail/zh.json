@@ -184,7 +184,7 @@
 "Remind me then": "到时提醒我",
 "Off": "关闭",
 "Disappearing messages": "限时消息",
-"New messages in this chat are removed from everyone's device this long after they are read. Someone can still take a photo of the screen.": "这个聊天中的新消息在被阅读后，过了这段时间就会从所有人的设备上删除。但别人仍然可以拍下屏幕。",
+"New messages in this chat are removed from everyone's device this long after they are read, and from yours this long after you send them. Someone can still take a photo of the screen.": "这个聊天中的新消息在被阅读后，过了这段时间就会从所有人的设备上删除；你自己设备上的，从发出时开始计时。但别人仍然可以拍下屏幕。",
 "New label": "新标签",
 "Labels": "标签",
 "Add": "添加",
@@ -208,7 +208,7 @@
 "Leave the group": "退出群",
 "Block": "屏蔽",
 "Block this person?": "屏蔽这个人？",
-"Their messages stop arriving and they aren't told. Everyone else can keep writing to you as before.": "你不会再收到对方的消息，对方也不会得到通知。其他人照常可以给你写信。",
+"Their messages stop arriving. They aren't told, though they may notice. Everyone else can keep writing to you as before.": "你不会再收到对方的消息。对方不会得到通知，但可能会察觉。其他人照常可以给你写信。",
 "Careful: this address imitates an official BRC Works address.": "小心：这个地址在模仿 BRC Works 的官方地址。",
 "{0} isn't in your people yet. The name is what they call themselves.": "{0} 还不是你的联系人。这个名字是对方自己取的。",
 "You already know someone with this name. This is a different mailbox.": "你已认识一个同名的人。这是另一个信箱。",
@@ -482,7 +482,19 @@
 "List": "列表",
 "Sections": "分区",
 "Mail": "信箱",
-"Earlier text": "之前的内容"
+"Earlier text": "之前的内容",
+"Already open on 5 devices": "已在 5 台设备上打开",
+"Sign out all of them and use only this one? Mail kept on them stays there, but they get nothing new.": "要让它们全部退出，只用这一台吗？它们上面已有的邮件会留下，但不会再收到新的。",
+"Use only this one": "只用这一台",
+"This device couldn't save your mail, so nothing was sent.": "这台设备无法保存你的邮件，所以什么都没有发出。",
+"Their mailbox looks out of date on the relay": "对方的信箱在中继上看起来是旧的",
+"Someone else you know has the same name. Look at their six words if you aren't sure who this is.": "你认识的另一个人也叫这个名字。如果不确定是谁，请核对对方的六个词。",
+"now goes by": "现在的名字是",
+"Clear waiting files": "清除等待中的文件",
+"Clear waiting files?": "清除等待中的文件？",
+"Files you haven't opened yet are lost. Ones you have opened stay on this device.": "还没打开的文件会丢失。已打开过的会留在这台设备上。",
+"Cleared.": "已清除。",
+"It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "它不会再收到邮件，好友也不会再收到它发的内容，它已有的内容会留在上面。如果它丢失或被盗，请改为新建一个信箱：它里面也有你的密钥。"
 },
 "p": [
 [

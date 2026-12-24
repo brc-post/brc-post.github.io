@@ -149,6 +149,7 @@ const newChat = () => finder('New chat', 'Start', startChat), addPerson = () => 
 async function startChat(a, r = {}) {
   if (M.contact(a)?.state === 'blocked') { openPerson(a); return; }
   if (M.contact(a)?.state === 'none') M.contacts.delete(a);
+  if (M.contact(a)?.state === 'request') M.accept(a);
   const c = M.touch(a, 'out'); if (r.relay) c.relay = r.relay;
   await M.saveContact(c); if (!c.prof) await M.lookup(a).catch(() => {});
   const v = M.dm(a); M.saveConv(v); openConv(v.id);

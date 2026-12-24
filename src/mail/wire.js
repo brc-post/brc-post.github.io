@@ -126,6 +126,6 @@ const HELD = ['admin', 'administrator', 'browsercoin', 'brc', 'brcworks', 'brcpo
 export const nameAllowed = (n) => NAME_RULE.test(n) && !HELD.includes(nameSkeleton(n)) && !/^brc_?(works|post|mail|vault|pulse|support|admin|help|team)/.test(n);
 
 export const LIMITS = Object.freeze({
-  devices: 5, envelope: 180 * 1024, items: 5, queue: 3000, queueBytes: 60 * 1024 * 1024,
+  devices: 5, envelope: 180 * 1024, items: 5, queue: 2000, queueBytes: 25 * 1024 * 1024,
   blob: 10 * 1024 * 1024, blobs: 250 * 1024 * 1024, keepDays: 30, prekeys: 60, passes: 60,
 });

@@ -15,5 +15,11 @@ class_name = "Names"
 tag = "v1"
 new_sqlite_classes = ["Mailbox", "Names"]
 
+# At most 600 requests a minute from one place, before anything else is woken up.
+[[ratelimits]]
+name = "GATE"
+namespace_id = "7301"
+simple = { limit = 600, period = 60 }
+
 [observability]
 enabled = false

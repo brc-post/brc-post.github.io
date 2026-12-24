@@ -1,0 +1,8 @@
+{
+  "name": "brc-relay",
+  "private": true,
+  "description": "Only what the deploy needs: wrangler, locked.",
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

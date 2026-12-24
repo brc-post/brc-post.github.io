@@ -30,10 +30,16 @@ export default {
     }
     const p = parsePath(url.pathname);
     if (!p) return reply(404, { error: 'no such page' });
+    const who = await whoIs(req, env);
+    if (env.GATE && !(await env.GATE.limit({ key: who })).success) return reply(429, { error: 'slow down' });
+    const opening = p.path === '/register' && req.method === 'POST', gate = opening && env.NAMES.get(env.NAMES.idFromName('#open'));
+    if (opening && !(await gate.op('open', { who, now: Date.now() })).ok) return reply(429, { error: 'slow down' });
     if (Number(req.headers.get('content-length') || 0) > LIMITS.blob * 1.3) return reply(413, { error: 'too big' });
     const h = new Headers(req.headers);
-    h.set('x-who', await whoIs(req, env));
-    return env.MAILBOX.get(env.MAILBOX.idFromName(p.address)).fetch(new Request(req, { headers: h }));
+    h.set('x-who', who);
+    const res = await env.MAILBOX.get(env.MAILBOX.idFromName(p.address)).fetch(new Request(req, { headers: h }));
+    if (opening && res.status === 200) await gate.op('open', { who, now: Date.now(), done: 1 });
+    return res;
   },
 };
 
@@ -60,12 +66,14 @@ export class Mailbox extends DurableObject {
     if (p.path === '/live') {
       if (req.headers.get('upgrade') !== 'websocket') return reply(426, { error: 'live only' });
       if (!core.exists) return reply(404, { error: 'no mailbox' });
-      // Connections that haven't proven themselves can't crowd out the owner's.
+      // Connections that haven't proven themselves can't crowd out the owner's: few from one place, and none for long.
+      const from = req.headers.get('x-who');
       const open = this.ctx.getWebSockets().map((s) => [s, s.deserializeAttachment()]).filter(([, a]) => !a.d).sort((x, y) => x[1].t - y[1].t);
-      open.forEach(([s, a], i) => { if (Date.now() - a.t > 30000 || i < open.length - 15) s.close(4001, 'not proven'); });
+      open.forEach(([s, a], i) => { if (Date.now() - a.t > 30000 || i < open.length - 60) s.close(4001, 'not proven'); });
+      if (open.filter(([, a]) => a.w === from && Date.now() - a.t <= 30000).length >= 4) return reply(429, { error: 'slow down' });
       const [client, server] = Object.values(new WebSocketPair()), c = liveChallenge();
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ c, host: url.host, a: p.address, t: Date.now() });
+      server.serializeAttachment({ w: from, c, host: url.host, a: p.address, t: Date.now() });
       server.send(JSON.stringify({ t: 'hi', c }));
       return new Response(null, { status: 101, webSocket: client });
     }

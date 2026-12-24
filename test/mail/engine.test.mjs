@@ -22,7 +22,7 @@ await t('delivered and read marks', async () => { const m = say(A, B.me, 'read m
 await t('read marks can be turned off', async () => { B.self.settings.read = false; const m = say(A, B.me, 'quiet'); await until(() => m.to[B.me] === 'd', 'delivered'); await B.read(dBA); await sleep(700); is(m.to[B.me], 'd'); B.self.settings.read = true; });
 await t('reactions, edits, votes and take-backs reach the other side', async () => { const m = say(A, B.me, 'tpyo'); await until(() => B.msgs.has(m.id), 'in'); B.react(m.id, '❤️'); A.edit(m.id, 'typo'); await until(() => A.msgs.get(m.id).rx?.[B.me] === '❤️' && B.msgs.get(m.id).x === 'typo' && B.msgs.get(m.id).ed, 'both'); A.removeForAll(m.id); await until(() => B.msgs.get(m.id).gone && !B.msgs.get(m.id).x, 'gone'); const q = say(A, B.me, '', { poll: { q: 'Lunch?', o: ['Soup', 'Rice'] } }); await until(() => B.msgs.has(q.id), 'poll'); B.vote(q.id, 1); await until(() => q.v?.[B.me] === 1, 'vote'); });
 await t('nobody can edit or delete someone else\'s message', async () => { const m = say(A, B.me, 'mine'); await until(() => B.msgs.has(m.id), 'in'); B.queue(A.me, { t: 'ed', id: m.id, x: 'hacked' }); B.queue(A.me, { t: 'del', id: m.id }); say(B, A.me, 'after'); await until(() => texts(A, dAB).includes('after'), 'after'); is(A.msgs.get(m.id).x, 'mine'); yes(!A.msgs.get(m.id).gone, 'still there'); });
-await t('typing shows on the other side, and isn\'t kept', async () => { const q = net.box(B.me).obj('m', 'queue').n; A.isTyping(dAB); await until(() => B.typing.get(dBA), 'typing'); is(net.box(B.me).obj('m', 'queue').n, q); });
+await t('typing shows on the other side, and isn\'t kept', async () => { const q = net.box(B.me).obj('m', 'queue').seq; A.isTyping(dAB); await until(() => B.typing.get(dBA), 'typing'); is(net.box(B.me).obj('m', 'queue').seq, q); });
 await t('files arrive locked and whole', async () => { const bytes = M.concat(...[...Array(5)].map(() => M.random(60000))), f = await A.attach({ name: '../../etc/pic.png', type: 'image/png', bytes, w: 10, h: 10 }); const m = say(A, B.me, 'pic', { files: [f] }); await until(() => B.msgs.get(m.id)?.at, 'arrives'); const g = B.msgs.get(m.id).at[0]; is(M.hex(await B.file(B.msgs.get(m.id), g)), M.hex(bytes)); yes(!g.name.includes('/'), 'safe name'); });
 await t('disappearing messages go on both sides', async () => { A.setTtl(dAB, 60); await until(() => B.convs.get(dBA).ttl === 60, 'timer'); const m = say(A, B.me, 'poof'); await until(() => B.msgs.has(m.id), 'in'); await B.read(dBA); clock += 61000; A.tick(); B.tick(); yes(!A.msgs.has(m.id) && !B.msgs.has(m.id), 'gone'); A.setTtl(dAB, 0); await until(() => B.convs.get(dBA).ttl === 0, 'off'); });
 await t('letters: subject, several people, copies, hidden copies, reply to all', async () => { say(A, C.me, 'hi Cy'); await until(() => C.contact(A.me), 'C'); C.accept(A.me); await until(() => A.contact(C.me).state === 'friend', 'C friend'); const D = await make('Dee'); const l = A.sendLetter({ to: [B.me], cc: [C.me], bcc: [D.me], su: 'Plans', text: 'Dear both' }); await until(() => [B, C, D].every((e) => e.msgs.has(l.id)), 'all three'); is(B.msgs.get(l.id).cc, [C.me]); yes(!JSON.stringify([...B.msgs.values()]).includes(D.me), 'hidden copy stays hidden'); const conv = B.msgs.get(l.id).conv; const re = B.sendLetter({ to: [A.me], cc: [C.me], su: 'Re: Plans', text: 'Yes', th: conv.slice(2), re: l.id }); await until(() => A.msgs.has(re.id) && C.msgs.has(re.id), 'reply'); is(A.msgs.get(re.id).conv, l.conv); is(C.contact(B.me).state, 'request', 'B is new to C'); });
@@ -64,7 +64,57 @@ await t('a crash between opening and saving loses nothing', async () => { const 
 await t('a very long letter in Chinese fits', async () => { const m = say(all.B2, all.A.me, '信'.repeat(39000)); await until(() => all.A.msgs.has(m.id), 'arrives', 9000); is(all.A.msgs.get(m.id).x.length, 39000); });
 await t('weekly keys change; a letter written before still opens', async () => { const e = all.A; C.dm(A.me); clock += 8 * 86400000; await e.upkeep(); yes(e.dev.signed.length > 1, 'new key'); const m = say(C, A.me, 'after a week'); await until(() => e.msgs.has(m.id), 'opens', 9000); });
 await t('a lost connection while opening a mailbox doesn\'t waste the stamp', async () => { const real = net.fetch; let k = 0; stamps = 0; net.fetch = async (u, o) => { if (u.endsWith('/register') && k++ < 2) { if (k === 2) await real(u, o); throw new Error('dropped'); } return real(u, o); }; const L = await make('Lou'); net.fetch = real; is(stamps, 1); is(k, 3); yes(L.online, 'open'); });
-await t('unread mail and files are thrown away after 30 days', async () => { const Z = await make('Zed'), Y = await make('Yan'); say(Z, Y.me, 'hi'); await until(() => Y.contact(Z.me), 'in'); Y.accept(Z.me); await until(() => Z.passFor(Y.me), 'pass'); await sleep(600); Y.stop(); const f = await Z.attach({ name: 'f', bytes: M.random(5000) }), m = say(Z, Y.me, 'late', { files: [f] }); await until(() => m.to[Y.me] === 's', 'stored'); const box = net.box(Y.me); yes(box.db.keys('q').length >= 1 && box.db.keys('b').length === 1, 'waiting'); box.sweep(now() + 29 * 86400000); yes(box.db.keys('b').length === 1, 'still there on day 29'); box.sweep(now() + 31 * 86400000); is([box.db.keys('q').length, box.db.keys('b').length, box.db.keys('bc').length, box.obj('m', 'blobBytes'), box.obj('m', 'queue').n], [0, 0, 0, 0, 0]); });
+await t('unread mail and files are thrown away after 30 days', async () => { const Z = await make('Zed'), Y = await make('Yan'); say(Z, Y.me, 'hi'); await until(() => Y.contact(Z.me), 'in'); Y.accept(Z.me); await until(() => Z.passFor(Y.me), 'pass'); await sleep(600); Y.stop(); const f = await Z.attach({ name: 'f', bytes: M.random(5000) }), m = say(Z, Y.me, 'late', { files: [f] }); await until(() => m.to[Y.me] === 's', 'stored'); const box = net.box(Y.me); yes(box.db.keys('q').length >= 1 && box.db.keys('b').length === 1, 'waiting'); box.sweep(now() + 29 * 86400000); yes(box.db.keys('b').length === 1, 'still there on day 29'); box.sweep(now() + 31 * 86400000); is([box.db.keys('q').length, box.db.keys('b').length, box.db.keys('bc').length, box.obj('m', 'blobBytes'), box.obj('m', 'queue').d], [0, 0, 0, 0, {}]); });
+// ---- things the security review found ----
+const pair = async (x, y) => { const P = await make(x), Q = await make(y); say(P, Q.me, 'hi'); await until(() => Q.contact(P.me), 'request'); Q.accept(P.me); await until(() => P.passFor(Q.me), 'pass', 9000); await until(() => Q.passFor(P.me), 'pass back', 9000); return [P, Q]; };
+await t('nobody can wear a name that belongs to someone else', async () => {
+  const [P, Q] = await pair('Pia', 'Quin'); await P.claimName('pia_real'); is((await Q.lookup(P.me)).nm, 'pia_real');
+  const evil = { ...Q.self.profile, nm: 'pia_real', ver: Q.self.profile.ver + 1, ts: now() };
+  is((await Q.call('PUT', Q.me, '/profile', { auth: true, json: { profile: M.signRecord('profile', evil, Q.wallet) } })).status, 400, 'relay refuses');
+  net.box(Q.me).set('m', 'profile', M.signRecord('profile', evil, Q.wallet)); // a relay that lets it through
+  const p = await P.lookup(Q.me); is(p.nm, '', 'the app doesn\'t show it');
+});
+await t('blocking works even if the connection drops in the middle', async () => {
+  const [P, Q] = await pair('Pat', 'Ray'), old = P.passFor && P.myPass, real = net.fetch;
+  net.fetch = async (u, o) => { if (/passes|profile/.test(u) && u.includes(P.me)) throw new Error('dropped'); return real(u, o); };
+  await P.block(Q.me); is(P.self.needPass, 1); net.fetch = real; clock += 6000; P.tick();
+  await until(() => !P.self.needPass, 'finished later', 9000);
+  const has = net.box(P.me).obj('m', 'passes'); yes(!has.includes(P.passHash(old)) && has.includes(P.passHash(P.myPass)), 'old pass gone, new one in');
+});
+await t('a friend\'s other friends keep writing while the pass changes', async () => {
+  const [P, Q] = await pair('Pip', 'Rob'), S = await make('Sam'); say(S, P.me, 'hey'); await until(() => P.contact(S.me), 'in'); P.accept(S.me); await until(() => S.passFor(P.me), 'pass', 9000);
+  await P.block(Q.me); const m = say(S, P.me, 'still here'); await until(() => P.msgs.has(m.id), 'arrives', 9000); is(P.convs.get('d:' + S.me).req || 0, 0);
+});
+await t('a device that was taken off the list is no longer heard', async () => {
+  const [P, Q] = await pair('Pru', 'Rex'), Q2 = await make('', Q.wallet); await until(() => Q.self.profile.devs.includes(Q2.dev.d), 'told at once', 9000);
+  say(Q2, P.me, 'from my second one'); await until(() => texts(P, 'd:' + Q.me).includes('from my second one'), 'works while listed', 9000);
+  Q2.stopped = true; await Q.removeDevice(Q2.dev.d); await until(() => P.contact(Q.me).prof.devs.length === 1, 'friend hears of it', 9000);
+  const n = P.msgs.size, send = async (to, p) => { { const it = await Q2.encrypt(to.me, p); await to.take(it.filter((x) => x.d === to.dev.d).map((x) => ({ id: M.hex(M.random(16)), e: x.e, at: now() }))); } };
+  await send(P, { t: 'msg', id: M.hex(M.random(16)), x: 'ghost', ts: now() }); is(P.msgs.size, n, 'friends don\'t hear it');
+  const had = Q.msgs.size; await send(Q, { t: 'sync', op: 'del', ids: [...Q.msgs.keys()] }); is(Q.msgs.size, had, 'my own device doesn\'t obey it');
+});
+await t('deleted messages aren\'t sent later', async () => {
+  const [P, Q] = await pair('Peg', 'Ron'), real = net.fetch; net.fetch = async (u, o) => { if (u.endsWith('/send')) throw new Error('offline'); return real(u, o); };
+  const m = say(P, Q.me, 'never mind'); await sleep(200); yes([...P.out.values()].some((o) => o.mid === m.id), 'waiting'); P.removeHere(m.id); net.fetch = real; clock += 600000; P.tick(); const k = say(P, Q.me, 'this one'); await until(() => Q.msgs.has(k.id), 'arrives', 9000);
+  yes(!Q.msgs.has(m.id), 'the deleted one never left'); await P.saving; yes(!JSON.stringify(P.store.t).includes('never mind'), 'no copy kept');
+});
+await t('nothing is sent once saving has failed', async () => {
+  const [P, Q] = await pair('Pol', 'Rut'); P.store.commit = async () => { throw new Error('full'); }; const n = net.box(Q.me).obj('m', 'queue').seq; say(P, Q.me, 'x'); await until(() => P.problem === 'storage', 'noticed'); await sleep(500); is(net.box(Q.me).obj('m', 'queue').seq, n);
+});
+await t('a sixth device can take over from the other five', async () => { const W = M.newWallet(); for (let i = 0; i < 5; i++) await make('Five', W); const store = new M.MemStore(), e = new M.Mail({ wallet: W, store, relays: [R], net, now, mine: async (...a) => M.mineStamp(...a) }); if (!(await e.open())) { await throws(() => e.join({}), 'devices'); await e.join({ replace: true }); } is(e.self.profile.devs, [e.dev.d]); });
+await t('one full device doesn\'t block the others, and a flood is capped', async () => {
+  const [P, Q] = await pair('Pam', 'Roy'), box = net.box(P.me), q = box.obj('m', 'queue'); q.d['0'.repeat(16)] = { n: M.LIMITS.queue, b: 0 }; box.set('m', 'queue', q); const m = say(Q, P.me, 'gets in'); await until(() => P.msgs.has(m.id), 'arrives', 9000);
+});
+await t('two people using the same message number both get through', async () => {
+  const [P, Q] = await pair('Pau', 'Rio'), S = await make('Sol'); say(S, P.me, 'yo'); await until(() => P.contact(S.me), 'in'); P.accept(S.me); await until(() => S.passFor(P.me), 'pass', 9000);
+  const m = say(P, Q.me, 'mine'), id = m.id; S.queue(P.me, { t: 'msg', id, x: 'same number', ts: now() }); await until(() => texts(P, 'd:' + S.me).includes('same number'), 'both kept', 9000); is(P.msgs.get(id).x, 'mine');
+  const other = P.list('d:' + S.me).find((x) => x.x === 'same number'); S.queue(P.me, { t: 'ed', id, x: 'edited' }); await until(() => P.msgs.get(other.id).x === 'edited', 'edits reach the right one', 9000); is(P.msgs.get(id).x, 'mine');
+});
+await t('answering a request accepts it', async () => { const P = await make('Pen'), Q = await make('Ria'); say(P, Q.me, 'hello?'); await until(() => Q.contact(P.me), 'in'); say(Q, P.me, 'yes!'); is(Q.contact(P.me).state, 'friend'); await until(() => P.passFor(Q.me), 'and lets them write freely', 9000); });
+await t('reactions from hidden copies go only to the writer', async () => {
+  const [P, Q] = await pair('Pet', 'Rae'), H = await make('Hal'); say(P, H.me, 'hi'); await until(() => H.contact(P.me), 'in'); H.accept(P.me); await until(() => P.passFor(H.me), 'pass', 9000);
+  const l = P.sendLetter({ to: [Q.me], bcc: [H.me], su: 'S', text: 'x' }); await until(() => H.msgs.has(l.id) && Q.msgs.has(l.id), 'both', 9000); H.react(l.id, '👍'); await until(() => l.rx?.[H.me], 'writer sees it', 9000); await sleep(200); yes(!Q.contacts.has(H.me) && !Q.msgs.get(l.id).rx?.[H.me], 'nobody else does');
+});
 await t('deleting the mailbox empties the relay', async () => { await all.A.deleteMailbox(); is(net.box(A.me).exists, false); const m = say(C, A.me, 'gone?'); await until(() => m.to[A.me] === 'f:nomail', 'told so', 9000); });
 for (const e of [...all, all.B2, all.A]) e?.stop();
 console.log(`${ok} mail engine checks pass`); process.exit(0);

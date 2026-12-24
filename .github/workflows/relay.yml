@@ -1,6 +1,7 @@
 # Puts the BRC Mail relay on Cloudflare. Needs one repository secret, CLOUDFLARE_API_TOKEN
 # (Cloudflare's "Edit Cloudflare Workers" template). The relay's own secrets are made here
 # the first time, go straight to Cloudflare, and are never printed or stored anywhere else.
+# Only the last step sees the token, and it runs nothing but the locked wrangler in relay/.
 name: Relay
 on:
   push:
@@ -11,20 +12,34 @@ permissions:
   contents: read
 concurrency: relay
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
-      - name: Test
-        run: npm ci && node test/mail/build.mjs && node test/mail/ratchet.test.mjs && node test/mail/engine.test.mjs && node test/mail/relay.test.mjs
+      - run: npm ci --ignore-scripts && node node_modules/esbuild/install.js
+      - run: node test/mail/build.mjs && node test/mail/ratchet.test.mjs && node test/mail/engine.test.mjs && node test/mail/relay.test.mjs
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - name: Install
+        run: npm ci --ignore-scripts && cd relay && npm ci --ignore-scripts && node node_modules/esbuild/install.js
       - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
         run: |
+          set -euo pipefail
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN is not set yet, so nothing was deployed."; exit 0; fi
           cd relay
-          npx --yes wrangler@4.177.0 deploy
-          if ! npx wrangler@4.177.0 secret list | grep -q IP_SALT; then node make-keys.mjs --json | npx wrangler@4.177.0 secret bulk; fi
+          W=node_modules/.bin/wrangler
+          $W deploy
+          $W secret list > /tmp/secrets.json   # stops here if it fails: never replace secrets by accident
+          if ! grep -q IP_SALT /tmp/secrets.json; then node make-keys.mjs --json | $W secret bulk; fi
