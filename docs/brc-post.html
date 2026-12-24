@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ZCV0Mz8bVOIWk2Y3/EARQRly8R1hhGqn32myc2KSSQ='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/yOUpfjUtcX9f7EciT1ZBJrg950QtSOs7EKN43ZRnH0='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -706,7 +706,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <div class="done-head"><div><h3>Locked. Two things to send.</h3><p>Send them separately, so nobody who sees one has the other.</p></div></div>
           <ol class="two-steps">
             <li><b>Send this link</b><span class="field-help">In a text, email or chat. On its own it opens nothing.</span><p class="share-url mono" id="words-link"></p><div class="actions"><button class="btn btn-primary" type="button" id="btn-words-link"><span class="lbl">Copy the link</span></button><button class="btn btn-secondary" type="button" id="btn-words-send" hidden>Send…</button><button class="btn btn-secondary" type="button" id="btn-words-qr" aria-expanded="false">QR code</button></div><div class="share-qr" id="words-qr" hidden></div></li>
-            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone or in person, in this order.</span><p class="big-words words" id="words-show"></p></li>
+            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone, or text them. Just don't put them in the same place as the link.</span><p class="big-words words" id="words-show"></p><div class="actions"><button class="btn btn-secondary btn-small" type="button" data-copy="words-show"><span class="lbl">Copy the words</span></button></div></li>
           </ol>
           <p class="field-help">BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.</p>
           <div class="actions"><button class="btn btn-secondary btn-small" type="button" id="btn-words-again">Write another</button></div>
@@ -951,7 +951,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.9.0</span>, build <span class="mono">d59095d0</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.9.1</span>, build <span class="mono">ff2394a5</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -13966,7 +13966,8 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which your browser doesn't send to this site.": "\u4FE1\u4EF6\u5728\u5BC4\u4FE1\u4EBA\u7684\u8BBE\u5907\u4E0A\u9501\u597D\uFF0C\u5728\u4F60\u7684\u8BBE\u5907\u4E0A\u6253\u5F00\u3002\u5B83\u653E\u5728\u94FE\u63A5 # \u540E\u9762\u7684\u90E8\u5206\uFF0C\u6D4F\u89C8\u5668\u4E0D\u4F1A\u628A\u8FD9\u90E8\u5206\u53D1\u7ED9\u672C\u7F51\u7AD9\u3002",
       "A copy of the locked letter stays with whatever carried the link, like a chat or email, and maybe in the browser's history. Without the five words it can't be opened.": "\u4F20\u9001\u94FE\u63A5\u7684\u670D\u52A1\uFF08\u4F8B\u5982\u804A\u5929\u6216\u90AE\u4EF6\uFF09\u4F1A\u7559\u6709\u8FD9\u5C01\u4E0A\u9501\u4FE1\u4EF6\u7684\u526F\u672C\uFF0C\u6D4F\u89C8\u5668\u5386\u53F2\u8BB0\u5F55\u91CC\u4E5F\u53EF\u80FD\u6709\u3002\u6CA1\u6709\u90A3\u4E94\u4E2A\u5355\u8BCD\u5C31\u6253\u4E0D\u5F00\u5B83\u3002",
       "On this device only. Anyone who uses it can see the names.": "\u53EA\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002\u4F7F\u7528\u8FD9\u53F0\u8BBE\u5907\u7684\u4EBA\u90FD\u80FD\u770B\u5230\u8FD9\u4E9B\u540D\u5B57\u3002",
-      "That name could be mistaken for one of BRC Post's own. Pick another.": "\u8FD9\u4E2A\u540D\u5B57\u53EF\u80FD\u4F1A\u548C BRC Post \u81EA\u5DF1\u7684\u540D\u79F0\u6DF7\u6DC6\u3002\u8BF7\u6362\u4E00\u4E2A\u3002"
+      "That name could be mistaken for one of BRC Post's own. Pick another.": "\u8FD9\u4E2A\u540D\u5B57\u53EF\u80FD\u4F1A\u548C BRC Post \u81EA\u5DF1\u7684\u540D\u79F0\u6DF7\u6DC6\u3002\u8BF7\u6362\u4E00\u4E2A\u3002",
+      "Say them on the phone, or text them. Just don't put them in the same place as the link.": "\u6253\u7535\u8BDD\u544A\u8BC9\u5BF9\u65B9\uFF0C\u6216\u53D1\u77ED\u4FE1\u3002\u53EA\u662F\u4E0D\u8981\u548C\u94FE\u63A5\u653E\u5728\u540C\u4E00\u4E2A\u5730\u65B9\u3002"
     },
     p: [
       ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],

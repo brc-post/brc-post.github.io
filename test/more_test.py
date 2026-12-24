@@ -33,6 +33,7 @@ with sync_playwright() as pw:
     p.fill('#seal-text', SECRET); p.click('#btn-seal'); expect(p.locator('#words-out')).to_be_visible(timeout=60000)
     p.click('#btn-words-link'); link = p.evaluate('navigator.clipboard.readText()'); words = p.inner_text('#words-show')
     assert link.startswith(SITE + '#words=') and len(words.split()) == 5 and not any(w in link for w in words.split() if len(w) > 5)
+    p.click('[data-copy="words-show"]'); p.wait_for_timeout(200); assert p.evaluate('navigator.clipboard.readText()') == words
     p.screenshot(path=f'{OUT}/words-send.png', full_page=True); ok('a letter for someone with no mailbox: a link, and five words')
     p.click('#btn-words-qr'); expect(p.locator('#words-qr svg')).to_be_visible(); p.locator('#words-qr').screenshot(path=f'{OUT}/words-qr.png')
     import subprocess; got = subprocess.run(['node', 'test/qrdecode.mjs', os.path.abspath(f'{OUT}/words-qr.png')], cwd='../brc-vault', capture_output=True, text=True).stdout if os.path.exists('../brc-vault/node_modules/jsqr') else link

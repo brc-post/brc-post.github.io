@@ -4,6 +4,10 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+0.9.1 (Dec 24, 2026)
+  - Copy the words: a button for the five secret words, so they can be texted.
+    The page says to keep them apart from the link.
+
 0.9.0 (Dec 24, 2026)
   - Write to anyone, with secret words. No mailbox, app or BrowserCoin needed
     on the other end: they get a link, you tell them five words another way,

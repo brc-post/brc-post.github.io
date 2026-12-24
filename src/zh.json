@@ -741,7 +741,8 @@
 "The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which your browser doesn't send to this site.": "信件在寄信人的设备上锁好，在你的设备上打开。它放在链接 # 后面的部分，浏览器不会把这部分发给本网站。",
 "A copy of the locked letter stays with whatever carried the link, like a chat or email, and maybe in the browser's history. Without the five words it can't be opened.": "传送链接的服务（例如聊天或邮件）会留有这封上锁信件的副本，浏览器历史记录里也可能有。没有那五个单词就打不开它。",
 "On this device only. Anyone who uses it can see the names.": "只保存在这台设备上。使用这台设备的人都能看到这些名字。",
-"That name could be mistaken for one of BRC Post's own. Pick another.": "这个名字可能会和 BRC Post 自己的名称混淆。请换一个。"
+"That name could be mistaken for one of BRC Post's own. Pick another.": "这个名字可能会和 BRC Post 自己的名称混淆。请换一个。",
+"Say them on the phone, or text them. Just don't put them in the same place as the link.": "打电话告诉对方，或发短信。只是不要和链接放在同一个地方。"
 },
 "p": [
 ["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
