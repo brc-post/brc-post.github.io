@@ -639,7 +639,7 @@ export class Mail {
     let head, box; try { ({ head, box } = r.openEnvelope(this.dev, w.unb64(it.e))); } catch { return true; } // not for me to open: openOne deals with it
     const { a, d } = head, own = a === this.me, c = own ? null : this.contacts.get(a);
     if (!own && (!c?.prof || !['friend', 'out', 'group'].includes(c.state))) return true;
-    if ((own ? this.self.profile : c.prof).devs.includes(d)) { if (c && this.now() - (c.profAt || 0) > DAY && this.online) { c.profAt = this.now(); this.peer(a, { fresh: true }).catch(() => {}); } return true; }
+    if ((own ? this.self.profile : c.prof).devs.includes(d)) { if (c && this.now() - Math.max(c.profAt || 0, c.profTry || 0) > DAY && this.online) { c.profTry = this.now(); this.peer(a, { fresh: true }).catch(() => {}); } return true; }
     const got = Number.isFinite(it.at) ? it.at : this.now() + this.skew;
     if (!own && c.gone?.[d]) return got <= c.gone[d] + 120000; // sent before its owner took it off the list
     try { r.decryptFrom(this.dev, this.sessions.get(`${a}|${d}`) || [], head, box); } catch { return false; }

@@ -112,6 +112,12 @@ await t('a failed check is tried again by itself', async () => {
   net.fetch = async (u, o) => { if (u.endsWith('/keys') && u.includes(Q.me) && k++ < 1) throw new Error('dropped'); return real(u, o); };
   Q2.contacts.set(P.me, { ...(Q2.contacts.get(P.me) || { a: P.me, name: '', their: '' }), state: 'friend', pass: Q.passFor(P.me) }); const m = say(Q2, P.me, 'from my new one'); await until(() => P.msgs.has(m.id), 'arrives', 14000); net.fetch = real; yes(k >= 1, 'the drop happened');
 });
+await t('mail from a friend\'s new device survives the daily check', async () => {
+  const [P, Q] = await pair('Poe', 'Ron'); await sleep(500); P.stop(); P.ws?.close?.(); clock += 25 * 3600000;
+  const Q2 = await make('', Q.wallet), a = say(Q, P.me, 'old device'); await until(() => a.to[P.me] === 's', 'stored', 9000);
+  Q2.contacts.set(P.me, { ...(Q2.contacts.get(P.me) || { a: P.me, name: '', their: '' }), state: 'friend', pass: Q.passFor(P.me) }); const m = say(Q2, P.me, 'new device'); await until(() => m.to[P.me] === 's', 'stored too', 9000);
+  clock += 10000; P.stopped = false; P.online = true; await P.poll(); await until(() => P.msgs.has(a.id) && P.msgs.has(m.id), 'both arrive', 9000);
+});
 await t('a device that was full is told it missed something', async () => {
   const [P, Q] = await pair('Pim', 'Ros'), P2 = await make('', P.wallet), box = net.box(P.me); await sleep(300); const q = box.obj('m', 'queue'); q.d[P2.dev.d] = { n: M.LIMITS.queue, b: 0 }; box.set('m', 'queue', q);
   await Q.peer(P.me, { fresh: true }); const m = say(Q, P.me, 'one copy'); await until(() => P.msgs.has(m.id), 'first device', 9000); await P2.poll(); await until(() => P2.self.missed >= 1, 'told', 9000);
