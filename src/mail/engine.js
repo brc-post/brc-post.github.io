@@ -227,12 +227,14 @@ export class Mail {
     else if (state === 'out' && ['group', 'request'].includes(c.state)) c.state = c.state === 'request' ? 'friend' : 'out';
     return c;
   }
+  /** Someone I know who had this @name, when it now leads to a different mailbox. */
+  knewAs(nm, a) { return nm ? [...this.contacts.values()].find((c) => c.a !== a && c.state !== 'none' && (c.at === nm || c.prof?.nm === nm)) || null : null; }
   async lookup(a) { const p = await this.peer(a, { fresh: true }), say = p.say ?? p.nm; return { ...p, nm: say && await this.holdsName(a, say) ? say : '' }; }
   /** Anyone can write any @name in their own profile. It is shown only if the relay's list says it is theirs. */
   async holdsName(a, say) {
     let ok = false;
     try { const res = await this.net.fetch(`${this.relayOf(a)}/v1/name/${say}`, { method: 'GET', headers: {} }); ok = res.status === 200 && res.body.a === a; if (!ok && res.status !== 200 && res.status !== 404) return false; } catch { return false; }
-    const c = this.contacts.get(a); if (c?.prof?.say === say) { c.prof.nm = ok ? say : ''; c.nmAt = this.now(); this.saveContact(c); this.onChange('contacts'); }
+    const c = this.contacts.get(a); if (c?.prof?.say === say) { c.prof.nm = ok ? say : ''; if (ok) c.at = say; c.nmAt = this.now(); this.saveContact(c); this.onChange('contacts'); }
     return ok;
   }
   /** Their signed profile. Never goes back to an older one. */

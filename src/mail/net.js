@@ -22,7 +22,7 @@ export const webNet = {
 /** A whole relay in memory. Practice mode uses it, so nothing leaves the page. */
 export function memNet({ now = () => Date.now(), delay = 0 } = {}) {
   const boxes = new Map(), nameDbs = new Map(), live = new Map(), wait = () => new Promise((ok) => setTimeout(ok, delay));
-  const names = async (op, a) => { const k = nameSkeleton(a.name); if (!nameDbs.has(k)) nameDbs.set(k, new MemDb()); return nameOp(nameDbs.get(k), op, a); };
+  const names = async (op, a) => { const k = nameSkeleton(a.name); if (!nameDbs.has(k)) nameDbs.set(k, new MemDb()); return nameOp(nameDbs.get(k), op, a.now ? { ...a, now: now() } : a); };
   const box = (address) => { if (!boxes.has(address)) boxes.set(address, new MailboxCore({ address, db: new MemDb(), names, live: { send: (d, o) => { const s = live.get(`${address}|${d}`); if (!s || !s.size) return false; for (const x of s) setTimeout(() => x.onmessage && x.onmessage(JSON.stringify(o)), delay); return true; } } })); return boxes.get(address); };
   const net = {
     box, down: false,

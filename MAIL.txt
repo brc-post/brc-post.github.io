@@ -39,6 +39,7 @@ Pass        People you accept get a secret that lets them write free. The relay
 Names       An @name is a line in the relay's list. The app shows one only when
             that list agrees it belongs to that mailbox, so names are as honest
             as the relay. The six words don't depend on it.
+            A name given up rests for 90 days, so nobody can step into it.
 Stamp       A stranger's computer does some Sandglass work, BrowserCoin's own
             mining hash, tied to that one message, mailbox and day. Prices are in
             hashes: light 1,000, standard 4,000, strong 20,000. One hash took

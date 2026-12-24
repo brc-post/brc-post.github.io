@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tJxVZSr+zLJJzmAQ5j2j9z7+q6IujK8ASuGLC8rCJhY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Eyn+NpQ7ckITMiQafc6m9M8QtRb1F2IcTA2IYzRfnI='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -170,7 +170,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.2.0, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.2.1, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -16767,7 +16767,6 @@ zoo`.split("\n");
       "Files can go once they have accepted you. Send a few words first.": "\u5BF9\u65B9\u63A5\u53D7\u4F60\u4E4B\u540E\u624D\u80FD\u53D1\u6587\u4EF6\u3002\u8BF7\u5148\u53D1\u51E0\u53E5\u8BDD\u3002",
       "That file is too big. The limit is 10 MB.": "\u6587\u4EF6\u592A\u5927\u3002\u4E0A\u9650\u662F 10 MB\u3002",
       "That is too many people.": "\u4EBA\u6570\u592A\u591A\u4E86\u3002",
-      "That name is taken, or looks too much like one that is.": "\u8FD9\u4E2A\u540D\u5B57\u5DF2\u88AB\u4F7F\u7528\uFF0C\u6216\u8005\u4E0E\u5DF2\u6709\u7684\u540D\u5B57\u592A\u50CF\u3002",
       "Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.": "\u8BF7\u7528 3 \u5230 20 \u4E2A\u5B57\u6BCD\u3001\u6570\u5B57\u6216 _\uFF0C\u5E76\u4EE5\u5B57\u6BCD\u5F00\u5934\u3002\u90E8\u5206\u540D\u5B57\u88AB\u4FDD\u7559\u3002",
       "This mailbox is already open on 5 devices. Remove one first.": "\u8FD9\u4E2A\u4FE1\u7BB1\u5DF2\u5728 5 \u53F0\u8BBE\u5907\u4E0A\u6253\u5F00\u3002\u8BF7\u5148\u79FB\u9664\u4E00\u53F0\u3002",
       "The relay refused that.": "\u4E2D\u7EE7\u670D\u52A1\u5668\u62D2\u7EDD\u4E86\u8FD9\u4E2A\u8BF7\u6C42\u3002",
@@ -17206,7 +17205,6 @@ zoo`.split("\n");
       "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.": "\u5982\u679C\u4E22\u5931\u5BC6\u94A5\u6587\u4EF6\u6216\u5BC6\u7801\uFF0C\u4FE1\u7BB1\u5C31\u6C38\u8FDC\u6CA1\u6709\u4E86\u3002\u8C01\u4E5F\u65E0\u6CD5\u91CD\u7F6E\u3002",
       "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose.": "\u8FD9\u662F\u6D4B\u8BD5\u7248\u672C\u3002\u8FD8\u6CA1\u6709\u5916\u90E8\u5B89\u5168\u4E13\u5BB6\u68C0\u67E5\u8FC7\uFF0C\u6240\u4EE5\u4E0D\u8981\u7528\u5B83\u4F20\u9012\u6CC4\u9732\u540E\u4F1A\u6709\u5371\u9669\u7684\u5185\u5BB9\u3002",
       "Leave practice mode": "\u9000\u51FA\u7EC3\u4E60\u6A21\u5F0F",
-      "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free.": "\u4ECE\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u5220\u9664\u4F60\u7684\u4FE1\u7BB1\u548C\u7B49\u5F85\u4E2D\u7684\u4FE1\u4EF6\uFF0C\u4EE5\u53CA\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u4FE1\u4EF6\u3002\u4F60\u7684 @\u540D\u5B57\u4F1A\u88AB\u91CA\u653E\u3002",
       "Delete this mailbox": "\u5220\u9664\u8FD9\u4E2A\u4FE1\u7BB1",
       "Type DELETE": "\u8F93\u5165 DELETE",
       "Delete this mailbox?": "\u5220\u9664\u8FD9\u4E2A\u4FE1\u7BB1\uFF1F",
@@ -17274,7 +17272,13 @@ zoo`.split("\n");
       "Open the camera on your phone and point it at this code.": "\u6253\u5F00\u624B\u673A\u76F8\u673A\uFF0C\u5BF9\u51C6\u8FD9\u4E2A\u65B9\u5F62\u7801\u3002",
       "Tap the link that appears.": "\u70B9\u6309\u51FA\u73B0\u7684\u94FE\u63A5\u3002",
       "Type your mailbox password on the phone.": "\u5728\u624B\u673A\u4E0A\u8F93\u5165\u4FE1\u7BB1\u5BC6\u7801\u3002",
-      "The code holds your mailbox, still locked with your password. Even so, don't show it to anyone or post a picture of it.": "\u65B9\u5F62\u7801\u91CC\u662F\u4F60\u7684\u4FE1\u7BB1\uFF0C\u4ECD\u7531\u4F60\u7684\u5BC6\u7801\u9501\u7740\u3002\u5373\u4FBF\u5982\u6B64\uFF0C\u4E5F\u4E0D\u8981\u7ED9\u522B\u4EBA\u770B\u6216\u53D1\u5E03\u5B83\u7684\u7167\u7247\u3002"
+      "The code holds your mailbox, still locked with your password. Even so, don't show it to anyone or post a picture of it.": "\u65B9\u5F62\u7801\u91CC\u662F\u4F60\u7684\u4FE1\u7BB1\uFF0C\u4ECD\u7531\u4F60\u7684\u5BC6\u7801\u9501\u7740\u3002\u5373\u4FBF\u5982\u6B64\uFF0C\u4E5F\u4E0D\u8981\u7ED9\u522B\u4EBA\u770B\u6216\u53D1\u5E03\u5B83\u7684\u7167\u7247\u3002",
+      "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either.": "\u4ECE\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u5220\u9664\u4F60\u7684\u4FE1\u7BB1\u548C\u7B49\u5F85\u4E2D\u7684\u4FE1\u4EF6\uFF0C\u4EE5\u53CA\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u4FE1\u4EF6\u300290 \u5929\u5185\u522B\u4EBA\u4E0D\u80FD\u4F7F\u7528\u4F60\u7684 @\u540D\u5B57\uFF0C\u4F60\u7684\u65B0\u4FE1\u7BB1\u4E5F\u4E0D\u80FD\u3002",
+      "That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.": "\u8FD9\u4E2A\u540D\u5B57\u5DF2\u88AB\u4F7F\u7528\u3001\u653E\u5F03\u4E0D\u5230 90 \u5929\uFF0C\u6216\u4E0E\u5DF2\u4F7F\u7528\u7684\u540D\u5B57\u592A\u76F8\u4F3C\u3002",
+      "This isn't the mailbox you know": "\u8FD9\u4E0D\u662F\u4F60\u8BA4\u8BC6\u7684\u90A3\u4E2A\u4FE1\u7BB1",
+      "now leads to a different mailbox than the one you know as": "\u73B0\u5728\u6307\u5411\u53E6\u4E00\u4E2A\u4FE1\u7BB1\uFF0C\u4E0D\u662F\u4F60\u8BA4\u8BC6\u7684",
+      "Write anyway": "\u4ECD\u7136\u5199\u4FE1",
+      "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "\u53EF\u80FD\u662F\u540C\u4E00\u4E2A\u4EBA\u6362\u4E86\u65B0\u4FE1\u7BB1\uFF0C\u4E5F\u53EF\u80FD\u662F\u522B\u4EBA\u3002\u8BF7\u5148\u7528\u5176\u4ED6\u65B9\u5F0F\u786E\u8BA4\uFF0C\u6216\u6838\u5BF9\u516D\u4E2A\u8BCD\u3002"
     },
     p: [
       [
@@ -21355,6 +21359,10 @@ ${body}`);
       } else if (state === "out" && ["group", "request"].includes(c.state)) c.state = c.state === "request" ? "friend" : "out";
       return c;
     }
+    /** Someone I know who had this @name, when it now leads to a different mailbox. */
+    knewAs(nm, a) {
+      return nm ? [...this.contacts.values()].find((c) => c.a !== a && c.state !== "none" && (c.at === nm || c.prof?.nm === nm)) || null : null;
+    }
     async lookup(a) {
       const p = await this.peer(a, { fresh: true }), say = p.say ?? p.nm;
       return { ...p, nm: say && await this.holdsName(a, say) ? say : "" };
@@ -21372,6 +21380,7 @@ ${body}`);
       const c = this.contacts.get(a);
       if (c?.prof?.say === say) {
         c.prof.nm = ok ? say : "";
+        if (ok) c.at = say;
         c.nmAt = this.now();
         this.saveContact(c);
         this.onChange("contacts");
@@ -23001,14 +23010,14 @@ ${body}`);
       if (route === "DELETE /name") {
         const n = this.obj("m", "name");
         if (n) {
-          await this.names("release", { name: n, a: this.address });
+          await this.names("release", { name: n, a: this.address, now: Date.now() });
           this.db.del("m", "name");
         }
         return json(200, { ok: 1 });
       }
       if (route === "DELETE /all") {
         const n = this.obj("m", "name");
-        if (n) await this.names("release", { name: n, a: this.address });
+        if (n) await this.names("release", { name: n, a: this.address, now: Date.now() });
         this.db.wipe();
         return json(200, { ok: 1 });
       }
@@ -23285,9 +23294,9 @@ ${body}`);
     async claimOne(name) {
       const old = this.obj("m", "name");
       if (old === name) return json(200, { ok: 1 });
-      const r = await this.names("claim", { name, a: this.address });
+      const r = await this.names("claim", { name, a: this.address, now: Date.now() });
       if (!r.ok) return no(409, "taken");
-      if (old && nameSkeleton(old) !== nameSkeleton(name)) await this.names("release", { name: old, a: this.address });
+      if (old && nameSkeleton(old) !== nameSkeleton(name)) await this.names("release", { name: old, a: this.address, now: Date.now() });
       this.set("m", "name", name);
       return json(200, { ok: 1 });
     }
@@ -23300,17 +23309,18 @@ ${body}`);
       this.recount();
     }
   };
+  var NAME_REST = 90 * DAY2;
   function nameOp(db, op, { name, a, who, now, done }) {
     if (op === "open") return openGate(db, who, now, done);
     const v = db.get("n", "n"), cur = v ? JSON.parse(v) : null;
-    if (op === "get") return cur && cur.name === name ? { a: cur.a } : {};
+    if (op === "get") return cur && cur.name === name && !cur.free ? { a: cur.a } : {};
     if (op === "claim") {
-      if (cur && cur.a !== a) return {};
+      if (cur && cur.a !== a && !(cur.free && now - cur.free > NAME_REST)) return {};
       db.put("n", "n", JSON.stringify({ name, a }), 0);
       return { ok: 1 };
     }
     if (op === "release") {
-      if (cur && cur.a === a && cur.name === name) db.del("n", "n");
+      if (cur && cur.a === a && cur.name === name) db.put("n", "n", JSON.stringify({ name, a, free: now || Date.now() }), 0);
       return { ok: 1 };
     }
     return {};
@@ -23399,7 +23409,7 @@ ${body}`);
     const names = async (op, a) => {
       const k = nameSkeleton(a.name);
       if (!nameDbs.has(k)) nameDbs.set(k, new MemDb());
-      return nameOp(nameDbs.get(k), op, a);
+      return nameOp(nameDbs.get(k), op, a.now ? { ...a, now: now() } : a);
     };
     const box = (address) => {
       if (!boxes.has(address)) boxes.set(address, new MailboxCore({ address, db: new MemDb(), names, live: { send: (d, o) => {
@@ -24139,6 +24149,10 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     return c?.prof?.nm ? "@" + c.prof.nm : `${a.slice(0, 6)}\u2026${a.slice(-4)}`;
   }
   var meOr = (a, word2 = "You") => a === M2.me ? T(word2) : nameOf(a);
+  var sureOf = async (r, nm) => {
+    const c = M2.knewAs(nm, r.a);
+    return !c || ask("This isn't the mailbox you know", ["@" + nm, " ", T("now leads to a different mailbox than the one you know as"), " ", nameOf(c.a), ". ", T("It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.")].join(""), "Write anyway", { danger: true });
+  };
   var sameName = (a) => {
     const n = nameOf(a).toLowerCase();
     return [...M2.contacts.values()].some((c) => c.a !== a && ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase() === n);
@@ -24183,7 +24197,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     files: "Files can go once they have accepted you. Send a few words first.",
     big: "That file is too big. The limit is 10 MB.",
     many: "That is too many people.",
-    taken: "That name is taken, or looks too much like one that is.",
+    taken: "That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.",
     name: "Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.",
     devices: "This mailbox is already open on 5 devices. Remove one first.",
     refused: "The relay refused that.",
@@ -25775,6 +25789,10 @@ ${M2.self.settings.sign}` : "";
       inp.disabled = true;
       try {
         const f = await M2.find(t), p = await M2.lookup(f.a);
+        if (!await sureOf(f, f.nm || p.nm)) {
+          inp.disabled = false;
+          return;
+        }
         if (!M2.contact(f.a)) {
           M2.contacts.set(f.a, { a: f.a, state: "none", name: "", their: "", since: Date.now(), relay: f.relay, prof: { ver: p.ver, devs: p.devs, price: p.price, nm: p.nm || "" } });
         }
@@ -25986,7 +26004,11 @@ ${fresh}`)) return;
       try {
         const r = await M2.find(t);
         if (r.a === M2.me) throw new MailError("x", "That is your own mailbox.");
-        await M2.lookup(r.a);
+        const p = await M2.lookup(r.a);
+        if (!await sureOf(r, r.nm || p.nm)) {
+          go.disabled = false;
+          return;
+        }
         s.close();
         fn(r.a, r);
       } catch (err2) {
@@ -26237,8 +26259,8 @@ ${fresh}`)) return;
         if (await ask("Clear waiting files?", "Files you haven't opened yet are lost. Ones you have opened stay on this device.", "Clear", { danger: true })) M2.clearFiles().then(() => toast("Cleared.")).catch(oops);
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
-      demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.2.0 \xB7 ", el("span", { class: "mono" }, "a3a13604"))
+      demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
+      el("p", { class: "small muted" }, "BRC Mail 0.2.1 \xB7 ", el("span", { class: "mono" }, "366812a7"))
     ];
   }
   function phoneSheet() {
@@ -26447,6 +26469,7 @@ ${fresh}`)) return;
         return;
       }
       const p = await M2.lookup(r.a);
+      if (!await sureOf(r, r.nm || p.nm)) return;
       if (["friend", "out"].includes(M2.contact(r.a)?.state) || await ask("Write to this mailbox?", `${p.nm ? `@${p.nm} \xB7 ` : ""}${r.a.slice(0, 10)}\u2026${r.a.slice(-8)}`, "Write")) startChat(r.a, r);
     } catch (e) {
       oops(e);

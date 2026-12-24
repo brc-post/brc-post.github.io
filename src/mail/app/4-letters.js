@@ -76,7 +76,7 @@ function peopleLine(label, key, c, onChange) {
     if (opts.length && !direct()) { add(opts[Math.min(sel, opts.length - 1)].a); return; }
     busy = true; inp.disabled = true;
     try {
-      const f = await M.find(t), p = await M.lookup(f.a);
+      const f = await M.find(t), p = await M.lookup(f.a); if (!(await sureOf(f, f.nm || p.nm))) { inp.disabled = false; return; }
       if (!M.contact(f.a)) { M.contacts.set(f.a, { a: f.a, state: 'none', name: '', their: '', since: Date.now(), relay: f.relay, prof: { ver: p.ver, devs: p.devs, price: p.price, nm: p.nm || '' } }); }
       inp.disabled = false; add(f.a);
     } catch (e) { inp.disabled = false; oops(e); } finally { busy = false; }
@@ -141,7 +141,7 @@ function finder(title, label, fn) {
     e.preventDefault(); const t = i.value.trim(); if (!t) return;
     if (box.children.length === 1 && !/[@#:/]|[0-9a-f]{64}/i.test(t)) { box.firstChild.click(); return; }
     go.disabled = true; msg.textContent = '';
-    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); await M.lookup(r.a); s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; const a = /[0-9a-f]{64}/i.exec(t); if (err.code === 'nomail' && a) msg.append(' ', el('a', { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: '_blank', rel: 'noopener' }, 'Or send them a sealed letter with BRC Post.')); }
+    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); const p = await M.lookup(r.a); if (!(await sureOf(r, r.nm || p.nm))) { go.disabled = false; return; } s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; const a = /[0-9a-f]{64}/i.exec(t); if (err.code === 'nomail' && a) msg.append(' ', el('a', { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: '_blank', rel: 'noopener' }, 'Or send them a sealed letter with BRC Post.')); }
   } }, i, msg, box, el('div', { class: 'end' }, go));
   i.addEventListener('input', paint); const s = sheet(title, f); paint();
 }

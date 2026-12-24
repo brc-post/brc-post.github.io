@@ -93,12 +93,12 @@ export class MailboxCore {
     if (route === 'PUT /name') return this.claim(data(), now);
     if (route === 'DELETE /name') {
       const n = this.obj('m', 'name');
-      if (n) { await this.names('release', { name: n, a: this.address }); this.db.del('m', 'name'); }
+      if (n) { await this.names('release', { name: n, a: this.address, now: Date.now() }); this.db.del('m', 'name'); }
       return json(200, { ok: 1 });
     }
     if (route === 'DELETE /all') {
       const n = this.obj('m', 'name');
-      if (n) await this.names('release', { name: n, a: this.address });
+      if (n) await this.names('release', { name: n, a: this.address, now: Date.now() });
       this.db.wipe();
       return json(200, { ok: 1 });
     }
@@ -321,9 +321,9 @@ export class MailboxCore {
   async claimOne(name) {
     const old = this.obj('m', 'name');
     if (old === name) return json(200, { ok: 1 });
-    const r = await this.names('claim', { name, a: this.address });
+    const r = await this.names('claim', { name, a: this.address, now: Date.now() });
     if (!r.ok) return no(409, 'taken');
-    if (old && w.nameSkeleton(old) !== w.nameSkeleton(name)) await this.names('release', { name: old, a: this.address });
+    if (old && w.nameSkeleton(old) !== w.nameSkeleton(name)) await this.names('release', { name: old, a: this.address, now: Date.now() });
     this.set('m', 'name', name);
     return json(200, { ok: 1 });
   }
@@ -338,12 +338,14 @@ export class MailboxCore {
 }
 
 /** One @name. Its key is the look-alike form, so "maya" and "rnaya" are the same entry. */
+/** A name someone gave up rests this long. Otherwise a stranger could take it at once and get what friends still send to it. */
+export const NAME_REST = 90 * DAY;
 export function nameOp(db, op, { name, a, who, now, done }) {
   if (op === 'open') return openGate(db, who, now, done);
   const v = db.get('n', 'n'), cur = v ? JSON.parse(v) : null;
-  if (op === 'get') return cur && cur.name === name ? { a: cur.a } : {};
-  if (op === 'claim') { if (cur && cur.a !== a) return {}; db.put('n', 'n', JSON.stringify({ name, a }), 0); return { ok: 1 }; }
-  if (op === 'release') { if (cur && cur.a === a && cur.name === name) db.del('n', 'n'); return { ok: 1 }; }
+  if (op === 'get') return cur && cur.name === name && !cur.free ? { a: cur.a } : {};
+  if (op === 'claim') { if (cur && cur.a !== a && !(cur.free && now - cur.free > NAME_REST)) return {}; db.put('n', 'n', JSON.stringify({ name, a }), 0); return { ok: 1 }; }
+  if (op === 'release') { if (cur && cur.a === a && cur.name === name) db.put('n', 'n', JSON.stringify({ name, a, free: now || Date.now() }), 0); return { ok: 1 }; }
   return {};
 }
 

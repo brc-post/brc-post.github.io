@@ -82,7 +82,7 @@ function settingsPage() {
     cd('Your devices', M.self.profile.devs.map((d) => el('div', { class: 'row' }, icon('dev'), el('span', { class: 'grow' }, el('span', {}, d === M.dev.d ? 'This device' : 'Another device'), ' ', el('span', { class: 'mono muted' }, d.slice(0, 6))), d === M.dev.d ? null : btn('Remove', () => dropDev(d), 'sm warn'))), el('p', { class: 'small muted' }, 'To add one, open BRC Mail there and choose “I already have one” with your backup file and password. Up to 5 devices.')),
     cd('Backup', el('p', {}, 'Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox.'), el('div', { class: 'row wrap' }, demo ? null : btn('Save key file', saveKey, 'sm', 'down'), btn('Save my mail', saveMail, 'sm', 'down'), btn('Bring mail back', bring, 'sm')), M.usage ? el('p', { class: 'small muted' }, `Waiting files use ${size(M.usage.files)} of ${size(M.usage.limit)} on the relay.`) : null, M.usage?.files ? btn('Clear waiting files', async () => { if (await ask('Clear waiting files?', 'Files you haven\'t opened yet are lost. Ones you have opened stay on this device.', 'Clear', { danger: true })) M.clearFiles().then(() => toast('Cleared.')).catch(oops); }, 'sm') : null),
     cd('Good to know', el('p', {}, 'The relay sees which mailbox a message is for, when, and roughly how big. It can\'t read it, and it isn\'t told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom.'), el('p', {}, 'If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.'), el('p', {}, 'This is a test version. No outside security expert has checked it yet, so don\'t trust it with anything dangerous to lose.'), linkBtn('Keyboard shortcuts', keysSheet)),
-    demo ? btn('Leave practice mode', () => location.reload(), 'warn') : cd('Delete', el('p', {}, 'Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free.'), btn('Delete this mailbox', delMailbox, 'warn')),
+    demo ? btn('Leave practice mode', () => location.reload(), 'warn') : cd('Delete', el('p', {}, 'Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can\'t either.'), btn('Delete this mailbox', delMailbox, 'warn')),
     el('p', { class: 'small muted' }, 'BRC Mail __VERSION__ · ', el('span', { class: 'mono' }, '__BUILD__')),
   ];
 }
@@ -164,7 +164,7 @@ async function goHash() {
   history.replaceState(null, '', location.pathname + location.search);
   try {
     const r = await M.find(decodeURIComponent(m[1])); if (r.a === M.me) { openPage('you'); return; }
-    const p = await M.lookup(r.a);
+    const p = await M.lookup(r.a); if (!(await sureOf(r, r.nm || p.nm))) return;
     if (['friend', 'out'].includes(M.contact(r.a)?.state) || await ask('Write to this mailbox?', `${p.nm ? `@${p.nm} · ` : ''}${r.a.slice(0, 10)}…${r.a.slice(-8)}`, 'Write')) startChat(r.a, r);
   } catch (e) { oops(e); }
 }

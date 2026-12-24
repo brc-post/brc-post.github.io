@@ -58,6 +58,8 @@ function nameOf(a) {
 }
 const meOr = (a, word = 'You') => (a === M.me ? T(word) : nameOf(a));
 /** Someone else among my people already goes by this name. */
+/** An @name can move to another mailbox. If I know someone by it, say so before anything is sent there. */
+const sureOf = async (r, nm) => { const c = M.knewAs(nm, r.a); return !c || ask('This isn\'t the mailbox you know', ['@' + nm, ' ', T('now leads to a different mailbox than the one you know as'), ' ', nameOf(c.a), '. ', T('It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.')].join(''), 'Write anyway', { danger: true }); };
 const sameName = (a) => { const n = nameOf(a).toLowerCase(); return [...M.contacts.values()].some((c) => c.a !== a && ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase() === n); };
 const face = (a, cls = '') => el('span', { class: 'av ' + cls, 'data-c': hue(a), 'aria-hidden': 'true', translate: 'no' }, ([...nameOf(a).replace(/^@/, '')][0] || '?').toUpperCase());
 const gface = (v, cls = '') => el('span', { class: 'av ' + cls, 'data-c': hue(v.gid), 'aria-hidden': 'true' }, icon('group'));
@@ -92,7 +94,7 @@ const ERR = {
   offline: 'No connection to the relay right now. Try again in a moment.', slow: 'Too many tries. Wait a few minutes.', busy: 'The relay is busy. Try again in a moment.',
   nomail: 'This address has no mailbox here yet. Send them your link so they can open one.', noname: 'Nobody has that @name.', who: 'That isn\'t an address, a mailbox link or an @name.',
   files: 'Files can go once they have accepted you. Send a few words first.', big: 'That file is too big. The limit is 10 MB.', many: 'That is too many people.',
-  taken: 'That name is taken, or looks too much like one that is.', name: 'Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.',
+  taken: 'That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.', name: 'Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.',
   devices: 'This mailbox is already open on 5 devices. Remove one first.', refused: 'The relay refused that.', nofile: 'This file is no longer available. Files are kept for 30 days.',
   other: 'That backup belongs to a different mailbox.', file: 'That isn\'t a BRC Mail backup, or it is damaged.', left: 'You\'re no longer in this group.',
   gone: 'That device is no longer in your mailbox.', storage: 'This device couldn\'t save your mail, so nothing was sent.', removed: 'This device was removed from the mailbox.',
