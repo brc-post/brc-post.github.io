@@ -150,7 +150,7 @@ function escape() {
 document.addEventListener('keydown', (e) => {
   if (!M || $('#app').hidden) return;
   if (e.key === 'Escape') { escape(); return; }
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey || topSheet() || document.querySelector('.menu, .big')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey || topSheet() || document.querySelector('.menu, .viewer')) return;
   const v = M.convs.get(S.conv), step = (d) => { const b = [...document.querySelectorAll('#list .it[data-id]')], i = b.findIndex((x) => x.dataset.id === S.conv); if (!b.length) return; b[Math.max(0, Math.min(b.length - 1, i < 0 ? 0 : i + d))].click(); document.activeElement?.blur?.(); };
   const reply = () => { if (v.kind !== 'letter') { field()?.focus(); return; } const m = lastOf(v); if (m && !v.req) replyLetter(m, false); };
   const f = { c: () => compose(), n: newChat, '/': () => $('#list input[type=search]').focus(), j: () => step(1), k: () => step(-1), '?': keysSheet, ...(v ? { e: () => archive(v), '#': () => toBin(v), u: () => { closePane(); M.flag(v.id, { mark: 1 }); }, r: reply } : {}) }[e.key];
@@ -192,9 +192,9 @@ function fitSeen() {
 }
 // ?log shows what the browser does with taps and keys, for finding faults on a phone. Never what is typed, and it goes nowhere.
 if (ASKED.has('log')) {
-  const out = el('pre', { translate: 'no', style: 'position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:.3rem;max-height:46vh;overflow:hidden;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;pointer-events:none;white-space:pre-wrap' }), lines = [], t0 = Date.now();
+  const out = el('pre', { translate: 'no', style: 'position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:.3rem;max-height:9rem;overflow:hidden;background:rgba(0,0,0,.78);color:#9f9;font:10px/1.3 monospace;pointer-events:none;white-space:pre-wrap' }), lines = [], t0 = Date.now();
   const name = (n) => (n?.tagName ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.split(' ').slice(0, 2).join('.') : '') : String(n && 'page'));
-  const say = (s) => { if (lines.at(-1)?.s === s) lines.at(-1).n++; else lines.push({ s, n: 1, t: ((Date.now() - t0) / 1000).toFixed(1) }); lines.splice(0, lines.length - 24); out.textContent = `BRC Mail __VERSION__ fit ${ASKED.get('fit') ?? 'on'} ${/CriOS/.test(navigator.userAgent) ? 'Chrome' : 'Safari'} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ''}\n` + lines.map((l) => `${l.t} ${l.s}${l.n > 1 ? ' x' + l.n : ''}`).join('\n'); };
+  const say = (s) => { if (lines.at(-1)?.s === s) lines.at(-1).n++; else lines.push({ s, n: 1, t: ((Date.now() - t0) / 1000).toFixed(1) }); lines.splice(0, lines.length - 10); out.textContent = `BRC Mail __VERSION__ fit ${ASKED.get('fit') ?? 'on'} ${/CriOS/.test(navigator.userAgent) ? 'Chrome' : 'Safari'} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ''}\n` + lines.map((l) => `${l.t} ${l.s}${l.n > 1 ? ' x' + l.n : ''}`).join('\n'); };
   const size = () => `see ${Math.round(vv?.height)}+${Math.round(vv?.offsetTop)} z${vv?.scale.toFixed(2)} in ${window.innerHeight} doc ${document.documentElement.clientHeight} y ${Math.round(window.scrollY)}`;
   for (const k of ['touchstart', 'touchend', 'touchcancel', 'click', 'focusin', 'focusout', 'beforeinput', 'input', 'keydown', 'compositionstart']) document.addEventListener(k, (e) => {
     const p = e.changedTouches?.[0], f = field()?.getBoundingClientRect?.();

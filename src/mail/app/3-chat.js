@@ -163,7 +163,7 @@ function files(m, big = false) {
 }
 function viewer(u, f, dl) {
   const from = document.activeElement, close = () => { b.remove(); from?.focus?.({ preventScroll: true }); };
-  const b = el('div', { class: 'big', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Photo', tabindex: '-1', onclick: (e) => { if (e.target === b || e.target.tagName === 'IMG') close(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } }, el('img', { src: u, alt: f.name }), el('div', { class: 'row' }, ib('down', 'Save', dl), ib('x', 'Close', close)));
+  const b = el('div', { class: 'viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Photo', tabindex: '-1', onclick: (e) => { if (e.target === b || e.target.tagName === 'IMG') close(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } }, el('img', { src: u, alt: f.name }), el('div', { class: 'row' }, ib('down', 'Save', dl), ib('x', 'Close', close)));
   document.body.append(b); b.focus();
 }
 function cards(m) {
@@ -184,7 +184,7 @@ function bubble(m, v, { first, last }) {
   const mine = m.from === M.me, plain = !m.at && !m.re, q = m.re && M.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith('f')), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes('st');
   const pics = !m.x && !m.re && (m.at || m.brc || m.poll || m.who);
   const body = m.gone ? el('div', { class: 'bub gone' }, mine ? 'You took this message back' : 'This message was taken back')
-    : el('div', { class: 'bub' + (plain && ONLY.test(m.x) ? ' big' : '') + (pics ? ' pic' : '') }, m.re ? el('button', { type: 'button', class: 'q', onclick: () => { if (q) { showUpTo(v, m.re); drawPane(); } } }, q ? [own(meOr(q.from), 'b'), el('span', {}, preview(q))] : el('span', {}, 'An earlier message')) : null, files(m), cards(m), m.x ? rich(m.x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : '' }) : null);
+    : el('div', { class: 'bub' + (plain && ONLY.test(m.x) ? ' emo1' : '') + (pics ? ' pic' : '') }, m.re ? el('button', { type: 'button', class: 'q', onclick: () => { if (q) { showUpTo(v, m.re); drawPane(); } } }, q ? [own(meOr(q.from), 'b'), el('span', {}, preview(q))] : el('span', {}, 'An earlier message')) : null, files(m), cards(m), m.x ? rich(m.x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : '' }) : null);
   const rx = {}; for (const [a, e] of Object.entries(m.rx || {})) (rx[e] ??= []).push(a);
   const meta = last || m.ed || m.star || fail || st || waiting(m);
   const n = el('div', { class: `bm${mine ? ' me' : ''}${first ? ' gap' : ''}${last ? ' last' : ''}`, 'data-m': m.id }, v.kind === 'group' && !mine && first ? own(nameOf(m.from), 'span', { class: 'nm' }) : null, body,

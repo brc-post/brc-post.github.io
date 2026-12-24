@@ -4,6 +4,10 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+BRC Mail 0.2.5 (Dec 24, 2026)
+  - Fixed: a message that was only an emoji covered the whole page without
+    being seen, so nothing in that chat could be tapped or typed.
+
 BRC Mail 0.2.4 (Dec 24, 2026)
   - For finding faults on a phone: ?log at the end of the address shows what
     the browser does with taps and keys, never what is typed.
