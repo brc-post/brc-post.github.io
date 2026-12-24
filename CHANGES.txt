@@ -4,7 +4,7 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
-0.9.0 (in progress, Dec 24, 2026)
+0.9.0 (Dec 24, 2026)
   - Write to anyone, with secret words. No mailbox, app or BrowserCoin needed
     on the other end: they get a link, you tell them five words another way,
     and they read the letter. The words are always made by the page, so they
@@ -87,7 +87,8 @@ Test builds carry "-test.N" and are never published.
     your IP address, like any website. A postmark card reads "Ready to post"
     until the app's Lock ID is in (it can't know the coins were locked).
     New: "Check it on BRC Pulse" opens Pulse with the receipt or signed
-    block already filled in (after the #, which no server receives).
+    block already filled in (after the #, which browsers don't send to the
+    site).
   - test.8: the exact time now fills itself in. "Postmark a file" has a box,
     ticked by default: "Also prove when it was made". On Make the postmark
     phrase, Post fetches the current drand beacon, checks its signature here

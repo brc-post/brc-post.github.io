@@ -112,4 +112,4 @@ hidden characters, signed/anonymous size difference, and loader leftovers.
 
 Later versions had further reviews by independent AI agents, with every finding
 fixed (see CHANGES.txt). It has had no professional human audit. The secret-words
-letters added in 0.9.0 are covered by tests and by the author's own review only.
+letters added in 0.9.0 were reviewed the same way before release.
