@@ -29,6 +29,8 @@
 "Message": "消息",
 "Not valid hex.": "不是有效的十六进制。",
 "Nothing to read yet.": "还没有可读取的内容。",
+"Open BRC Mail": "打开 BRC Mail",
+"Letters and chats that arrive by themselves": "自动送达的信件和聊天",
 "Open BRC Post": "打开 BRC Post",
 "Open BRC Pulse, the live network dashboard": "打开 BRC Pulse 实时网络面板",
 "Owner": "所有者",

@@ -4,6 +4,12 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+0.10.0 (Dec 24, 2026)
+  - BRC Mail, an early version: letters and chats that arrive by themselves,
+    at brc-post.github.io/mail, with a tile on the home screen. It uses the
+    same mailbox. A relay passes on mail it can't read. Everything else in
+    BRC Post still works without any server. See MAIL.txt.
+
 0.9.1 (Dec 24, 2026)
   - Copy the words: a button for the five secret words, so they can be texted.
     The page says to keep them apart from the link.

@@ -3,8 +3,9 @@ BRC Mail
 Letters and chats only the two sides can read. Part of BRC Post, served from
 docs/mail/. It uses the same mailbox (key, password and backup file) as Post.
 
-STATUS: test version, not published. There is no relay yet (relays.json is
-empty), so it only runs in practice mode, with pretend people inside the page.
+STATUS: early version. Its relay is https://brc-relay.pb-59f.workers.dev, run on
+the maintainer's Cloudflare account. Practice mode, with pretend people inside
+the page, needs no relay.
 No outside security expert has reviewed it. Do that before inviting people
 whose safety depends on it.
 

@@ -84,12 +84,12 @@ let html = readFileSync('src/index.html', 'utf8')
   .replace('/*__APP__*/', () => header + js);
 // BRC Mail gets its tile on the home screen once there is a relay to carry the mail (relays.json).
 if (JSON.parse(readFileSync('relays.json', 'utf8')).length) {
-  html = html.replace(/(<nav class="tiles"[^>]*>)/, `$1
-        <a class="tile" href="mail/" id="go-mail">
+  html = html.replace(/(<nav class="tiles"[\s\S]*?)(\n {6}<\/nav>)/, (_, tiles, end) => `${tiles}
+        <a class="tile" href="https://brc-post.github.io/mail/" id="go-mail">
           <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4 3.5v-3.5H4z"/></svg></span>
           <span class="tile-text"><strong>Open BRC Mail</strong><span>Letters and chats that arrive by themselves</span></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-        </a>`);
+        </a>${end}`);
 }
 const scriptBody = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const scriptHash = createHash('sha256').update(scriptBody, 'utf8').digest('base64');

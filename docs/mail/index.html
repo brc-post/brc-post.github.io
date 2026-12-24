@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TV0U6fwie0XxAn7VSoHF9USa5lcHQjQRE6+DWIN46Ec='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r54M2TIESawA9iFc8S5IzZK31b00bpMovEA3hd/KfrI='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BRC Mail">
 <title>BRC Mail</title>
-<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22307.6%2090.0%201316.0%201316.0%22%3E%3Crect%20x%3D%22361.5%22%20y%3D%22143.9%22%20width%3D%221208.2%22%20height%3D%221208.2%22%20rx%3D%22198.7%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%2F%3E%3Cpath%20d%3D%22M544.8%20430.0L965.6%20790.0L1386.4%20430.0%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22965.6%22%20cy%3D%22820.0%22%20r%3D%22190.0%22%20fill%3D%22%235956FD%22%2F%3E%3C%2Fsvg%3E">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -171,7 +170,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0-test.4, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.0, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -238,7 +237,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
   var define_RELAY_LIST_default;
   var init_define_RELAY_LIST = __esm({
     "<define:__RELAY_LIST__>"() {
-      define_RELAY_LIST_default = [];
+      define_RELAY_LIST_default = ["https://brc-relay.pb-59f.workers.dev"];
     }
   });
 
@@ -7227,7 +7226,8 @@ zoo`.split("\n");
       "Files you haven't opened yet are lost. Ones you have opened stay on this device.": "\u8FD8\u6CA1\u6253\u5F00\u7684\u6587\u4EF6\u4F1A\u4E22\u5931\u3002\u5DF2\u6253\u5F00\u8FC7\u7684\u4F1A\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002",
       "Cleared.": "\u5DF2\u6E05\u9664\u3002",
       "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u90AE\u4EF6\uFF0C\u597D\u53CB\u4E5F\u4E0D\u4F1A\u518D\u6536\u5230\u5B83\u53D1\u7684\u5185\u5BB9\uFF0C\u5B83\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u7559\u5728\u4E0A\u9762\u3002\u5982\u679C\u5B83\u4E22\u5931\u6216\u88AB\u76D7\uFF0C\u8BF7\u6539\u4E3A\u65B0\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u5B83\u91CC\u9762\u4E5F\u6709\u4F60\u7684\u5BC6\u94A5\u3002",
-      "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "\u6709\u4E9B\u90AE\u4EF6\u6CA1\u6709\u9001\u5230\u8FD9\u53F0\u8BBE\u5907\uFF1A\u7B49\u5F85\u7684\u592A\u591A\uFF0C\u6216\u8005\u5B83\u79BB\u7EBF\u8D85\u8FC7\u4E86\u4E00\u4E2A\u6708\u3002\u8BF7\u5230\u4F60\u7684\u5176\u4ED6\u8BBE\u5907\u4E0A\u67E5\u770B\u3002"
+      "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "\u6709\u4E9B\u90AE\u4EF6\u6CA1\u6709\u9001\u5230\u8FD9\u53F0\u8BBE\u5907\uFF1A\u7B49\u5F85\u7684\u592A\u591A\uFF0C\u6216\u8005\u5B83\u79BB\u7EBF\u8D85\u8FC7\u4E86\u4E00\u4E2A\u6708\u3002\u8BF7\u5230\u4F60\u7684\u5176\u4ED6\u8BBE\u5907\u4E0A\u67E5\u770B\u3002",
+      "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "\u65E9\u671F\u7248\u672C\uFF1A\u8FD8\u6CA1\u6709\u5916\u90E8\u5B89\u5168\u4E13\u5BB6\u68C0\u67E5\u8FC7\u3002\u4E00\u65E6\u6CC4\u9732\u4F1A\u6709\u5371\u9669\u7684\u5185\u5BB9\uFF0C\u8BF7\u4E0D\u8981\u7528\u5B83\u53D1\u9001\u3002"
     },
     p: [
       [
@@ -14170,6 +14170,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
       lockup(),
       el("h1", {}, "Mail only you and they can read."),
       el("p", {}, "Letters and chats, locked on your device before they leave it. No email address, no phone number."),
+      live ? el("p", { class: "strip", style: "margin:0" }, "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.") : null,
       el("ul", {}, li("The relay that carries your mail can't open it, and isn't told who sent it."), li("Strangers need a stamp: a few seconds of their computer's work. That makes spam expensive."), li("People you accept write to you for free.")),
       live ? [btn("Make a mailbox", makeGate, "main full"), btn("I already have one", openGate2, "full")] : el("p", { class: "strip", style: "margin:0" }, "This copy isn't connected to a relay, so real mail is off. Practice mode has everything, with pretend people."),
       btn("Try it with pretend people", runDemo, live ? "full" : "main full")
@@ -16075,7 +16076,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.4 \xB7 ", el("span", { class: "mono" }, "c3083c8b"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.0 \xB7 ", el("span", { class: "mono" }, "1543174c"))
     ];
   }
   function delMailbox() {

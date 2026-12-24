@@ -132,7 +132,7 @@ const linkBtn = (t, fn) => el('button', { class: 'link', type: 'button', onclick
 function welcome() {
   const box = storedBox(), live = RELAYS.length > 0 && !EMBEDDED, li = (t) => el('li', {}, icon('check'), el('span', {}, t));
   if (box && live) { unlockGate(box); return; }
-  gate(lockup(), el('h1', {}, 'Mail only you and they can read.'), el('p', {}, 'Letters and chats, locked on your device before they leave it. No email address, no phone number.'),
+  gate(lockup(), el('h1', {}, 'Mail only you and they can read.'), el('p', {}, 'Letters and chats, locked on your device before they leave it. No email address, no phone number.'), live ? el('p', { class: 'strip', style: 'margin:0' }, 'Early version: no outside security expert has checked it yet. Don\'t use it for anything dangerous to lose.') : null,
     el('ul', {}, li('The relay that carries your mail can\'t open it, and isn\'t told who sent it.'), li('Strangers need a stamp: a few seconds of their computer\'s work. That makes spam expensive.'), li('People you accept write to you for free.')),
     live ? [btn('Make a mailbox', makeGate, 'main full'), btn('I already have one', openGate, 'full')] : el('p', { class: 'strip', style: 'margin:0' }, 'This copy isn\'t connected to a relay, so real mail is off. Practice mode has everything, with pretend people.'),
     btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'));
