@@ -1,0 +1,30 @@
+# Puts the BRC Mail relay on Cloudflare. Needs one repository secret, CLOUDFLARE_API_TOKEN
+# (Cloudflare's "Edit Cloudflare Workers" template). The relay's own secrets are made here
+# the first time, go straight to Cloudflare, and are never printed or stored anywhere else.
+name: Relay
+on:
+  push:
+    branches: [mail]
+    paths: ['relay/**', 'src/mail/wire.js', 'src/mail/sandglass.js', '.github/workflows/relay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: relay
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Test
+        run: npm ci && node test/mail/build.mjs && node test/mail/ratchet.test.mjs && node test/mail/engine.test.mjs && node test/mail/relay.test.mjs
+      - name: Deploy
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN is not set yet, so nothing was deployed."; exit 0; fi
+          cd relay
+          npx --yes wrangler@4.177.0 deploy
+          if ! npx wrangler@4.177.0 secret list | grep -q IP_SALT; then node make-keys.mjs --json | npx wrangler@4.177.0 secret bulk; fi
