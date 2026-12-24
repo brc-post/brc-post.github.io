@@ -16,6 +16,8 @@ function openConv(id, at = null) {
 }
 function closePane() { flushDraft(); S.recHold?.(); Object.assign(S, { conv: null, page: null, compose: null }); draw(); }
 const backBtn = () => ib('back', 'Back', closePane, { class: 'ib back' });
+/** Chats go up: the newest message on top, right under the box to write in. Settings can turn it round. */
+const goesUp = (v) => prefs.up !== false && v.kind !== 'letter';
 function drawPane() {
   const P = $('#pane');
   if (S.compose) { if (paneKey !== 'c' + S.compose.id) { paneKey = 'c' + S.compose.id; P.replaceChildren(composeView(S.compose)); } return; }
@@ -27,8 +29,13 @@ function drawPane() {
   }
   const v = S.conv && M.convs.get(S.conv);
   if (!v) { S.conv = null; paneKey = ''; P.replaceChildren(empty('lock', 'Pick something to read', 'Or press C to write.')); return; }
-  const first = paneKey !== v.id, old = $('.scroll', P), nearEnd = first || S.stick || !old || old.scrollHeight - old.scrollTop - old.clientHeight < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
-  if (first) { const down = ib('down', 'Newest message', () => { const b = $('.scroll', P); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); }, { class: 'ib jump', hidden: true }); paneKey = v.id; P.replaceChildren(el('div', { class: 'ph' }), el('div', { class: 'ps' }), el('div', { class: 'scroll', tabindex: '-1', onscroll: (e) => { const b = e.target; down.hidden = v.kind === 'letter' || b.scrollHeight - b.scrollTop - b.clientHeight < 400; } }), el('div', { class: 'dw' }, down), el('div', { class: 'pc' })); compNode = null; }
+  const first = paneKey !== v.id, old = $('.scroll', P), up = goesUp(v), nearEnd = first || S.stick || !old || (up ? old.scrollTop : old.scrollHeight - old.scrollTop - old.clientHeight) < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
+  if (first) {
+    const up = goesUp(v), far = (b) => (up ? b.scrollTop : b.scrollHeight - b.scrollTop - b.clientHeight), down = ib(up ? 'up' : 'down', 'Newest message', () => { const b = $('.scroll', P); b.scrollTo({ top: up ? 0 : b.scrollHeight, behavior: 'smooth' }); }, { class: 'ib jump', hidden: true });
+    paneKey = v.id; P.classList.toggle('up', up);
+    const head = el('div', { class: 'ph' }), strips = el('div', { class: 'ps' }), jump = el('div', { class: 'dw' }, down), pc = el('div', { class: 'pc' }), scroll = el('div', { class: 'scroll', tabindex: '-1', onscroll: (e) => { down.hidden = v.kind === 'letter' || far(e.target) < 400; } });
+    P.replaceChildren(...(up ? [head, strips, pc, jump, scroll] : [head, strips, scroll, jump, pc])); compNode = null;
+  }
   drawHead(v);
   $('.ps', P).replaceChildren(...convStrips(v));
   const box = $('.scroll', P);
@@ -37,9 +44,11 @@ function drawPane() {
   if (S.jump) {
     const n = box.querySelector(`[data-m="${S.jump}"]`); S.jump = null;
     if (n) { n.scrollIntoView({ block: 'center' }); n.animate?.([{ background: 'var(--brand-tint)' }, { background: 'transparent' }], { duration: 1600 }); }
-  } else if (S.older) { box.scrollTop = box.scrollHeight - oldH + oldT; S.older = false; }
+  } else if (S.older) { box.scrollTop = up ? oldT : box.scrollHeight - oldH + oldT; S.older = false; }
   else if (v.kind === 'letter') { if (first) box.querySelector('.let:last-of-type')?.scrollIntoView({ block: 'nearest' }); else box.scrollTop = oldT; }
+  else if (up) box.scrollTop = nearEnd ? 0 : oldT + box.scrollHeight - oldH; // new ones come in above: what is being read stays put
   else box.scrollTop = nearEnd ? box.scrollHeight : oldT;
+  const newest = v.kind === 'letter' ? null : M.list(v.id).at(-1)?.id; if (up && !first && newest !== S.newest && nearEnd) box.querySelector('.bm')?.classList.add('new'); S.newest = newest;
   S.stick = false;
   if (!v.req && v.unread && !document.hidden) M.read(v.id);
 }
@@ -125,12 +134,15 @@ function noteText(m) {
 }
 function chatView(v) {
   const all = M.list(v.id), l = all.slice(-S.shown), box = el('div', { class: 'chat' }), near = (a, b) => a && b && a.kind !== 'note' && b.kind !== 'note' && a.from === b.from && Math.abs(b.ts - a.ts) < 300000 && day(a.ts) === day(b.ts);
-  if (all.length > l.length) box.append(el('div', { class: 'day' }, linkBtn('Show earlier messages', () => { S.shown += 100; S.older = true; drawPane(); })));
-  else if (v.kind === 'dm' && !v.req) box.append(el('div', { class: 'note' }, 'Only you and ', own(nameOf(v.a)), ' can read this chat.'));
+  const up = goesUp(v), rest = [];
+  if (all.length > l.length) rest.push(el('div', { class: 'day' }, linkBtn('Show earlier messages', () => { S.shown += 100; S.older = true; drawPane(); })));
+  else if (v.kind === 'dm' && !v.req) rest.push(el('div', { class: 'note' }, 'Only you and ', own(nameOf(v.a)), ' can read this chat.'));
+  if (up) l.reverse(); else box.append(...rest);
   l.forEach((m, i) => {
     if (!i || day(l[i - 1].ts) !== day(m.ts)) box.append(el('div', { class: 'day' }, dayName(m.ts)));
-    box.append(m.kind === 'note' ? el('div', { class: 'note' }, noteText(m)) : bubble(m, v, { first: !near(l[i - 1], m), last: !near(m, l[i + 1]) }));
+    box.append(m.kind === 'note' ? el('div', { class: 'note' }, noteText(m)) : bubble(m, v, { first: !near(l[i - 1], m), last: up ? !near(l[i - 1], m) : !near(m, l[i + 1]) }));
   });
+  if (up) box.append(...rest);
   return box;
 }
 const EMO = ['👍', '❤️', '😂', '😮', '😢', '🙏'], ALLEMO = '😀 😄 😅 😂 🙂 😉 😊 😍 😘 😎 🤔 😐 🙄 😴 😮 😢 😭 😡 🤯 🥳 🤗 🤝 👍 👎 👏 🙏 💪 👋 👌 ✌️ 🤞 👀 ❤️ 🧡 💛 💚 💙 💜 💔 🔥 ✨ 🎉 🎂 🎁 ☕ 🍵 🍕 🥑 🌿 🌱 🌸 🌻 ☀️ 🌧️ 🌈 🌋 🐈 🐕 🐒 🦜 ⏰ 📦 📬 ✉️ 📎 📷 🔒 🔑 ⛏️ 🪙 ✅ ❌ ❓ ❗'.split(' ');

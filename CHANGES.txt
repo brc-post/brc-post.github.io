@@ -4,6 +4,10 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+BRC Mail 0.3.0 (Dec 24, 2026)
+  - Chats go up: you write at the top, the newest message is right under it and
+    older ones move down. Settings, Look, turns it back round.
+
 BRC Mail 0.2.5 (Dec 24, 2026)
   - Fixed: a message that was only an emoji covered the whole page without
     being seen, so nothing in that chat could be tapped or typed.

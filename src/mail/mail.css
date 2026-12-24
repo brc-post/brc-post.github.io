@@ -93,3 +93,9 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .dw { position: relative; } .jump { position: absolute; right: 1rem; bottom: 0.8rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 50%; box-shadow: var(--shadow-card); }
 .quoted { margin-top: 0.8rem; } .quoted summary { cursor: pointer; font-size: 0.86rem; font-weight: 550; color: var(--muted); width: max-content; } .quoted .tx { margin-top: 0.5rem; color: var(--ink-2); }
 .qr.wide { width: min(21rem, 100%); padding: 1.2rem; justify-self: center; }
+
+/* chats that go up: the box to write in on top, the newest message right under it, the time above each group */
+.pane.up .comp { border-top: 0; border-bottom: 1px solid var(--hairline); padding-bottom: 0.6rem; } .pane.up .chat { justify-content: flex-start; } .pane.up .scroll { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.pane.up .chat > .day:first-child { margin-top: 0; } .pane.up .bm .nm, .pane.up .bm .meta { order: -1; } .pane.up .bm .nm { order: -2; }
+.pane.up .bm.last .bub { border-radius: 6px 18px 18px 18px; } .pane.up .bm.me.last .bub { border-radius: 18px 6px 18px 18px; } .pane.up .jump { top: 0.8rem; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) { .pane.up .bm.new { animation: risein 260ms var(--ease); } @keyframes risein { from { transform: translateY(-1.1rem); opacity: 0; } } }

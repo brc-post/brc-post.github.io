@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O1MFntqs+Ys+SjaI+UUKKzNiUGk7CdFI60Yq4Qy+kmw='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Old54t0JtWhzOWbOO3l3dJJ6v9rQPCr2gPEtair1Po='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -154,6 +154,12 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .quoted { margin-top: 0.8rem; } .quoted summary { cursor: pointer; font-size: 0.86rem; font-weight: 550; color: var(--muted); width: max-content; } .quoted .tx { margin-top: 0.5rem; color: var(--ink-2); }
 .qr.wide { width: min(21rem, 100%); padding: 1.2rem; justify-self: center; }
 
+/* chats that go up: the box to write in on top, the newest message right under it, the time above each group */
+.pane.up .comp { border-top: 0; border-bottom: 1px solid var(--hairline); padding-bottom: 0.6rem; } .pane.up .chat { justify-content: flex-start; } .pane.up .scroll { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.pane.up .chat > .day:first-child { margin-top: 0; } .pane.up .bm .nm, .pane.up .bm .meta { order: -1; } .pane.up .bm .nm { order: -2; }
+.pane.up .bm.last .bub { border-radius: 6px 18px 18px 18px; } .pane.up .bm.me.last .bub { border-radius: 18px 6px 18px 18px; } .pane.up .jump { top: 0.8rem; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) { .pane.up .bm.new { animation: risein 260ms var(--ease); } @keyframes risein { from { transform: translateY(-1.1rem); opacity: 0; } } }
+
 </style>
 </head>
 <body>
@@ -170,7 +176,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.2.5, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.3.0, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -17280,7 +17286,10 @@ zoo`.split("\n");
       "Write anyway": "\u4ECD\u7136\u5199\u4FE1",
       "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "\u53EF\u80FD\u662F\u540C\u4E00\u4E2A\u4EBA\u6362\u4E86\u65B0\u4FE1\u7BB1\uFF0C\u4E5F\u53EF\u80FD\u662F\u522B\u4EBA\u3002\u8BF7\u5148\u7528\u5176\u4ED6\u65B9\u5F0F\u786E\u8BA4\uFF0C\u6216\u6838\u5BF9\u516D\u4E2A\u8BCD\u3002",
       "A new version of BRC Mail is ready.": "BRC Mail \u6709\u65B0\u7248\u672C\u4E86\u3002",
-      Reload: "\u91CD\u65B0\u52A0\u8F7D"
+      Reload: "\u91CD\u65B0\u52A0\u8F7D",
+      "Newest message in a chat": "\u804A\u5929\u4E2D\u6700\u65B0\u7684\u6D88\u606F",
+      "At the top": "\u5728\u9876\u90E8",
+      "At the bottom": "\u5728\u5E95\u90E8"
     },
     p: [
       [
@@ -24929,6 +24938,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     draw();
   }
   var backBtn = () => ib("back", "Back", closePane, { class: "ib back" });
+  var goesUp = (v) => prefs.up !== false && v.kind !== "letter";
   function drawPane() {
     const P3 = $("#pane");
     if (S.compose) {
@@ -24954,17 +24964,18 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
       P3.replaceChildren(empty("lock", "Pick something to read", "Or press C to write."));
       return;
     }
-    const first = paneKey !== v.id, old = $(".scroll", P3), nearEnd = first || S.stick || !old || old.scrollHeight - old.scrollTop - old.clientHeight < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
+    const first = paneKey !== v.id, old = $(".scroll", P3), up = goesUp(v), nearEnd = first || S.stick || !old || (up ? old.scrollTop : old.scrollHeight - old.scrollTop - old.clientHeight) < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
     if (first) {
-      const down = ib("down", "Newest message", () => {
+      const up2 = goesUp(v), far = (b) => up2 ? b.scrollTop : b.scrollHeight - b.scrollTop - b.clientHeight, down = ib(up2 ? "up" : "down", "Newest message", () => {
         const b = $(".scroll", P3);
-        b.scrollTo({ top: b.scrollHeight, behavior: "smooth" });
+        b.scrollTo({ top: up2 ? 0 : b.scrollHeight, behavior: "smooth" });
       }, { class: "ib jump", hidden: true });
       paneKey = v.id;
-      P3.replaceChildren(el("div", { class: "ph" }), el("div", { class: "ps" }), el("div", { class: "scroll", tabindex: "-1", onscroll: (e) => {
-        const b = e.target;
-        down.hidden = v.kind === "letter" || b.scrollHeight - b.scrollTop - b.clientHeight < 400;
-      } }), el("div", { class: "dw" }, down), el("div", { class: "pc" }));
+      P3.classList.toggle("up", up2);
+      const head = el("div", { class: "ph" }), strips2 = el("div", { class: "ps" }), jump = el("div", { class: "dw" }, down), pc = el("div", { class: "pc" }), scroll = el("div", { class: "scroll", tabindex: "-1", onscroll: (e) => {
+        down.hidden = v.kind === "letter" || far(e.target) < 400;
+      } });
+      P3.replaceChildren(...up2 ? [head, strips2, pc, jump, scroll] : [head, strips2, scroll, jump, pc]);
       compNode = null;
     }
     drawHead(v);
@@ -24980,12 +24991,16 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
         n.animate?.([{ background: "var(--brand-tint)" }, { background: "transparent" }], { duration: 1600 });
       }
     } else if (S.older) {
-      box.scrollTop = box.scrollHeight - oldH + oldT;
+      box.scrollTop = up ? oldT : box.scrollHeight - oldH + oldT;
       S.older = false;
     } else if (v.kind === "letter") {
       if (first) box.querySelector(".let:last-of-type")?.scrollIntoView({ block: "nearest" });
       else box.scrollTop = oldT;
-    } else box.scrollTop = nearEnd ? box.scrollHeight : oldT;
+    } else if (up) box.scrollTop = nearEnd ? 0 : oldT + box.scrollHeight - oldH;
+    else box.scrollTop = nearEnd ? box.scrollHeight : oldT;
+    const newest = v.kind === "letter" ? null : M2.list(v.id).at(-1)?.id;
+    if (up && !first && newest !== S.newest && nearEnd) box.querySelector(".bm")?.classList.add("new");
+    S.newest = newest;
     S.stick = false;
     if (!v.req && v.unread && !document.hidden) M2.read(v.id);
   }
@@ -25192,16 +25207,20 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
-    if (all.length > l.length) box.append(el("div", { class: "day" }, linkBtn("Show earlier messages", () => {
+    const up = goesUp(v), rest = [];
+    if (all.length > l.length) rest.push(el("div", { class: "day" }, linkBtn("Show earlier messages", () => {
       S.shown += 100;
       S.older = true;
       drawPane();
     })));
-    else if (v.kind === "dm" && !v.req) box.append(el("div", { class: "note" }, "Only you and ", own(nameOf(v.a)), " can read this chat."));
+    else if (v.kind === "dm" && !v.req) rest.push(el("div", { class: "note" }, "Only you and ", own(nameOf(v.a)), " can read this chat."));
+    if (up) l.reverse();
+    else box.append(...rest);
     l.forEach((m, i) => {
       if (!i || day(l[i - 1].ts) !== day(m.ts)) box.append(el("div", { class: "day" }, dayName(m.ts)));
-      box.append(m.kind === "note" ? el("div", { class: "note" }, noteText(m)) : bubble(m, v, { first: !near(l[i - 1], m), last: !near(m, l[i + 1]) }));
+      box.append(m.kind === "note" ? el("div", { class: "note" }, noteText(m)) : bubble(m, v, { first: !near(l[i - 1], m), last: up ? !near(l[i - 1], m) : !near(m, l[i + 1]) }));
     });
+    if (up) box.append(...rest);
     return box;
   }
   var EMO = ["\u{1F44D}", "\u2764\uFE0F", "\u{1F602}", "\u{1F62E}", "\u{1F622}", "\u{1F64F}"];
@@ -26256,7 +26275,10 @@ ${fresh}`)) return;
         set("sound", x);
         if (x) ping();
       })),
-      cd("Look", seg("Light or dark", [["auto", "Same as this device"], ["light", "Light"], ["dark", "Dark"]], theme, setTheme), el("div", { class: "row" }, el("span", { class: "grow" }, "Language"), langBtn())),
+      cd("Look", seg("Light or dark", [["auto", "Same as this device"], ["light", "Light"], ["dark", "Dark"]], theme, setTheme), seg("Newest message in a chat", [["up", "At the top"], ["down", "At the bottom"]], prefs.up === false ? "down" : "up", (x) => {
+        prefs.up = x === "up";
+        savePrefs();
+      }), el("div", { class: "row" }, el("span", { class: "grow" }, "Language"), langBtn())),
       demo ? null : cd("This device", sw(prefs.stay, "Stay signed in on this device", "Anyone who can open this browser can then read your mail.", async (x) => {
         prefs.stay = x;
         savePrefs();
@@ -26274,7 +26296,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.2.5 \xB7 ", el("span", { class: "mono" }, "c2ac7a43"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "b55a3e84"))
     ];
   }
   function phoneSheet() {
@@ -26544,7 +26566,7 @@ ${fresh}`)) return;
       if (lines.at(-1)?.s === s) lines.at(-1).n++;
       else lines.push({ s, n: 1, t: ((Date.now() - t0) / 1e3).toFixed(1) });
       lines.splice(0, lines.length - 10);
-      out.textContent = `BRC Mail 0.2.5 fit ${ASKED.get("fit") ?? "on"} ${/CriOS/.test(navigator.userAgent) ? "Chrome" : "Safari"} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ""}
+      out.textContent = `BRC Mail 0.3.0 fit ${ASKED.get("fit") ?? "on"} ${/CriOS/.test(navigator.userAgent) ? "Chrome" : "Safari"} ${/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] || ""}
 ` + lines.map((l) => `${l.t} ${l.s}${l.n > 1 ? " x" + l.n : ""}`).join("\n");
     };
     const size2 = () => `see ${Math.round(vv?.height)}+${Math.round(vv?.offsetTop)} z${vv?.scale.toFixed(2)} in ${window.innerHeight} doc ${document.documentElement.clientHeight} y ${Math.round(window.scrollY)}`;

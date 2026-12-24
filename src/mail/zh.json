@@ -525,7 +525,10 @@
 "Write anyway": "仍然写信",
 "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "可能是同一个人换了新信箱，也可能是别人。请先用其他方式确认，或核对六个词。",
 "A new version of BRC Mail is ready.": "BRC Mail 有新版本了。",
-"Reload": "重新加载"
+"Reload": "重新加载",
+"Newest message in a chat": "聊天中最新的消息",
+"At the top": "在顶部",
+"At the bottom": "在底部"
 },
 "p": [
 [
