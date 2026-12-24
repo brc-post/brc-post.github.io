@@ -956,7 +956,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.10.0</span>, build <span class="mono">0e06a77a</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.10.1</span>, build <span class="mono">0e06a77a</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -993,8 +993,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <!-- Create a mailbox -->
         <div class="mb-pane" id="mb-create" hidden>
           <p class="msg" id="create-replace" role="status" aria-live="polite" hidden></p>
-          <label class="field"><span>Choose a password</span><input id="new-password" type="password" autocomplete="new-password" spellcheck="false"></label>
-          <label class="field"><span>Type it again</span><input id="new-confirm" type="password" autocomplete="new-password" spellcheck="false"></label>
+          <label class="field"><span>Choose a password</span><input id="new-password" type="password" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" autocomplete="new-password" spellcheck="false"></label>
+          <label class="field"><span>Type it again</span><input id="new-confirm" type="password" data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" autocomplete="new-password" spellcheck="false"></label>
           <p class="msg" id="new-hint" role="status" aria-live="polite"></p>
           <label class="check"><input type="checkbox" id="new-understand"><span>I understand: without this password my mailbox can't be opened, and nobody can reset it.</span></label>
           <label class="check"><input type="checkbox" id="new-remember" checked><span>Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.</span></label>

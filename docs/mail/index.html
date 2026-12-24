@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AbxoszgxEGC0opJxCdDgVUMegECA6wyi4Rfc6E1vxu4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tTiQTqTm6r3k9+0hwM2hx2K63qtZ9+bYXcj2kQa5RUA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -170,7 +170,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.1, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -7227,7 +7227,9 @@ zoo`.split("\n");
       "Cleared.": "\u5DF2\u6E05\u9664\u3002",
       "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u90AE\u4EF6\uFF0C\u597D\u53CB\u4E5F\u4E0D\u4F1A\u518D\u6536\u5230\u5B83\u53D1\u7684\u5185\u5BB9\uFF0C\u5B83\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u7559\u5728\u4E0A\u9762\u3002\u5982\u679C\u5B83\u4E22\u5931\u6216\u88AB\u76D7\uFF0C\u8BF7\u6539\u4E3A\u65B0\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u5B83\u91CC\u9762\u4E5F\u6709\u4F60\u7684\u5BC6\u94A5\u3002",
       "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "\u6709\u4E9B\u90AE\u4EF6\u6CA1\u6709\u9001\u5230\u8FD9\u53F0\u8BBE\u5907\uFF1A\u7B49\u5F85\u7684\u592A\u591A\uFF0C\u6216\u8005\u5B83\u79BB\u7EBF\u8D85\u8FC7\u4E86\u4E00\u4E2A\u6708\u3002\u8BF7\u5230\u4F60\u7684\u5176\u4ED6\u8BBE\u5907\u4E0A\u67E5\u770B\u3002",
-      "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "\u65E9\u671F\u7248\u672C\uFF1A\u8FD8\u6CA1\u6709\u5916\u90E8\u5B89\u5168\u4E13\u5BB6\u68C0\u67E5\u8FC7\u3002\u4E00\u65E6\u6CC4\u9732\u4F1A\u6709\u5371\u9669\u7684\u5185\u5BB9\uFF0C\u8BF7\u4E0D\u8981\u7528\u5B83\u53D1\u9001\u3002"
+      "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "\u65E9\u671F\u7248\u672C\uFF1A\u8FD8\u6CA1\u6709\u5916\u90E8\u5B89\u5168\u4E13\u5BB6\u68C0\u67E5\u8FC7\u3002\u4E00\u65E6\u6CC4\u9732\u4F1A\u6709\u5371\u9669\u7684\u5185\u5BB9\uFF0C\u8BF7\u4E0D\u8981\u7528\u5B83\u53D1\u9001\u3002",
+      Show: "\u663E\u793A",
+      Hide: "\u9690\u85CF"
     },
     p: [
       [
@@ -14177,6 +14179,21 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     );
   }
   var pwField = (label, id, auto) => el("label", { class: "field" }, el("span", {}, label), el("input", { type: "password", id, autocomplete: auto, maxlength: 200 }));
+  var newPw = () => {
+    const quiet = (f) => {
+      for (const [k, v] of Object.entries({ "data-lpignore": "true", "data-1p-ignore": "", "data-bwignore": "true", "data-form-type": "other" })) f.querySelector("input").setAttribute(k, v);
+      return f;
+    };
+    const one = quiet(pwField("Password (12 characters or more)", "mk-pw", "new-password")), two = quiet(pwField("The same password again", "mk-pw2", "new-password")), i = one.querySelector("input");
+    const eye = el("button", { type: "button", class: "link", style: "position:absolute;right:0;top:0;padding:0", onclick: () => {
+      const on = i.type === "password";
+      i.type = on ? "text" : "password";
+      two.hidden = on;
+      eye.textContent = on ? "Hide" : "Show";
+      i.focus();
+    } }, "Show");
+    return el("div", { class: "stack", style: "position:relative" }, one, two, eye);
+  };
   var stayBox = () => el("label", { class: "sw" }, el("input", { type: "checkbox", id: "stay", checked: prefs.stay }), el("span", {}, el("b", {}, "Stay signed in on this device"), el("small", {}, "Anyone who can open this browser can then read your mail.")));
   var STEP = { lock: ["Locking your key with your password\u2026", 15], look: ["Asking the relay for a mailbox\u2026", 30], stamp: ["Making the stamp that opens it\u2026", 35], device: ["Adding this device\u2026", 70] };
   function steps() {
@@ -14192,7 +14209,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     const go = el("button", { type: "submit", class: "btn main full" }, "Make my mailbox"), st = steps();
     const f = el("form", { class: "stack", onsubmit: async (e) => {
       e.preventDefault();
-      const pw = $("#mk-pw").value, bad = passwordProblems(pw, $("#mk-pw2").value);
+      const pw = $("#mk-pw").value, bad = passwordProblems(pw, $("#mk-pw").type === "text" ? pw : $("#mk-pw2").value);
       if (bad.length) {
         msg.textContent = bad[0];
         return;
@@ -14213,7 +14230,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
         st.node.hidden = true;
         msg.textContent = explain(err2);
       }
-    } }, el("label", { class: "field" }, el("span", {}, "Your name"), name, el("small", {}, "People you write to see it. You can change it later.")), pwField("Password (12 characters or more)", "mk-pw", "new-password"), pwField("The same password again", "mk-pw2", "new-password"), stayBox(), msg, go);
+    } }, el("label", { class: "field" }, el("span", {}, "Your name"), name, el("small", {}, "People you write to see it. You can change it later.")), newPw(), stayBox(), msg, go);
     gate(lockup(), el("h1", {}, "Make your mailbox"), f, st.node, el("p", { class: "small" }, "Your browser will save a backup file. Keep it and your password: nobody, including us, can get a lost mailbox back."), linkBtn("Back", welcome));
   }
   function unlockGate(box, { file = false } = {}) {
@@ -16076,7 +16093,7 @@ ${fresh}`)) return;
       }, "sm") : null),
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0 \xB7 ", el("span", { class: "mono" }, "6da1846a"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.1 \xB7 ", el("span", { class: "mono" }, "b63d6e1c"))
     ];
   }
   function delMailbox() {

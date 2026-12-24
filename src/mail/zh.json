@@ -496,7 +496,9 @@
 "Cleared.": "已清除。",
 "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "它不会再收到邮件，好友也不会再收到它发的内容，它已有的内容会留在上面。如果它丢失或被盗，请改为新建一个信箱：它里面也有你的密钥。",
 "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "有些邮件没有送到这台设备：等待的太多，或者它离线超过了一个月。请到你的其他设备上查看。",
-"Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "早期版本：还没有外部安全专家检查过。一旦泄露会有危险的内容，请不要用它发送。"
+"Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "早期版本：还没有外部安全专家检查过。一旦泄露会有危险的内容，请不要用它发送。",
+"Show": "显示",
+"Hide": "隐藏"
 },
 "p": [
 [

@@ -138,6 +138,14 @@ function welcome() {
     btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'));
 }
 const pwField = (label, id, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { type: 'password', id, autocomplete: auto, maxlength: 200 }));
+// Password managers open a box right over the next field here, so on this form they are asked not to.
+// "Show" is a second way through: with the password in plain sight it needn't be typed twice.
+const newPw = () => {
+  const quiet = (f) => { for (const [k, v] of Object.entries({ 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-bwignore': 'true', 'data-form-type': 'other' })) f.querySelector('input').setAttribute(k, v); return f; };
+  const one = quiet(pwField('Password (12 characters or more)', 'mk-pw', 'new-password')), two = quiet(pwField('The same password again', 'mk-pw2', 'new-password')), i = one.querySelector('input');
+  const eye = el('button', { type: 'button', class: 'link', style: 'position:absolute;right:0;top:0;padding:0', onclick: () => { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; two.hidden = on; eye.textContent = on ? 'Hide' : 'Show'; i.focus(); } }, 'Show');
+  return el('div', { class: 'stack', style: 'position:relative' }, one, two, eye);
+};
 const stayBox = () => el('label', { class: 'sw' }, el('input', { type: 'checkbox', id: 'stay', checked: prefs.stay }), el('span', {}, el('b', {}, 'Stay signed in on this device'), el('small', {}, 'Anyone who can open this browser can then read your mail.')));
 const STEP = { lock: ['Locking your key with your password…', 15], look: ['Asking the relay for a mailbox…', 30], stamp: ['Making the stamp that opens it…', 35], device: ['Adding this device…', 70] };
 function steps() {
@@ -149,7 +157,7 @@ function makeGate() {
   const go = el('button', { type: 'submit', class: 'btn main full' }, 'Make my mailbox'), st = steps();
   const f = el('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault();
-    const pw = $('#mk-pw').value, bad = vault.passwordProblems(pw, $('#mk-pw2').value);
+    const pw = $('#mk-pw').value, bad = vault.passwordProblems(pw, $('#mk-pw').type === 'text' ? pw : $('#mk-pw2').value);
     if (bad.length) { msg.textContent = bad[0]; return; }
     go.disabled = true; msg.textContent = '';
     try {
@@ -161,7 +169,7 @@ function makeGate() {
       save(JSON.stringify(backup, null, 2) + '\n', `brc-mailbox-key-${backup.address.slice(0, 8)}.json`, 'application/json');
       await enter(check, { name: clean(name.value, 30), onStep: st.tell });
     } catch (err) { go.disabled = false; st.node.hidden = true; msg.textContent = explain(err); }
-  } }, el('label', { class: 'field' }, el('span', {}, 'Your name'), name, el('small', {}, 'People you write to see it. You can change it later.')), pwField('Password (12 characters or more)', 'mk-pw', 'new-password'), pwField('The same password again', 'mk-pw2', 'new-password'), stayBox(), msg, go);
+  } }, el('label', { class: 'field' }, el('span', {}, 'Your name'), name, el('small', {}, 'People you write to see it. You can change it later.')), newPw(), stayBox(), msg, go);
   gate(lockup(), el('h1', {}, 'Make your mailbox'), f, st.node, el('p', { class: 'small' }, 'Your browser will save a backup file. Keep it and your password: nobody, including us, can get a lost mailbox back.'), linkBtn('Back', welcome));
 }
 function unlockGate(box, { file = false } = {}) {
