@@ -60,7 +60,9 @@ export class Mailbox extends DurableObject {
     if (p.path === '/live') {
       if (req.headers.get('upgrade') !== 'websocket') return reply(426, { error: 'live only' });
       if (!core.exists) return reply(404, { error: 'no mailbox' });
-      if (this.ctx.getWebSockets().length > 20) return reply(429, { error: 'too many connections' });
+      // Connections that haven't proven themselves can't crowd out the owner's.
+      const open = this.ctx.getWebSockets().map((s) => [s, s.deserializeAttachment()]).filter(([, a]) => !a.d).sort((x, y) => x[1].t - y[1].t);
+      open.forEach(([s, a], i) => { if (Date.now() - a.t > 30000 || i < open.length - 15) s.close(4001, 'not proven'); });
       const [client, server] = Object.values(new WebSocketPair()), c = liveChallenge();
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment({ c, host: url.host, a: p.address, t: Date.now() });
@@ -68,6 +70,7 @@ export class Mailbox extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     const body = req.method === 'GET' ? null : new Uint8Array(await req.arrayBuffer());
+    if (body && body.length > LIMITS.blob * 1.3) return reply(413, { error: 'too big' });
     const r = await core.handle({ method: req.method, path: p.path, query: Object.fromEntries(url.searchParams), body, auth: req.headers.get('x-brc'), host: url.host, fullPath: url.pathname + url.search, who: req.headers.get('x-who') });
     if (core.exists && await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(Date.now() + 6 * 3600000);
     if (req.method === 'DELETE' && p.path === '/all' && r.status === 200) await this.ctx.storage.deleteAlarm();

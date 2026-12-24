@@ -1,0 +1,68 @@
+BRC Mail
+========
+Letters and chats only the two sides can read. Part of BRC Post, served from
+docs/mail/. It uses the same mailbox (key, password and backup file) as Post.
+
+STATUS: test version, not published. There is no relay yet (relays.json is
+empty), so it only runs in practice mode, with pretend people inside the page.
+No outside security expert has reviewed it. Do that before inviting people
+whose safety depends on it.
+
+What it does
+------------
+Letters with subject, several people, copies and hidden copies, answers to one
+or all, forwarding, drafts, undo, send later, signature. Chats and groups up to
+25, answers, reactions, edit, take back, read and typing marks, photos, files up
+to 10 MB, voice messages, questions with answers, disappearing messages, asking
+for BRC, introducing someone. Requests from strangers, blocking, @names, six
+spoken words to check someone is real. Search, labels, stars, reminders, archive,
+bin. Up to 5 devices, backup, dark, Chinese, home-screen app, notifications.
+
+How it works
+------------
+Relay       Holds locked mail until it is picked up, 30 days at most, then
+            forgets it. Anyone can run one. relay/src/core.js is all of it.
+Mailbox     The Ed25519 key BRC Post already makes. It signs a public profile:
+            the devices, the price of a stamp, the @name.
+Sessions    X3DH with X25519, plus ML-KEM-768 against future quantum computers,
+            then the Double Ratchet: a new key for every message. Written from
+            Signal's public specifications with the noble libraries, not from
+            Signal's code (which is AGPL). src/mail/ratchet.js
+Envelope    An outer layer to each device from a throwaway key. The relay sees
+            which mailbox, when, and a rounded size. Not who sent it.
+Pass        People you accept get a secret that lets them write free. The relay
+            only knows its hash. Blocking someone changes it for everyone else.
+Stamp       A stranger's computer does some Sandglass work, BrowserCoin's own
+            mining hash, tied to that one message, mailbox and day. Prices are in
+            hashes: light 1,000, standard 4,000, strong 20,000. One hash took
+            11 ms on one core here. The relay checks it, and so does the reader.
+On disk     Every entry and entry name is locked with a key from the mailbox.
+
+What it does not protect against
+--------------------------------
+- The relay sees internet addresses, and could guess who writes to whom.
+- The page comes from GitHub Pages. Whoever controls that can change it, as with
+  every web app. Releases should be postmarked like Post's.
+- Someone with your key file and password can add a device. Your other devices
+  say so at once.
+- A person removed from a group keeps what they already have.
+
+Not done yet
+------------
+BRC as postage (vouchers settled in batches, as in the capacity spec) needs a
+wallet that can sign; Mail never touches coin keys. Several relays per mailbox
+at once. Calls. Email to and from ordinary addresses.
+
+Turning it on
+-------------
+1. A Cloudflare account and an API token from the "Edit Cloudflare Workers" template.
+2. node relay/make-keys.mjs       makes three secrets; keep them out of the repo.
+3. cd relay && npx wrangler deploy
+   npx wrangler secret put IP_SALT          (then VAPID_PRIVATE, VAPID_PUBLIC)
+   The relay answers "IP_SALT is not set" until the first is there.
+4. Put its address in relays.json, for example ["https://brc-relay.NAME.workers.dev"]
+5. npm run build && npm run build:mail, test, commit, push.
+   The tile on Post's home screen appears by itself in that build.
+On your own server instead: npm run relay, with HTTPS in front. See relay/server.mjs.
+
+Tests: npm run test:mail

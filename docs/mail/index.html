@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6GJWBAsWExJBInluJx5sa6T4t3OiIlTSEVw+g7XW0gc='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8jRcZlUyPL5TRjY6/r0bCq2XVRYsrwd8KFqi7UvBtLw='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -71,7 +71,7 @@ h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.15; margin: 0; font-weight
 .ic { width: 1.2rem; height: 1.2rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .app { display: grid; grid-template-columns: 14.5rem 21.5rem minmax(0, 1fr); height: 100dvh; }
 
-.btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1.1rem; border-radius: 12px; border: 1px solid var(--hairline-strong); background: var(--surface); font-weight: 600; text-decoration: none; color: var(--ink); transition: background var(--t-fast), transform var(--t-fast); }
+.btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1.1rem; border-radius: 12px; border: 1px solid var(--hairline-strong); background: var(--surface); font-weight: 600; text-decoration: none; white-space: nowrap; color: var(--ink); transition: background var(--t-fast), transform var(--t-fast); }
 .btn:hover { background: var(--sunken); } .btn:active { transform: scale(0.98); } .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
 .btn.main { background: var(--ink); color: var(--canvas); border-color: transparent; } .btn.main:hover { background: color-mix(in srgb, var(--ink) 88%, var(--canvas)); } .btn.brand { background: #4f4cf0; color: #fff; border-color: transparent; } .btn.brand:hover { background: #4340e0; }
 .btn.sm { min-height: 2.2rem; padding: 0.2rem 0.8rem; font-size: 0.88rem; border-radius: 10px; font-weight: 550; } .btn.warn { color: var(--danger); } .btn.full { width: 100%; }
@@ -114,7 +114,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 .q { appearance: none; border: 0; display: block; width: 100%; text-align: left; font-size: 0.86rem; padding: 0.35rem 0.6rem; margin: 0 0 0.35rem; border-radius: 10px; background: rgba(125,130,145,.16); border-left: 3px solid currentColor; overflow: hidden; } .q b { display: block; font-weight: 600; } .q span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.85; }
 .rx { display: flex; gap: 0.25rem; margin: -0.35rem 0.5rem 0; z-index: 1; flex-wrap: wrap; } .rx button { appearance: none; border: 1px solid var(--hairline); background: var(--surface); border-radius: 99px; padding: 0.02rem 0.45rem; font-size: 0.84rem; box-shadow: 0 1px 2px rgba(16,19,24,.08); } .rx button.on { background: var(--brand-tint); border-color: var(--brand); }
 .act { position: absolute; top: -0.9rem; right: 0.4rem; display: none; background: var(--surface); border: 1px solid var(--hairline); border-radius: 11px; box-shadow: var(--shadow-card); z-index: 2; } .bm:not(.me) .act { left: 0.4rem; right: auto; } .bm:hover .act, .bm:focus-within .act { display: flex; } .act .ib { width: 2.1rem; height: 2rem; } @media (hover: none) { .bm .act, .bm:hover .act, .bm:focus-within .act { display: none; } .bub { -webkit-touch-callout: none; } }
-.pic img { display: block; max-width: 100%; max-height: 22rem; border-radius: 14px; cursor: zoom-in; background: var(--hairline); } .fc { appearance: none; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink); border-radius: 12px; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; margin: 0.25rem 0; text-align: left; max-width: 100%; } .fc b { display: block; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; } .fc small { color: var(--muted); } audio { height: 2.4rem; max-width: 16rem; display: block; }
+.bub img { display: block; max-width: 100%; max-height: 22rem; border-radius: 14px; cursor: zoom-in; background: var(--hairline); } .fc { appearance: none; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink); border-radius: 12px; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; margin: 0.25rem 0; text-align: left; max-width: 100%; } .fc b { display: block; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; } .fc small { color: var(--muted); } audio { height: 2.4rem; max-width: 16rem; display: block; }
 .card2 { background: var(--surface); color: var(--ink); border-radius: 13px; padding: 0.8rem; min-width: 14rem; display: grid; gap: 0.5rem; margin: 0.2rem 0; border: 1px solid var(--hairline); } .card2 .amt { font-size: 1.5rem; font-weight: 680; letter-spacing: -0.03em; } .opt { appearance: none; border: 1px solid var(--hairline-strong); background: none; border-radius: 10px; padding: 0.45rem 0.6rem; text-align: left; position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 1rem; color: var(--ink); } .opt i { position: absolute; inset: 0 auto 0 0; background: var(--brand-tint); z-index: 0; } .opt span { position: relative; z-index: 1; } .opt.on { border-color: var(--brand); }
 
 /* letters */
@@ -152,6 +152,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 .fab { display: none; position: absolute; right: 1rem; bottom: 1.1rem; width: 3.6rem; height: 3.6rem; border-radius: 19px; border: 0; background: #4f4cf0; color: #fff; place-items: center; box-shadow: var(--shadow-lift); z-index: 5; } .list { position: relative; }
 html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif; } html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+.dw { position: relative; } .jump { position: absolute; right: 1rem; bottom: 0.8rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 50%; box-shadow: var(--shadow-card); }
+.quoted { margin-top: 0.8rem; } .quoted summary { cursor: pointer; font-size: 0.86rem; font-weight: 550; color: var(--muted); width: max-content; } .quoted .tx { margin-top: 0.5rem; color: var(--ink-2); }
 
 </style>
 </head>
@@ -169,7 +171,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
 <noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
-<script>/*! BRC Mail 0.1.0-test.1, part of BRC Works. MIT License.
+<script>/*! BRC Mail 0.1.0-test.2, part of BRC Works. MIT License.
  * Includes @noble/ciphers, @noble/curves, @noble/ed25519, @noble/hashes, @noble/post-quantum, @scure/base and
  * @scure/bip39 (Paul Miller), qrcode-generator (Kazuhiko Arase), and Sandglass from BrowserCoin
  * (github.com/swompythesecond/BrowserCoin), each under the MIT License:
@@ -6728,7 +6730,515 @@ zoo`.split("\n");
   }
 
   // src/mail/zh.json
-  var zh_default = { t: {}, p: [] };
+  var zh_default = {
+    t: {
+      You: "\u4F60",
+      Today: "\u4ECA\u5929",
+      Yesterday: "\u6628\u5929",
+      "No connection to the relay right now. Try again in a moment.": "\u73B0\u5728\u8FDE\u4E0D\u4E0A\u4E2D\u7EE7\u670D\u52A1\u5668\u3002\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
+      "Too many tries. Wait a few minutes.": "\u5C1D\u8BD5\u6B21\u6570\u592A\u591A\u3002\u8BF7\u7B49\u51E0\u5206\u949F\u3002",
+      "The relay is busy. Try again in a moment.": "\u4E2D\u7EE7\u670D\u52A1\u5668\u6B63\u5FD9\u3002\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
+      "This address has no mailbox here yet. Send them your link so they can open one.": "\u8FD9\u4E2A\u5730\u5740\u5728\u8FD9\u91CC\u8FD8\u6CA1\u6709\u4FE1\u7BB1\u3002\u628A\u4F60\u7684\u94FE\u63A5\u53D1\u7ED9\u5BF9\u65B9\uFF0C\u5BF9\u65B9\u5C31\u80FD\u5F00\u4E00\u4E2A\u3002",
+      "Nobody has that @name.": "\u6CA1\u6709\u4EBA\u4F7F\u7528\u8FD9\u4E2A @\u540D\u5B57\u3002",
+      "That isn't an address, a mailbox link or an @name.": "\u8FD9\u4E0D\u662F\u5730\u5740\u3001\u4FE1\u7BB1\u94FE\u63A5\u6216 @\u540D\u5B57\u3002",
+      "Files can go once they have accepted you. Send a few words first.": "\u5BF9\u65B9\u63A5\u53D7\u4F60\u4E4B\u540E\u624D\u80FD\u53D1\u6587\u4EF6\u3002\u8BF7\u5148\u53D1\u51E0\u53E5\u8BDD\u3002",
+      "That file is too big. The limit is 10 MB.": "\u6587\u4EF6\u592A\u5927\u3002\u4E0A\u9650\u662F 10 MB\u3002",
+      "That is too many people.": "\u4EBA\u6570\u592A\u591A\u4E86\u3002",
+      "That name is taken, or looks too much like one that is.": "\u8FD9\u4E2A\u540D\u5B57\u5DF2\u88AB\u4F7F\u7528\uFF0C\u6216\u8005\u4E0E\u5DF2\u6709\u7684\u540D\u5B57\u592A\u50CF\u3002",
+      "Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.": "\u8BF7\u7528 3 \u5230 20 \u4E2A\u5B57\u6BCD\u3001\u6570\u5B57\u6216 _\uFF0C\u5E76\u4EE5\u5B57\u6BCD\u5F00\u5934\u3002\u90E8\u5206\u540D\u5B57\u88AB\u4FDD\u7559\u3002",
+      "This mailbox is already open on 5 devices. Remove one first.": "\u8FD9\u4E2A\u4FE1\u7BB1\u5DF2\u5728 5 \u53F0\u8BBE\u5907\u4E0A\u6253\u5F00\u3002\u8BF7\u5148\u79FB\u9664\u4E00\u53F0\u3002",
+      "The relay refused that.": "\u4E2D\u7EE7\u670D\u52A1\u5668\u62D2\u7EDD\u4E86\u8FD9\u4E2A\u8BF7\u6C42\u3002",
+      "This file is no longer available. Files are kept for 30 days.": "\u8FD9\u4E2A\u6587\u4EF6\u5DF2\u7ECF\u6CA1\u6709\u4E86\u3002\u6587\u4EF6\u53EA\u4FDD\u7559 30 \u5929\u3002",
+      "That backup belongs to a different mailbox.": "\u8FD9\u4E2A\u5907\u4EFD\u5C5E\u4E8E\u53E6\u4E00\u4E2A\u4FE1\u7BB1\u3002",
+      "That isn't a BRC Mail backup, or it is damaged.": "\u8FD9\u4E0D\u662F BRC Mail \u5907\u4EFD\uFF0C\u6216\u8005\u5DF2\u635F\u574F\u3002",
+      "You're no longer in this group.": "\u4F60\u5DF2\u4E0D\u5728\u8FD9\u4E2A\u7FA4\u91CC\u3002",
+      "That device is no longer in your mailbox.": "\u90A3\u53F0\u8BBE\u5907\u5DF2\u4E0D\u5728\u4F60\u7684\u4FE1\u7BB1\u91CC\u3002",
+      "This device was removed from the mailbox.": "\u8FD9\u53F0\u8BBE\u5907\u5DF2\u4ECE\u4FE1\u7BB1\u4E2D\u79FB\u9664\u3002",
+      "Something went wrong. Try again.": "\u51FA\u4E86\u70B9\u95EE\u9898\u3002\u8BF7\u518D\u8BD5\u4E00\u6B21\u3002",
+      "That file holds a wallet with coins, not a mailbox. BRC Mail never opens those.": "\u90A3\u4E2A\u6587\u4EF6\u662F\u5B58\u6709\u5E01\u7684\u94B1\u5305\uFF0C\u4E0D\u662F\u4FE1\u7BB1\u3002BRC Mail \u4ECE\u4E0D\u6253\u5F00\u94B1\u5305\u3002",
+      "Light or dark": "\u6D45\u8272\u6216\u6DF1\u8272",
+      "Mail only you and they can read.": "\u53EA\u6709\u4F60\u548C\u5BF9\u65B9\u80FD\u770B\u7684\u4FE1\u3002",
+      "Letters and chats, locked on your device before they leave it. No email address, no phone number.": "\u4FE1\u4EF6\u548C\u804A\u5929\u5728\u79BB\u5F00\u4F60\u7684\u8BBE\u5907\u4E4B\u524D\u5C31\u5DF2\u4E0A\u9501\u3002\u4E0D\u9700\u8981\u90AE\u7BB1\u5730\u5740\uFF0C\u4E5F\u4E0D\u9700\u8981\u7535\u8BDD\u53F7\u7801\u3002",
+      "The relay that carries your mail can't open it, and isn't told who sent it.": "\u4F20\u9012\u4FE1\u4EF6\u7684\u4E2D\u7EE7\u670D\u52A1\u5668\u6253\u4E0D\u5F00\u5B83\uFF0C\u4E5F\u4E0D\u4F1A\u88AB\u544A\u77E5\u662F\u8C01\u53D1\u7684\u3002",
+      "Strangers need a stamp: a few seconds of their computer's work. That makes spam expensive.": "\u964C\u751F\u4EBA\u9700\u8981\u4E00\u5F20\u90AE\u7968\uFF1A\u8BA9\u4ED6\u4EEC\u7684\u7535\u8111\u5DE5\u4F5C\u51E0\u79D2\u949F\u3002\u8FD9\u6837\u53D1\u5783\u573E\u4FE1\u5C31\u5F88\u8D35\u3002",
+      "People you accept write to you for free.": "\u4F60\u63A5\u53D7\u7684\u4EBA\u53EF\u4EE5\u514D\u8D39\u7ED9\u4F60\u5199\u4FE1\u3002",
+      "Make a mailbox": "\u521B\u5EFA\u4FE1\u7BB1",
+      "I already have one": "\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1",
+      "This copy isn't connected to a relay, so real mail is off. Practice mode has everything, with pretend people.": "\u8FD9\u4E2A\u7248\u672C\u6CA1\u6709\u8FDE\u63A5\u4E2D\u7EE7\u670D\u52A1\u5668\uFF0C\u6240\u4EE5\u4E0D\u80FD\u6536\u53D1\u771F\u5B9E\u4FE1\u4EF6\u3002\u7EC3\u4E60\u6A21\u5F0F\u529F\u80FD\u9F50\u5168\uFF0C\u5BF9\u65B9\u662F\u865A\u62DF\u4EBA\u7269\u3002",
+      "Try it with pretend people": "\u548C\u865A\u62DF\u4EBA\u7269\u8BD5\u4E00\u8BD5",
+      "Stay signed in on this device": "\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u4FDD\u6301\u767B\u5F55",
+      "Anyone who can open this browser can then read your mail.": "\u8FD9\u6837\u4E00\u6765\uFF0C\u80FD\u6253\u5F00\u8FD9\u4E2A\u6D4F\u89C8\u5668\u7684\u4EBA\u90FD\u80FD\u770B\u4F60\u7684\u4FE1\u3002",
+      "Locking your key with your password\u2026": "\u6B63\u5728\u7528\u4F60\u7684\u5BC6\u7801\u9501\u4F4F\u5BC6\u94A5\u2026",
+      "Asking the relay for a mailbox\u2026": "\u6B63\u5728\u5411\u4E2D\u7EE7\u670D\u52A1\u5668\u7533\u8BF7\u4FE1\u7BB1\u2026",
+      "Making the stamp that opens it\u2026": "\u6B63\u5728\u5236\u4F5C\u5F00\u4FE1\u7BB1\u7528\u7684\u90AE\u7968\u2026",
+      "Adding this device\u2026": "\u6B63\u5728\u6DFB\u52A0\u8FD9\u53F0\u8BBE\u5907\u2026",
+      text: "\u6587\u5B57",
+      "Make my mailbox": "\u521B\u5EFA\u6211\u7684\u4FE1\u7BB1",
+      "The backup did not check out. Try again.": "\u5907\u4EFD\u68C0\u67E5\u6CA1\u6709\u901A\u8FC7\u3002\u8BF7\u518D\u8BD5\u4E00\u6B21\u3002",
+      "This browser didn't keep the mailbox. Your backup file opens it next time.": "\u8FD9\u4E2A\u6D4F\u89C8\u5668\u6CA1\u6709\u4FDD\u5B58\u4FE1\u7BB1\u3002\u4E0B\u6B21\u8BF7\u7528\u5907\u4EFD\u6587\u4EF6\u6253\u5F00\u3002",
+      "Your name": "\u4F60\u7684\u540D\u5B57",
+      "People you write to see it. You can change it later.": "\u6536\u4FE1\u4EBA\u4F1A\u770B\u5230\u5B83\u3002\u4EE5\u540E\u53EF\u4EE5\u6539\u3002",
+      "Password (12 characters or more)": "\u5BC6\u7801\uFF08\u81F3\u5C11 12 \u4E2A\u5B57\u7B26\uFF09",
+      "The same password again": "\u518D\u8F93\u5165\u4E00\u6B21\u76F8\u540C\u7684\u5BC6\u7801",
+      "Make your mailbox": "\u521B\u5EFA\u4F60\u7684\u4FE1\u7BB1",
+      "Your browser will save a backup file. Keep it and your password: nobody, including us, can get a lost mailbox back.": "\u6D4F\u89C8\u5668\u4F1A\u4FDD\u5B58\u4E00\u4E2A\u5907\u4EFD\u6587\u4EF6\u3002\u8BF7\u628A\u5B83\u548C\u5BC6\u7801\u4FDD\u7BA1\u597D\uFF1A\u4FE1\u7BB1\u4E00\u65E6\u4E22\u5931\uFF0C\u5305\u62EC\u6211\u4EEC\u5728\u5185\u8C01\u4E5F\u627E\u4E0D\u56DE\u6765\u3002",
+      Back: "\u8FD4\u56DE",
+      "Open my mail": "\u6253\u5F00\u6211\u7684\u4FE1\u7BB1",
+      Password: "\u5BC6\u7801",
+      "Opening\u2026": "\u6B63\u5728\u6253\u5F00\u2026",
+      "Welcome back": "\u6B22\u8FCE\u56DE\u6765",
+      Mailbox: "\u4FE1\u7BB1",
+      "Use a different mailbox": "\u4F7F\u7528\u53E6\u4E00\u4E2A\u4FE1\u7BB1",
+      "Paper code": "\u7EB8\u8D28\u4EE3\u7801",
+      "That is an unlocked key. BRC Mail opens only a mailbox backup made by BRC Post or BRC Mail.": "\u8FD9\u662F\u4E00\u4E2A\u6CA1\u6709\u4E0A\u9501\u7684\u5BC6\u94A5\u3002BRC Mail \u53EA\u6253\u5F00\u7531 BRC Post \u6216 BRC Mail \u5236\u4F5C\u7684\u4FE1\u7BB1\u5907\u4EFD\u3002",
+      "Open your mailbox": "\u6253\u5F00\u4F60\u7684\u4FE1\u7BB1",
+      "Choose the backup file you saved (brc-mailbox-key-\u2026.json). It works for mailboxes made in BRC Post too.": "\u9009\u62E9\u4F60\u4FDD\u5B58\u7684\u5907\u4EFD\u6587\u4EF6\uFF08brc-mailbox-key-\u2026.json\uFF09\u3002\u5728 BRC Post \u521B\u5EFA\u7684\u4FE1\u7BB1\u4E5F\u53EF\u4EE5\u7528\u3002",
+      "Choose the backup file": "\u9009\u62E9\u5907\u4EFD\u6587\u4EF6",
+      "Type the paper code instead": "\u6539\u4E3A\u8F93\u5165\u7EB8\u8D28\u4EE3\u7801",
+      Continue: "\u7EE7\u7EED",
+      "Make a new mailbox": "\u521B\u5EFA\u65B0\u4FE1\u7BB1",
+      "This browser is blocking storage, so mail can't be kept here. Private windows often do that.": "\u8FD9\u4E2A\u6D4F\u89C8\u5668\u7981\u6B62\u4E86\u5B58\u50A8\uFF0C\u6240\u4EE5\u4FE1\u4EF6\u65E0\u6CD5\u4FDD\u5B58\u5728\u8FD9\u91CC\u3002\u9690\u79C1\u7A97\u53E3\u5E38\u5E38\u4F1A\u8FD9\u6837\u3002",
+      "Setting up practice mode": "\u6B63\u5728\u51C6\u5907\u7EC3\u4E60\u6A21\u5F0F",
+      "Making real keys and real stamps for a few pretend people. Nothing leaves this page.": "\u6B63\u5728\u4E3A\u51E0\u4E2A\u865A\u62DF\u4EBA\u7269\u5236\u4F5C\u771F\u5B9E\u7684\u5BC6\u94A5\u548C\u90AE\u7968\u3002\u6CA1\u6709\u4EFB\u4F55\u5185\u5BB9\u4F1A\u79BB\u5F00\u8FD9\u4E2A\u9875\u9762\u3002",
+      "That didn't work": "\u6CA1\u6709\u6210\u529F",
+      "Your mail moved to another tab": "\u4F60\u7684\u4FE1\u7BB1\u5DF2\u79FB\u5230\u53E6\u4E00\u4E2A\u6807\u7B7E\u9875",
+      "Use it here instead": "\u6539\u5728\u8FD9\u91CC\u4F7F\u7528",
+      "Already open in another tab": "\u5DF2\u5728\u53E6\u4E00\u4E2A\u6807\u7B7E\u9875\u6253\u5F00",
+      "Your mail can be open in one tab at a time.": "\u4F60\u7684\u4FE1\u7BB1\u4E00\u6B21\u53EA\u80FD\u5728\u4E00\u4E2A\u6807\u7B7E\u9875\u4E2D\u6253\u5F00\u3002",
+      Inbox: "\u6536\u4EF6\u7BB1",
+      Chats: "\u804A\u5929",
+      Letters: "\u4FE1\u4EF6",
+      Requests: "\u8BF7\u6C42",
+      Starred: "\u661F\u6807",
+      "Sent letters": "\u5DF2\u53D1\u4FE1\u4EF6",
+      Drafts: "\u8349\u7A3F",
+      Reminders: "\u63D0\u9192",
+      Archive: "\u5F52\u6863",
+      Bin: "\u56DE\u6536\u7AD9",
+      People: "\u8054\u7CFB\u4EBA",
+      Write: "\u5199\u4FE1",
+      Settings: "\u8BBE\u7F6E",
+      "Practice mode": "\u7EC3\u4E60\u6A21\u5F0F",
+      Connected: "\u5DF2\u8FDE\u63A5",
+      "Connecting\u2026": "\u6B63\u5728\u8FDE\u63A5\u2026",
+      More: "\u66F4\u591A",
+      "Not sent": "\u672A\u53D1\u51FA",
+      "Making a stamp": "\u6B63\u5728\u5236\u4F5C\u90AE\u7968",
+      "Waiting to go": "\u7B49\u5F85\u53D1\u51FA",
+      Read: "\u5DF2\u8BFB",
+      Delivered: "\u5DF2\u9001\u8FBE",
+      Sent: "\u5DF2\u53D1\u51FA",
+      "Message taken back": "\u6D88\u606F\u5DF2\u64A4\u56DE",
+      "Asks for BRC": "\u8BF7\u6C42\u652F\u4ED8 BRC",
+      "Introduces someone": "\u4ECB\u7ECD\u4E86\u4E00\u4E2A\u4EBA",
+      Photo: "\u7167\u7247",
+      "Voice message": "\u8BED\u97F3\u6D88\u606F",
+      "A file": "\u4E00\u4E2A\u6587\u4EF6",
+      me: "\u6211",
+      "typing\u2026": "\u6B63\u5728\u8F93\u5165\u2026",
+      Draft: "\u8349\u7A3F",
+      "Invites you to a group": "\u9080\u8BF7\u4F60\u52A0\u5165\u7FA4",
+      Checked: "\u5DF2\u6838\u5BF9",
+      "Waiting for their first answer": "\u7B49\u5F85\u5BF9\u65B9\u7B2C\u4E00\u6B21\u56DE\u590D",
+      "All quiet": "\u6682\u65F6\u6CA1\u6709\u6D88\u606F",
+      "New letters and chats arrive here. Share your link so people can write to you.": "\u65B0\u7684\u4FE1\u4EF6\u548C\u804A\u5929\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002\u5206\u4EAB\u4F60\u7684\u94FE\u63A5\uFF0C\u522B\u4EBA\u5C31\u80FD\u7ED9\u4F60\u5199\u4FE1\u3002",
+      "Show my link": "\u663E\u793A\u6211\u7684\u94FE\u63A5",
+      "No chats yet": "\u8FD8\u6CA1\u6709\u804A\u5929",
+      "Start one with someone you know.": "\u548C\u8BA4\u8BC6\u7684\u4EBA\u5F00\u59CB\u804A\u5929\u5427\u3002",
+      "New chat": "\u65B0\u804A\u5929",
+      "No letters yet": "\u8FD8\u6CA1\u6709\u4FE1\u4EF6",
+      "Letters are for longer things, with a subject and several people.": "\u4FE1\u4EF6\u9002\u5408\u8F83\u957F\u7684\u5185\u5BB9\uFF0C\u6709\u4E3B\u9898\uFF0C\u53EF\u4EE5\u53D1\u7ED9\u591A\u4E2A\u4EBA\u3002",
+      "Write a letter": "\u5199\u4E00\u5C01\u4FE1",
+      "No requests": "\u6CA1\u6709\u8BF7\u6C42",
+      "When someone new writes, their first message waits here until you decide.": "\u964C\u751F\u4EBA\u6765\u4FE1\u65F6\uFF0C\u7B2C\u4E00\u6761\u6D88\u606F\u4F1A\u5728\u8FD9\u91CC\u7B49\u4F60\u51B3\u5B9A\u3002",
+      "Nothing starred": "\u6CA1\u6709\u661F\u6807\u5185\u5BB9",
+      "Star a message to find it again here.": "\u7ED9\u6D88\u606F\u52A0\u661F\u6807\uFF0C\u5C31\u80FD\u5728\u8FD9\u91CC\u518D\u6B21\u627E\u5230\u5B83\u3002",
+      "Nothing sent yet": "\u8FD8\u6CA1\u6709\u53D1\u51FA\u4FE1\u4EF6",
+      "No drafts": "\u6CA1\u6709\u8349\u7A3F",
+      "Letters you start are kept here until you send them.": "\u5199\u5230\u4E00\u534A\u7684\u4FE1\u4F1A\u4FDD\u5B58\u5728\u8FD9\u91CC\uFF0C\u76F4\u5230\u4F60\u53D1\u51FA\u3002",
+      "No reminders": "\u6CA1\u6709\u63D0\u9192",
+      "Choose \u201CRemind me later\u201D on a conversation and it comes back to the top at that time.": "\u5728\u5BF9\u8BDD\u4E2D\u9009\u62E9\u201C\u7A0D\u540E\u63D0\u9192\u6211\u201D\uFF0C\u5230\u65F6\u5B83\u4F1A\u56DE\u5230\u6700\u4E0A\u9762\u3002",
+      "Archive is empty": "\u5F52\u6863\u662F\u7A7A\u7684",
+      "Archived conversations come back by themselves when someone writes.": "\u6709\u4EBA\u6765\u4FE1\u65F6\uFF0C\u5DF2\u5F52\u6863\u7684\u5BF9\u8BDD\u4F1A\u81EA\u52A8\u56DE\u6765\u3002",
+      "The bin is empty": "\u56DE\u6536\u7AD9\u662F\u7A7A\u7684",
+      "Things stay here for 30 days.": "\u5185\u5BB9\u4F1A\u5728\u8FD9\u91CC\u4FDD\u7559 30 \u5929\u3002",
+      "Nothing with this label": "\u6CA1\u6709\u5E26\u8FD9\u4E2A\u6807\u7B7E\u7684\u5185\u5BB9",
+      "No people yet": "\u8FD8\u6CA1\u6709\u8054\u7CFB\u4EBA",
+      "Add someone by their @name, address or mailbox link, or send them yours.": "\u7528\u5BF9\u65B9\u7684 @\u540D\u5B57\u3001\u5730\u5740\u6216\u4FE1\u7BB1\u94FE\u63A5\u6DFB\u52A0\uFF0C\u6216\u8005\u628A\u4F60\u7684\u53D1\u7ED9\u5BF9\u65B9\u3002",
+      "Add someone": "\u6DFB\u52A0\u8054\u7CFB\u4EBA",
+      "Nothing found": "\u6CA1\u6709\u627E\u5230",
+      "You can also use from:maya, has:file, has:link, before:2026-12-01 or in:trip.": "\u4E5F\u53EF\u4EE5\u4F7F\u7528 from:maya\u3001has:file\u3001has:link\u3001before:2026-12-01 \u6216 in:trip\u3002",
+      Messages: "\u6D88\u606F",
+      Blocked: "\u5DF2\u5C4F\u853D",
+      "Nobody yet": "\u8FD8\u6CA1\u6709\u6536\u4FE1\u4EBA",
+      "Search everything": "\u641C\u7D22\u5168\u90E8\u5185\u5BB9",
+      Search: "\u641C\u7D22",
+      "Empty the bin?": "\u6E05\u7A7A\u56DE\u6536\u7AD9\uFF1F",
+      "Everything in it is removed from this device for good.": "\u91CC\u9762\u7684\u6240\u6709\u5185\u5BB9\u90FD\u4F1A\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u6C38\u4E45\u5220\u9664\u3002",
+      "Empty the bin": "\u6E05\u7A7A\u56DE\u6536\u7AD9",
+      Empty: "\u6E05\u7A7A",
+      "Mark all as read": "\u5168\u90E8\u6807\u4E3A\u5DF2\u8BFB",
+      "Remove everything here": "\u5220\u9664\u8FD9\u91CC\u7684\u6240\u6709\u5185\u5BB9",
+      "Practice mode: pretend people, real encryption. Nothing leaves this page and nothing is kept.": "\u7EC3\u4E60\u6A21\u5F0F\uFF1A\u4EBA\u7269\u662F\u865A\u62DF\u7684\uFF0C\u52A0\u5BC6\u662F\u771F\u5B9E\u7684\u3002\u6CA1\u6709\u5185\u5BB9\u4F1A\u79BB\u5F00\u8FD9\u4E2A\u9875\u9762\uFF0C\u4E5F\u4E0D\u4F1A\u4FDD\u7559\u4EFB\u4F55\u5185\u5BB9\u3002",
+      "This device couldn't save your mail. Free some space, then reload. New mail stays on the relay until then.": "\u8FD9\u53F0\u8BBE\u5907\u65E0\u6CD5\u4FDD\u5B58\u4F60\u7684\u4FE1\u4EF6\u3002\u8BF7\u817E\u51FA\u4E00\u4E9B\u7A7A\u95F4\uFF0C\u7136\u540E\u91CD\u65B0\u52A0\u8F7D\u3002\u5728\u6B64\u4E4B\u524D\uFF0C\u65B0\u4FE1\u4EF6\u4F1A\u7559\u5728\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u3002",
+      "This device was removed from your mailbox. What is here stays readable, but nothing new arrives.": "\u8FD9\u53F0\u8BBE\u5907\u5DF2\u4ECE\u4F60\u7684\u4FE1\u7BB1\u4E2D\u79FB\u9664\u3002\u8FD9\u91CC\u5DF2\u6709\u7684\u5185\u5BB9\u4ECD\u53EF\u9605\u8BFB\uFF0C\u4F46\u4E0D\u4F1A\u518D\u6536\u5230\u65B0\u5185\u5BB9\u3002",
+      "The relay no longer has this mailbox. It may have been deleted from another device.": "\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u5DF2\u6CA1\u6709\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u53EF\u80FD\u5DF2\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u5220\u9664\u3002",
+      "A new device opened your mailbox.": "\u6709\u4E00\u53F0\u65B0\u8BBE\u5907\u6253\u5F00\u4E86\u4F60\u7684\u4FE1\u7BB1\u3002",
+      "If this wasn't you, remove it now and make a new mailbox: someone has your key file and password.": "\u5982\u679C\u4E0D\u662F\u4F60\uFF0C\u8BF7\u7ACB\u5373\u79FB\u9664\u5B83\u5E76\u521B\u5EFA\u65B0\u4FE1\u7BB1\uFF1A\u6709\u4EBA\u62FF\u5230\u4E86\u4F60\u7684\u5BC6\u94A5\u6587\u4EF6\u548C\u5BC6\u7801\u3002",
+      "It's me: send it my mail": "\u662F\u6211\uFF1A\u628A\u4FE1\u4EF6\u53D1\u8FC7\u53BB",
+      "Your mail is on its way to that device.": "\u4F60\u7684\u4FE1\u4EF6\u6B63\u5728\u53D1\u5F80\u90A3\u53F0\u8BBE\u5907\u3002",
+      "It's me": "\u662F\u6211",
+      "Remove it": "\u79FB\u9664\u5B83",
+      "Removed.": "\u5DF2\u79FB\u9664\u3002",
+      "This device is new here. Open BRC Mail on your other device and choose \u201Csend it my mail\u201D to bring your messages over.": "\u8FD9\u662F\u4E00\u53F0\u65B0\u8BBE\u5907\u3002\u8BF7\u5728\u4F60\u7684\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u6253\u5F00 BRC Mail\uFF0C\u9009\u62E9\u201C\u628A\u4FE1\u4EF6\u53D1\u8FC7\u53BB\u201D\uFF0C\u5373\u53EF\u5E26\u6765\u4F60\u7684\u6D88\u606F\u3002",
+      "Not needed": "\u4E0D\u9700\u8981",
+      "Remove everything on this device?": "\u5220\u9664\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u5185\u5BB9\uFF1F",
+      "Messages and files kept on this device are removed. Other devices are not touched.": "\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7684\u6D88\u606F\u548C\u6587\u4EF6\u4F1A\u88AB\u5220\u9664\u3002\u5176\u4ED6\u8BBE\u5907\u4E0D\u53D7\u5F71\u54CD\u3002",
+      Remove: "\u79FB\u9664",
+      "Pick something to read": "\u9009\u62E9\u8981\u9605\u8BFB\u7684\u5185\u5BB9",
+      "Or press C to write.": "\u6216\u6309 C \u5199\u4FE1\u3002",
+      "Newest message": "\u6700\u65B0\u6D88\u606F",
+      "is typing\u2026": "\u6B63\u5728\u8F93\u5165\u2026",
+      "You're not in this group any more": "\u4F60\u5DF2\u4E0D\u5728\u8FD9\u4E2A\u7FA4\u91CC",
+      "New to you": "\u4F60\u8FD8\u4E0D\u8BA4\u8BC6",
+      "Six words checked": "\u516D\u4E2A\u5355\u8BCD\u5DF2\u6838\u5BF9",
+      "Locked for the two of you": "\u53EA\u6709\u4F60\u4EEC\u4E24\u4EBA\u80FD\u770B",
+      "Back to inbox": "\u79FB\u56DE\u6536\u4EF6\u7BB1",
+      "Take out of the bin": "\u4ECE\u56DE\u6536\u7AD9\u53D6\u51FA",
+      "Move to bin": "\u79FB\u5230\u56DE\u6536\u7AD9",
+      "Search this chat": "\u641C\u7D22\u8FD9\u4E2A\u804A\u5929",
+      Archived: "\u5DF2\u5F52\u6863",
+      Undo: "\u64A4\u9500",
+      "Moved to the bin": "\u5DF2\u79FB\u5230\u56DE\u6536\u7AD9",
+      "It comes back to your inbox then.": "\u5230\u65F6\u5B83\u4F1A\u56DE\u5230\u6536\u4EF6\u7BB1\u3002",
+      "Remind me later": "\u7A0D\u540E\u63D0\u9192\u6211",
+      "The conversation leaves your inbox and comes back at the top at this time.": "\u5BF9\u8BDD\u4F1A\u79BB\u5F00\u6536\u4EF6\u7BB1\uFF0C\u5230\u8FD9\u4E2A\u65F6\u95F4\u518D\u56DE\u5230\u6700\u4E0A\u9762\u3002",
+      "Remind me then": "\u5230\u65F6\u63D0\u9192\u6211",
+      Off: "\u5173\u95ED",
+      "Disappearing messages": "\u9650\u65F6\u6D88\u606F",
+      "New messages in this chat are removed from everyone's device this long after they are read. Someone can still take a photo of the screen.": "\u8FD9\u4E2A\u804A\u5929\u4E2D\u7684\u65B0\u6D88\u606F\u5728\u88AB\u9605\u8BFB\u540E\uFF0C\u8FC7\u4E86\u8FD9\u6BB5\u65F6\u95F4\u5C31\u4F1A\u4ECE\u6240\u6709\u4EBA\u7684\u8BBE\u5907\u4E0A\u5220\u9664\u3002\u4F46\u522B\u4EBA\u4ECD\u7136\u53EF\u4EE5\u62CD\u4E0B\u5C4F\u5E55\u3002",
+      "New label": "\u65B0\u6807\u7B7E",
+      Labels: "\u6807\u7B7E",
+      Add: "\u6DFB\u52A0",
+      Done: "\u5B8C\u6210",
+      "Leave this group?": "\u9000\u51FA\u8FD9\u4E2A\u7FA4\uFF1F",
+      "You stop getting its messages. What is already here stays.": "\u4F60\u5C06\u4E0D\u518D\u6536\u5230\u7FA4\u6D88\u606F\u3002\u5DF2\u6709\u7684\u5185\u5BB9\u4F1A\u4FDD\u7559\u3002",
+      Leave: "\u9000\u51FA",
+      "Delete this for good?": "\u6C38\u4E45\u5220\u9664\uFF1F",
+      "It is removed from this device. The others keep their copies.": "\u5B83\u4F1A\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u5220\u9664\u3002\u5176\u4ED6\u4EBA\u4ECD\u4FDD\u7559\u4ED6\u4EEC\u7684\u526F\u672C\u3002",
+      Delete: "\u5220\u9664",
+      "About this person": "\u5173\u4E8E\u8FD9\u4E2A\u4EBA",
+      "About this group": "\u5173\u4E8E\u8FD9\u4E2A\u7FA4",
+      Unpin: "\u53D6\u6D88\u7F6E\u9876",
+      "Pin to the top": "\u7F6E\u9876",
+      Unmute: "\u53D6\u6D88\u9759\u97F3",
+      Mute: "\u9759\u97F3",
+      "Mark as unread": "\u6807\u4E3A\u672A\u8BFB",
+      "Back to inbox now": "\u73B0\u5728\u79FB\u56DE\u6536\u4EF6\u7BB1",
+      "Save as a text file": "\u4FDD\u5B58\u4E3A\u6587\u672C\u6587\u4EF6",
+      "Delete for good": "\u6C38\u4E45\u5220\u9664",
+      "Leave the group": "\u9000\u51FA\u7FA4",
+      Block: "\u5C4F\u853D",
+      "Block this person?": "\u5C4F\u853D\u8FD9\u4E2A\u4EBA\uFF1F",
+      "Their messages stop arriving and they aren't told. Everyone else can keep writing to you as before.": "\u4F60\u4E0D\u4F1A\u518D\u6536\u5230\u5BF9\u65B9\u7684\u6D88\u606F\uFF0C\u5BF9\u65B9\u4E5F\u4E0D\u4F1A\u5F97\u5230\u901A\u77E5\u3002\u5176\u4ED6\u4EBA\u7167\u5E38\u53EF\u4EE5\u7ED9\u4F60\u5199\u4FE1\u3002",
+      "Careful: this address imitates an official BRC Works address.": "\u5C0F\u5FC3\uFF1A\u8FD9\u4E2A\u5730\u5740\u5728\u6A21\u4EFF BRC Works \u7684\u5B98\u65B9\u5730\u5740\u3002",
+      "{0} isn't in your people yet. The name is what they call themselves.": "{0} \u8FD8\u4E0D\u662F\u4F60\u7684\u8054\u7CFB\u4EBA\u3002\u8FD9\u4E2A\u540D\u5B57\u662F\u5BF9\u65B9\u81EA\u5DF1\u53D6\u7684\u3002",
+      "You already know someone with this name. This is a different mailbox.": "\u4F60\u5DF2\u8BA4\u8BC6\u4E00\u4E2A\u540C\u540D\u7684\u4EBA\u3002\u8FD9\u662F\u53E6\u4E00\u4E2A\u4FE1\u7BB1\u3002",
+      "They paid a stamp to reach you.": "\u5BF9\u65B9\u4ED8\u4E86\u4E00\u5F20\u90AE\u7968\u624D\u8054\u7CFB\u5230\u4F60\u3002",
+      Accept: "\u63A5\u53D7",
+      "They can't tell whether you have read this.": "\u5BF9\u65B9\u4E0D\u4F1A\u77E5\u9053\u4F60\u662F\u5426\u770B\u8FC7\u3002",
+      "{0} invites you to this group. Everyone in it can write to you there for free.": "{0} \u9080\u8BF7\u4F60\u52A0\u5165\u8FD9\u4E2A\u7FA4\u3002\u7FA4\u91CC\u7684\u6BCF\u4E2A\u4EBA\u90FD\u53EF\u4EE5\u5728\u7FA4\u91CC\u514D\u8D39\u7ED9\u4F60\u5199\u4FE1\u3002",
+      Join: "\u52A0\u5165",
+      "No thanks": "\u4E0D\u7528\u4E86",
+      "The person who made this group has left, so nobody can add or remove people now.": "\u5EFA\u7FA4\u7684\u4EBA\u5DF2\u7ECF\u79BB\u5F00\uFF0C\u6240\u4EE5\u73B0\u5728\u6CA1\u6709\u4EBA\u80FD\u6DFB\u52A0\u6216\u79FB\u9664\u6210\u5458\u3002",
+      "Older match": "\u66F4\u65E9\u7684\u7ED3\u679C",
+      "Close search": "\u5173\u95ED\u641C\u7D22",
+      "set messages to disappear after": "\u8BBE\u7F6E\u6D88\u606F\u81EA\u52A8\u6D88\u5931\u7684\u65F6\u95F4\uFF1A",
+      "turned disappearing messages off": "\u5173\u95ED\u4E86\u9650\u65F6\u6D88\u606F",
+      "made the group": "\u521B\u5EFA\u4E86\u7FA4",
+      joined: "\u52A0\u5165\u4E86",
+      left: "\u79BB\u5F00\u4E86",
+      "named the group": "\u628A\u7FA4\u547D\u540D\u4E3A",
+      invited: "\u9080\u8BF7\u4E86",
+      removed: "\u79FB\u9664\u4E86",
+      "You were removed from the group": "\u4F60\u88AB\u79FB\u51FA\u4E86\u7FA4",
+      "Show earlier messages": "\u663E\u793A\u66F4\u65E9\u7684\u6D88\u606F",
+      "Only you and {0} can read this chat.": "\u53EA\u6709\u4F60\u548C {0} \u80FD\u770B\u8FD9\u4E2A\u804A\u5929\u3002",
+      "Take this message back?": "\u64A4\u56DE\u8FD9\u6761\u6D88\u606F\uFF1F",
+      "It disappears for everyone. Someone may already have read or copied it.": "\u5B83\u4F1A\u5728\u6240\u6709\u4EBA\u90A3\u91CC\u6D88\u5931\u3002\u4F46\u53EF\u80FD\u5DF2\u6709\u4EBA\u770B\u8FC7\u6216\u590D\u5236\u4E86\u3002",
+      "Take it back": "\u64A4\u56DE",
+      Reply: "\u56DE\u590D",
+      "Copy text": "\u590D\u5236\u6587\u5B57",
+      Forward: "\u8F6C\u53D1",
+      "Remove the star": "\u53D6\u6D88\u661F\u6807",
+      Star: "\u52A0\u661F\u6807",
+      Edit: "\u7F16\u8F91",
+      "Who has seen it": "\u8C01\u770B\u8FC7",
+      "Take back for everyone": "\u4E3A\u6240\u6709\u4EBA\u64A4\u56DE",
+      "Delete here only": "\u4EC5\u5728\u8FD9\u91CC\u5220\u9664",
+      "Only takes mail from people they know": "\u53EA\u63A5\u6536\u8BA4\u8BC6\u7684\u4EBA\u7684\u6765\u4FE1",
+      "Has no mailbox here": "\u5728\u8FD9\u91CC\u6CA1\u6709\u4FE1\u7BB1",
+      "Files not accepted yet": "\u5BF9\u65B9\u5C1A\u672A\u63A5\u53D7\u6587\u4EF6",
+      "File too big": "\u6587\u4EF6\u592A\u5927",
+      "Hidden copy": "\u5BC6\u9001",
+      "Loading\u2026": "\u6B63\u5728\u52A0\u8F7D\u2026",
+      Save: "\u4FDD\u5B58",
+      Close: "\u5173\u95ED",
+      "You asked for": "\u4F60\u8BF7\u6C42\u652F\u4ED8",
+      "Asks you for": "\u8BF7\u6C42\u4F60\u652F\u4ED8",
+      "BRC Mail never sends coins. Pay from your own wallet, and only if you expected this.": "BRC Mail \u4ECE\u4E0D\u53D1\u9001\u5E01\u3002\u8BF7\u7528\u4F60\u81EA\u5DF1\u7684\u94B1\u5305\u652F\u4ED8\uFF0C\u800C\u4E14\u53EA\u5728\u4F60\u672C\u6765\u5C31\u77E5\u9053\u8FD9\u4EF6\u4E8B\u65F6\u624D\u4ED8\u3002",
+      "Copy address": "\u590D\u5236\u5730\u5740",
+      "Copy amount": "\u590D\u5236\u91D1\u989D",
+      "Write to them": "\u7ED9\u5BF9\u65B9\u5199\u4FE1",
+      "A file came with this. Files from people you haven't accepted aren't opened.": "\u8FD9\u6761\u6D88\u606F\u9644\u6709\u6587\u4EF6\u3002\u5C1A\u672A\u63A5\u53D7\u7684\u4EBA\u53D1\u6765\u7684\u6587\u4EF6\u4E0D\u4F1A\u6253\u5F00\u3002",
+      "You took this message back": "\u4F60\u64A4\u56DE\u4E86\u8FD9\u6761\u6D88\u606F",
+      "This message was taken back": "\u8FD9\u6761\u6D88\u606F\u5DF2\u64A4\u56DE",
+      "An earlier message": "\u8F83\u65E9\u7684\u4E00\u6761\u6D88\u606F",
+      "Never send anyone a key, password or recovery words.": "\u7EDD\u4E0D\u8981\u628A\u5BC6\u94A5\u3001\u5BC6\u7801\u6216\u52A9\u8BB0\u8BCD\u53D1\u7ED9\u4EFB\u4F55\u4EBA\u3002",
+      Cancel: "\u53D6\u6D88",
+      edited: "\u5DF2\u7F16\u8F91",
+      "Try again": "\u91CD\u8BD5",
+      React: "\u56DE\u5E94",
+      "You blocked this person.": "\u4F60\u5C4F\u853D\u4E86\u8FD9\u4E2A\u4EBA\u3002",
+      Unblock: "\u53D6\u6D88\u5C4F\u853D",
+      Message: "\u6D88\u606F",
+      Send: "\u53D1\u9001",
+      "Record a voice message": "\u5F55\u5236\u8BED\u97F3\u6D88\u606F",
+      "Send later": "\u5B9A\u65F6\u53D1\u9001",
+      "Photos and files": "\u7167\u7247\u548C\u6587\u4EF6",
+      "Ask a question": "\u53D1\u8D77\u63D0\u95EE",
+      "Ask for BRC": "\u8BF7\u6C42\u652F\u4ED8 BRC",
+      "Introduce someone": "\u4ECB\u7ECD\u4E00\u4E2A\u4EBA",
+      "Write the message first.": "\u8BF7\u5148\u5199\u597D\u6D88\u606F\u3002",
+      Emoji: "\u8868\u60C5",
+      Editing: "\u6B63\u5728\u7F16\u8F91",
+      "This looks like a secret key": "\u8FD9\u770B\u8D77\u6765\u50CF\u79C1\u5BC6\u5BC6\u94A5",
+      "Your message seems to contain a private key or recovery words. Anyone who has them can take the coins, and nobody honest ever asks for them. It was not sent.": "\u4F60\u7684\u6D88\u606F\u4F3C\u4E4E\u5305\u542B\u79C1\u94A5\u6216\u52A9\u8BB0\u8BCD\u3002\u62FF\u5230\u5B83\u4EEC\u7684\u4EBA\u53EF\u4EE5\u53D6\u8D70\u5E01\uFF0C\u8BDA\u5B9E\u7684\u4EBA\u7EDD\u4E0D\u4F1A\u7D22\u8981\u3002\u6D88\u606F\u6CA1\u6709\u53D1\u51FA\u3002",
+      OK: "\u597D",
+      "It goes when its time comes, while BRC Mail is open.": "\u5230\u65F6\u95F4\u5C31\u4F1A\u53D1\u51FA\uFF0C\u524D\u63D0\u662F BRC Mail \u5F00\u7740\u3002",
+      "This photo couldn't be cleaned, so details such as the place it was taken may still be in it.": "\u8FD9\u5F20\u7167\u7247\u65E0\u6CD5\u6E05\u7406\uFF0C\u91CC\u9762\u53EF\u80FD\u4ECD\u542B\u6709\u62CD\u6444\u5730\u70B9\u7B49\u4FE1\u606F\u3002",
+      "Up to 10 files at a time.": "\u4E00\u6B21\u6700\u591A 10 \u4E2A\u6587\u4EF6\u3002",
+      "The microphone isn't allowed. You can change that in your browser's site settings.": "\u6CA1\u6709\u9EA6\u514B\u98CE\u6743\u9650\u3002\u53EF\u4EE5\u5728\u6D4F\u89C8\u5668\u7684\u7F51\u7AD9\u8BBE\u7F6E\u4E2D\u66F4\u6539\u3002",
+      "Answer 1": "\u7B54\u6848 1",
+      "Answer 2": "\u7B54\u6848 2",
+      "Answer 3": "\u7B54\u6848 3",
+      "Answer 4": "\u7B54\u6848 4",
+      "Answer 5": "\u7B54\u6848 5",
+      Question: "\u95EE\u9898",
+      "Answers to choose from": "\u53EF\u9009\u7684\u7B54\u6848",
+      "Write a question and at least two answers.": "\u8BF7\u5199\u4E00\u4E2A\u95EE\u9898\u548C\u81F3\u5C11\u4E24\u4E2A\u7B54\u6848\u3002",
+      "They get your coin address and the amount, and pay from their own wallet. BRC Mail never touches coins.": "\u5BF9\u65B9\u4F1A\u6536\u5230\u4F60\u7684\u6536\u5E01\u5730\u5740\u548C\u91D1\u989D\uFF0C\u5E76\u7528\u81EA\u5DF1\u7684\u94B1\u5305\u652F\u4ED8\u3002BRC Mail \u4ECE\u4E0D\u63A5\u89E6\u5E01\u3002",
+      "Amount in BRC": "\u91D1\u989D\uFF08BRC\uFF09",
+      "Your coin address": "\u4F60\u7684\u6536\u5E01\u5730\u5740",
+      "Use your wallet's address, not this mailbox's.": "\u8BF7\u7528\u4F60\u94B1\u5305\u7684\u5730\u5740\uFF0C\u4E0D\u8981\u7528\u8FD9\u4E2A\u4FE1\u7BB1\u7684\u5730\u5740\u3002",
+      "What it is for": "\u7528\u9014",
+      "That amount doesn't look right.": "\u8FD9\u4E2A\u91D1\u989D\u770B\u8D77\u6765\u4E0D\u5BF9\u3002",
+      "A coin address has 64 letters and numbers.": "\u6536\u5E01\u5730\u5740\u7531 64 \u4E2A\u5B57\u6BCD\u548C\u6570\u5B57\u7EC4\u6210\u3002",
+      "64 letters and numbers": "64 \u4E2A\u5B57\u6BCD\u548C\u6570\u5B57",
+      "That is this mailbox's address, which isn't for coins. Use your wallet's address.": "\u8FD9\u662F\u4FE1\u7BB1\u7684\u5730\u5740\uFF0C\u4E0D\u80FD\u7528\u6765\u6536\u5E01\u3002\u8BF7\u7528\u4F60\u94B1\u5305\u7684\u5730\u5740\u3002",
+      "It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn't, it goes the next time you open it.": "\u5B83\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7B49\u5F85\uFF0C\u5230\u65F6\u95F4\u65F6\u53EA\u8981 BRC Mail \u5F00\u7740\u5C31\u4F1A\u53D1\u51FA\u3002\u5982\u679C\u6CA1\u6709\u5F00\u7740\uFF0C\u4E0B\u6B21\u6253\u5F00\u65F6\u4F1A\u53D1\u51FA\u3002",
+      "Send at this time": "\u5728\u8FD9\u4E2A\u65F6\u95F4\u53D1\u9001",
+      When: "\u65F6\u95F4",
+      "Pick a time that is still to come.": "\u8BF7\u9009\u62E9\u4E00\u4E2A\u8FD8\u6CA1\u5230\u7684\u65F6\u95F4\u3002",
+      "This evening, 6 pm": "\u4ECA\u665A 6 \u70B9",
+      "Tomorrow morning, 8 am": "\u660E\u65E9 8 \u70B9",
+      to: "\u53D1\u7ED9",
+      "This letter was taken back.": "\u8FD9\u5C01\u4FE1\u5DF2\u64A4\u56DE\u3002",
+      "Stop and edit": "\u505C\u6B62\u5E76\u7F16\u8F91",
+      "Reply to all": "\u56DE\u590D\u5168\u90E8",
+      "Too late: it has already gone.": "\u592A\u665A\u4E86\uFF1A\u4FE1\u5DF2\u7ECF\u53D1\u51FA\u3002",
+      "Forward to": "\u8F6C\u53D1\u7ED9",
+      "Nobody found.": "\u6CA1\u6709\u627E\u5230\u4EBA\u3002",
+      "Name, @name, address or link": "\u540D\u5B57\u3001@\u540D\u5B57\u3001\u5730\u5740\u6216\u94FE\u63A5",
+      "That is your own mailbox.": "\u8FD9\u662F\u4F60\u81EA\u5DF1\u7684\u4FE1\u7BB1\u3002",
+      "Needs a stamp: you haven't written to each other yet": "\u9700\u8981\u90AE\u7968\uFF1A\u4F60\u4EEC\u8FD8\u6CA1\u6709\u4E92\u76F8\u5199\u8FC7\u4FE1",
+      "Needs 1 stamp: a few seconds of work.": "\u9700\u8981 1 \u5F20\u90AE\u7968\uFF1A\u51E0\u79D2\u949F\u7684\u5DE5\u4F5C\u3002",
+      To: "\u6536\u4FE1\u4EBA",
+      Copy: "\u6284\u9001",
+      Hidden: "\u5BC6\u9001",
+      "Add copies": "\u6DFB\u52A0\u6284\u9001",
+      Subject: "\u4E3B\u9898",
+      Letter: "\u4FE1\u4EF6",
+      "Write your letter": "\u5199\u4E0B\u4F60\u7684\u4FE1",
+      "Who is it for?": "\u5199\u7ED9\u8C01\uFF1F",
+      "The letter is empty.": "\u4FE1\u662F\u7A7A\u7684\u3002",
+      "Send without a file?": "\u4E0D\u9644\u6587\u4EF6\u5C31\u53D1\u9001\uFF1F",
+      "Your letter mentions an attachment, but nothing is attached.": "\u4FE1\u91CC\u63D0\u5230\u4E86\u9644\u4EF6\uFF0C\u4F46\u6CA1\u6709\u9644\u4E0A\u4EFB\u4F55\u6587\u4EF6\u3002",
+      "Send it anyway": "\u4ECD\u7136\u53D1\u9001",
+      "Letter sent": "\u4FE1\u5DF2\u53D1\u51FA",
+      "Throw this letter away?": "\u4E22\u5F03\u8FD9\u5C01\u4FE1\uFF1F",
+      "The draft is deleted.": "\u8349\u7A3F\u4F1A\u88AB\u5220\u9664\u3002",
+      "Throw away": "\u4E22\u5F03",
+      "New letter": "\u65B0\u4FE1\u4EF6",
+      "Add files": "\u6DFB\u52A0\u6587\u4EF6",
+      Bold: "\u7C97\u4F53",
+      Italic: "\u659C\u4F53",
+      "New group": "\u65B0\u7FA4",
+      "Invite someone": "\u9080\u8BF7\u522B\u4EBA",
+      "@name, address or mailbox link": "@\u540D\u5B57\u3001\u5730\u5740\u6216\u4FE1\u7BB1\u94FE\u63A5",
+      Who: "\u8C01",
+      "Or send them a sealed letter with BRC Post.": "\u6216\u8005\u7528 BRC Post \u7ED9\u5BF9\u65B9\u53D1\u4E00\u5C01\u5BC6\u5C01\u4FE1\u3002",
+      Start: "\u5F00\u59CB",
+      Find: "\u67E5\u627E",
+      "Your first message carries a stamp. It takes a few seconds to make.": "\u4F60\u7684\u7B2C\u4E00\u6761\u6D88\u606F\u4F1A\u8D34\u4E0A\u90AE\u7968\u3002\u5236\u4F5C\u9700\u8981\u51E0\u79D2\u949F\u3002",
+      "Groups are made from people who have accepted you. Add someone first.": "\u7FA4\u7531\u5DF2\u63A5\u53D7\u4F60\u7684\u4EBA\u7EC4\u6210\u3002\u8BF7\u5148\u6DFB\u52A0\u8054\u7CFB\u4EBA\u3002",
+      "Name of the group": "\u7FA4\u540D\u79F0",
+      "Who is in it (up to 25)": "\u6210\u5458\uFF08\u6700\u591A 25 \u4EBA\uFF09",
+      "Make the group": "\u521B\u5EFA\u7FA4",
+      "Choose at least one person.": "\u8BF7\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u4EBA\u3002",
+      Group: "\u7FA4",
+      "QR code": "\u4E8C\u7EF4\u7801",
+      "Your mailbox": "\u4F60\u7684\u4FE1\u7BB1",
+      "Who is in this letter": "\u8FD9\u5C01\u4FE1\u91CC\u6709\u8C01",
+      "Write to me privately on BRC Mail:": "\u5728 BRC Mail \u4E0A\u7ED9\u6211\u5199\u79C1\u5BC6\u4FE1\u4EF6\uFF1A",
+      "Give up this name?": "\u653E\u5F03\u8FD9\u4E2A\u540D\u5B57\uFF1F",
+      "Someone else can then take it, and people who type it would reach them.": "\u4E4B\u540E\u522B\u4EBA\u53EF\u4EE5\u4F7F\u7528\u5B83\uFF0C\u8F93\u5165\u8FD9\u4E2A\u540D\u5B57\u7684\u4EBA\u4F1A\u8054\u7CFB\u5230\u90A3\u4E2A\u4EBA\u3002",
+      "Give it up": "\u653E\u5F03",
+      "Let people write to you": "\u8BA9\u522B\u4EBA\u7ED9\u4F60\u5199\u4FE1",
+      "Send this link to anyone. It opens a mailbox for them if they need one, and starts a chat with you.": "\u628A\u8FD9\u4E2A\u94FE\u63A5\u53D1\u7ED9\u4EFB\u4F55\u4EBA\u3002\u5982\u679C\u5BF9\u65B9\u6CA1\u6709\u4FE1\u7BB1\uFF0C\u5B83\u4F1A\u5E2E\u5BF9\u65B9\u5F00\u4E00\u4E2A\uFF0C\u7136\u540E\u5F00\u59CB\u548C\u4F60\u804A\u5929\u3002",
+      "Copy link": "\u590D\u5236\u94FE\u63A5",
+      Share: "\u5206\u4EAB",
+      "Your @name": "\u4F60\u7684 @\u540D\u5B57",
+      "People can find you as {0}.": "\u522B\u4EBA\u53EF\u4EE5\u901A\u8FC7 {0} \u627E\u5230\u4F60\u3002",
+      "Your six words": "\u4F60\u7684\u516D\u4E2A\u5355\u8BCD",
+      "Read them to someone on the phone. If they see the same six words for you, nobody is in the middle.": "\u5728\u7535\u8BDD\u91CC\u8BFB\u7ED9\u5BF9\u65B9\u542C\u3002\u5982\u679C\u5BF9\u65B9\u770B\u5230\u4F60\u7684\u516D\u4E2A\u5355\u8BCD\u5B8C\u5168\u76F8\u540C\uFF0C\u5C31\u8BF4\u660E\u4E2D\u95F4\u6CA1\u6709\u4EBA\u5192\u5145\u3002",
+      "Take it": "\u4F7F\u7528",
+      "Easier to say than an address. Optional, public, and first come first served.": "\u6BD4\u5730\u5740\u597D\u8BB0\u3002\u53EF\u9009\u3001\u516C\u5F00\uFF0C\u5148\u5230\u5148\u5F97\u3002",
+      "It's yours.": "\u5B83\u662F\u4F60\u7684\u4E86\u3002",
+      Name: "\u540D\u5B57",
+      "What you call them": "\u4F60\u600E\u4E48\u79F0\u547C\u5BF9\u65B9",
+      Saved: "\u5DF2\u4FDD\u5B58",
+      "Remove this person?": "\u79FB\u9664\u8FD9\u4E2A\u4EBA\uFF1F",
+      "Your chat is deleted from this device and they need a new stamp to write to you.": "\u4F60\u4EEC\u7684\u804A\u5929\u4F1A\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u5220\u9664\uFF0C\u5BF9\u65B9\u9700\u8981\u65B0\u7684\u90AE\u7968\u624D\u80FD\u7ED9\u4F60\u5199\u4FE1\u3002",
+      "Calls themselves": "\u81EA\u79F0",
+      Chat: "\u804A\u5929",
+      "Only you see this.": "\u53EA\u6709\u4F60\u80FD\u770B\u5230\u3002",
+      "Check it's really them": "\u6838\u5BF9\u662F\u4E0D\u662F\u672C\u4EBA",
+      "Call or meet them. They open \u201CYour mailbox\u201D and read you their six words. They should be:": "\u6253\u7535\u8BDD\u6216\u5F53\u9762\u6838\u5BF9\u3002\u8BA9\u5BF9\u65B9\u6253\u5F00\u201C\u4F60\u7684\u4FE1\u7BB1\u201D\uFF0C\u628A\u516D\u4E2A\u5355\u8BCD\u8BFB\u7ED9\u4F60\u542C\u3002\u5E94\u8BE5\u662F\uFF1A",
+      "They match": "\u4E00\u81F4",
+      "This chat": "\u8FD9\u4E2A\u804A\u5929",
+      "No notifications from this chat.": "\u8FD9\u4E2A\u804A\u5929\u4E0D\u518D\u901A\u77E5\u3002",
+      Files: "\u6587\u4EF6",
+      "Groups you share": "\u5171\u540C\u7684\u7FA4",
+      "Remove and delete chat": "\u79FB\u9664\u5E76\u5220\u9664\u804A\u5929",
+      "Invite to the group": "\u9080\u8BF7\u5165\u7FA4",
+      "Everyone you know is already in it.": "\u4F60\u8BA4\u8BC6\u7684\u4EBA\u90FD\u5DF2\u5728\u7FA4\u91CC\u3002",
+      "Remove them from the group?": "\u628A\u5BF9\u65B9\u79FB\u51FA\u7FA4\uFF1F",
+      "They stop getting new messages. They keep the ones they have.": "\u5BF9\u65B9\u4E0D\u4F1A\u518D\u6536\u5230\u65B0\u6D88\u606F\uFF0C\u4F46\u4F1A\u4FDD\u7559\u5DF2\u6709\u7684\u6D88\u606F\u3002",
+      "Made the group": "\u5EFA\u7FA4\u4EBA",
+      Invited: "\u5DF2\u9080\u8BF7",
+      "Remove from the group": "\u79FB\u51FA\u7FA4",
+      "No notifications from this group.": "\u8FD9\u4E2A\u7FA4\u4E0D\u518D\u901A\u77E5\u3002",
+      "Each message is locked separately for each person. Only the person who made the group can change who is in it.": "\u6BCF\u6761\u6D88\u606F\u90FD\u4E3A\u6BCF\u4E2A\u4EBA\u5355\u72EC\u4E0A\u9501\u3002\u53EA\u6709\u5EFA\u7FA4\u7684\u4EBA\u80FD\u66F4\u6539\u6210\u5458\u3002",
+      "A light stamp": "\u8F7B\u90AE\u7968",
+      "A few seconds of their computer's work. Right for most people.": "\u8BA9\u5BF9\u65B9\u7535\u8111\u5DE5\u4F5C\u51E0\u79D2\u949F\u3002\u9002\u5408\u5927\u591A\u6570\u4EBA\u3002",
+      "A standard stamp": "\u6807\u51C6\u90AE\u7968",
+      "Four times as much work. Good if you get unwanted mail.": "\u56DB\u500D\u7684\u5DE5\u4F5C\u91CF\u3002\u5982\u679C\u4F60\u5E38\u6536\u5230\u4E0D\u60F3\u8981\u7684\u4FE1\uFF0C\u9002\u5408\u7528\u8FD9\u4E2A\u3002",
+      "A strong stamp": "\u91CD\u90AE\u7968",
+      "Minutes of work. Only people who really mean it.": "\u9700\u8981\u51E0\u5206\u949F\u3002\u53EA\u6709\u771F\u5FC3\u60F3\u8054\u7CFB\u4F60\u7684\u4EBA\u624D\u4F1A\u5199\u3002",
+      "Nobody new": "\u4E0D\u63A5\u53D7\u964C\u751F\u4EBA",
+      "Only people you know can write.": "\u53EA\u6709\u4F60\u8BA4\u8BC6\u7684\u4EBA\u80FD\u5199\u4FE1\u3002",
+      "People see it with your next message.": "\u5BF9\u65B9\u6536\u5230\u4F60\u7684\u4E0B\u4E00\u6761\u6D88\u606F\u65F6\u5C31\u4F1A\u770B\u5230\u3002",
+      Signature: "\u7B7E\u540D",
+      "Remove that device?": "\u79FB\u9664\u90A3\u53F0\u8BBE\u5907\uFF1F",
+      "It gets no more mail. What it already has stays on it.": "\u5B83\u4E0D\u4F1A\u518D\u6536\u5230\u4FE1\u3002\u5DF2\u6709\u7684\u5185\u5BB9\u4ECD\u7559\u5728\u4E0A\u9762\u3002",
+      "Saved. Photos and files are not in it.": "\u5DF2\u4FDD\u5B58\u3002\u5176\u4E2D\u4E0D\u5305\u542B\u7167\u7247\u548C\u6587\u4EF6\u3002",
+      "This browser doesn't have it. Use the file you saved when you made the mailbox.": "\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u6CA1\u6709\u3002\u8BF7\u7528\u4F60\u521B\u5EFA\u4FE1\u7BB1\u65F6\u4FDD\u5B58\u7684\u6587\u4EF6\u3002",
+      "Your link, @name and six words": "\u4F60\u7684\u94FE\u63A5\u3001@\u540D\u5B57\u548C\u516D\u4E2A\u5355\u8BCD",
+      "People you write to see it.": "\u6536\u4FE1\u4EBA\u4F1A\u770B\u5230\u5B83\u3002",
+      "What a stranger needs to reach you": "\u964C\u751F\u4EBA\u8054\u7CFB\u4F60\u9700\u8981\u4EC0\u4E48",
+      "Reading and typing": "\u9605\u8BFB\u548C\u8F93\u5165",
+      "Tell people when I've read their message": "\u8BA9\u5BF9\u65B9\u77E5\u9053\u6211\u5DF2\u8BFB",
+      "Show when I'm typing": "\u663E\u793A\u6211\u6B63\u5728\u8F93\u5165",
+      "Time to undo a sent letter": "\u53EF\u64A4\u9500\u5DF2\u53D1\u4FE1\u4EF6\u7684\u65F6\u95F4",
+      None: "\u65E0",
+      "5 seconds": "5 \u79D2",
+      "10 seconds": "10 \u79D2",
+      "30 seconds": "30 \u79D2",
+      Notifications: "\u901A\u77E5",
+      "Tell me about new mail": "\u6709\u65B0\u4FE1\u4EF6\u65F6\u901A\u77E5\u6211",
+      "Shows a name, never the text. On a phone, add BRC Mail to the home screen first.": "\u53EA\u663E\u793A\u540D\u5B57\uFF0C\u7EDD\u4E0D\u663E\u793A\u5185\u5BB9\u3002\u5728\u624B\u673A\u4E0A\uFF0C\u8BF7\u5148\u628A BRC Mail \u6DFB\u52A0\u5230\u4E3B\u5C4F\u5E55\u3002",
+      "Play a soft sound": "\u64AD\u653E\u8F7B\u67D4\u7684\u63D0\u793A\u97F3",
+      Look: "\u5916\u89C2",
+      "Same as this device": "\u8DDF\u968F\u8FD9\u53F0\u8BBE\u5907",
+      Light: "\u6D45\u8272",
+      Dark: "\u6DF1\u8272",
+      Language: "\u8BED\u8A00",
+      "This device": "\u8FD9\u53F0\u8BBE\u5907",
+      "Lock by itself when I'm away": "\u79BB\u5F00\u65F6\u81EA\u52A8\u9501\u5B9A",
+      Never: "\u4ECE\u4E0D",
+      "After 5 minutes": "5 \u5206\u949F\u540E",
+      "After 30 minutes": "30 \u5206\u949F\u540E",
+      "After 2 hours": "2 \u5C0F\u65F6\u540E",
+      "Lock now": "\u7ACB\u5373\u9501\u5B9A",
+      "Your devices": "\u4F60\u7684\u8BBE\u5907",
+      "Another device": "\u53E6\u4E00\u53F0\u8BBE\u5907",
+      "To add one, open BRC Mail there and choose \u201CI already have one\u201D with your backup file and password. Up to 5 devices.": "\u8981\u6DFB\u52A0\u8BBE\u5907\uFF0C\u8BF7\u5728\u90A3\u53F0\u8BBE\u5907\u4E0A\u6253\u5F00 BRC Mail\uFF0C\u9009\u62E9\u201C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u201D\uFF0C\u5E76\u4F7F\u7528\u4F60\u7684\u5907\u4EFD\u6587\u4EF6\u548C\u5BC6\u7801\u3002\u6700\u591A 5 \u53F0\u8BBE\u5907\u3002",
+      Backup: "\u5907\u4EFD",
+      "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox.": "\u6709\u4E24\u6837\u4E1C\u897F\u8981\u4FDD\u7BA1\uFF1A\u4FE1\u7BB1\u5BC6\u94A5\u6587\u4EF6\uFF0C\u4EE5\u53CA\u4FE1\u4EF6\u526F\u672C\u3002\u526F\u672C\u53EA\u80FD\u7528\u8FD9\u4E2A\u4FE1\u7BB1\u6253\u5F00\u3002",
+      "Save key file": "\u4FDD\u5B58\u5BC6\u94A5\u6587\u4EF6",
+      "Save my mail": "\u4FDD\u5B58\u6211\u7684\u4FE1\u4EF6",
+      "Bring mail back": "\u6062\u590D\u4FE1\u4EF6",
+      "Good to know": "\u987B\u77E5",
+      "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom.": "\u4E2D\u7EE7\u670D\u52A1\u5668\u80FD\u770B\u5230\u6D88\u606F\u53D1\u7ED9\u54EA\u4E2A\u4FE1\u7BB1\u3001\u4EC0\u4E48\u65F6\u95F4\u3001\u5927\u6982\u591A\u5927\u3002\u5B83\u8BFB\u4E0D\u4E86\u5185\u5BB9\uFF0C\u4E5F\u4E0D\u4F1A\u88AB\u544A\u77E5\u662F\u8C01\u53D1\u7684\u3002\u548C\u4EFB\u4F55\u7F51\u7AD9\u4E00\u6837\uFF0C\u5B83\u80FD\u770B\u5230\u4F60\u7684\u7F51\u7EDC\u5730\u5740\uFF0C\u5E76\u53EF\u80FD\u7531\u6B64\u731C\u51FA\u8C01\u5728\u7ED9\u8C01\u5199\u4FE1\u3002",
+      "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.": "\u5982\u679C\u4E22\u5931\u5BC6\u94A5\u6587\u4EF6\u6216\u5BC6\u7801\uFF0C\u4FE1\u7BB1\u5C31\u6C38\u8FDC\u6CA1\u6709\u4E86\u3002\u8C01\u4E5F\u65E0\u6CD5\u91CD\u7F6E\u3002",
+      "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose.": "\u8FD9\u662F\u6D4B\u8BD5\u7248\u672C\u3002\u8FD8\u6CA1\u6709\u5916\u90E8\u5B89\u5168\u4E13\u5BB6\u68C0\u67E5\u8FC7\uFF0C\u6240\u4EE5\u4E0D\u8981\u7528\u5B83\u4F20\u9012\u6CC4\u9732\u540E\u4F1A\u6709\u5371\u9669\u7684\u5185\u5BB9\u3002",
+      "Leave practice mode": "\u9000\u51FA\u7EC3\u4E60\u6A21\u5F0F",
+      "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free.": "\u4ECE\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u5220\u9664\u4F60\u7684\u4FE1\u7BB1\u548C\u7B49\u5F85\u4E2D\u7684\u4FE1\u4EF6\uFF0C\u4EE5\u53CA\u8FD9\u53F0\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u4FE1\u4EF6\u3002\u4F60\u7684 @\u540D\u5B57\u4F1A\u88AB\u91CA\u653E\u3002",
+      "Delete this mailbox": "\u5220\u9664\u8FD9\u4E2A\u4FE1\u7BB1",
+      "Type DELETE": "\u8F93\u5165 DELETE",
+      "Delete this mailbox?": "\u5220\u9664\u8FD9\u4E2A\u4FE1\u7BB1\uFF1F",
+      "This can't be undone. Type DELETE to go on.": "\u65E0\u6CD5\u64A4\u9500\u3002\u8BF7\u8F93\u5165 DELETE \u7EE7\u7EED\u3002",
+      "Keep it": "\u4FDD\u7559",
+      "Keyboard shortcuts": "\u952E\u76D8\u5FEB\u6377\u952E",
+      "Next, previous": "\u4E0B\u4E00\u4E2A\u3001\u4E0A\u4E00\u4E2A",
+      "Send a letter": "\u53D1\u9001\u4FE1\u4EF6",
+      "This list": "\u8FD9\u4E2A\u5217\u8868",
+      "On an iPhone, first add BRC Mail to the home screen: Share, then Add to Home Screen.": "\u5728 iPhone \u4E0A\uFF0C\u8BF7\u5148\u628A BRC Mail \u6DFB\u52A0\u5230\u4E3B\u5C4F\u5E55\uFF1A\u70B9\u201C\u5206\u4EAB\u201D\uFF0C\u518D\u70B9\u201C\u6DFB\u52A0\u5230\u4E3B\u5C4F\u5E55\u201D\u3002",
+      "Notifications are blocked for this page in your browser's settings.": "\u4F60\u7684\u6D4F\u89C8\u5668\u8BBE\u7F6E\u7981\u6B62\u4E86\u8FD9\u4E2A\u9875\u9762\u7684\u901A\u77E5\u3002",
+      "A message request": "\u4E00\u6761\u6D88\u606F\u8BF7\u6C42",
+      "New message": "\u65B0\u6D88\u606F",
+      "Write to this mailbox?": "\u7ED9\u8FD9\u4E2A\u4FE1\u7BB1\u5199\u4FE1\uFF1F",
+      Copied: "\u5DF2\u590D\u5236",
+      "(no subject)": "\uFF08\u65E0\u4E3B\u9898\uFF09",
+      "1 hour": "1 \u5C0F\u65F6",
+      "1 day": "1 \u5929",
+      "1 week": "1 \u5468",
+      "30 days": "30 \u5929",
+      "1 message brought back.": "\u5DF2\u6062\u590D 1 \u6761\u6D88\u606F\u3002",
+      "The two passwords do not match.": "\u4E24\u6B21\u8F93\u5165\u7684\u5BC6\u7801\u4E0D\u4E00\u81F4\u3002",
+      "Use at least 12 characters.": "\u8BF7\u81F3\u5C11\u4F7F\u7528 12 \u4E2A\u5B57\u7B26\u3002",
+      "That password is too repetitive. Use a mix of words or characters.": "\u8FD9\u4E2A\u5BC6\u7801\u91CD\u590D\u592A\u591A\u3002\u8BF7\u6DF7\u5408\u4F7F\u7528\u4E0D\u540C\u7684\u8BCD\u6216\u5B57\u7B26\u3002",
+      "Wrong password, or the backup has been changed or damaged.": "\u5BC6\u7801\u9519\u8BEF\uFF0C\u6216\u8005\u5907\u4EFD\u5DF2\u88AB\u66F4\u6539\u6216\u635F\u574F\u3002",
+      "Nothing to read yet.": "\u8FD8\u6CA1\u6709\u53EF\u8BFB\u53D6\u7684\u5185\u5BB9\u3002",
+      List: "\u5217\u8868",
+      Sections: "\u5206\u533A",
+      Mail: "\u4FE1\u7BB1",
+      "Earlier text": "\u4E4B\u524D\u7684\u5185\u5BB9"
+    },
+    p: [
+      [
+        "Needs %N1 stamps: a few seconds of work each.",
+        "\u9700\u8981 %N1 \u5F20\u90AE\u7968\uFF1A\u6BCF\u5F20\u51E0\u79D2\u949F\u7684\u5DE5\u4F5C\u3002"
+      ],
+      [
+        "%N1 messages brought back.",
+        "\u5DF2\u6062\u590D %N1 \u6761\u6D88\u606F\u3002"
+      ],
+      [
+        "Waiting files use %R1 of %R2 on the relay.",
+        "\u7B49\u5F85\u4E2D\u7684\u6587\u4EF6\u5728\u4E2D\u7EE7\u670D\u52A1\u5668\u4E0A\u5360\u7528 %R1\uFF0C\u4E0A\u9650 %R2\u3002"
+      ],
+      [
+        "(%N1) BRC Mail",
+        "(%N1) BRC Mail"
+      ],
+      [
+        "BRC Mail %R1 \xB7 {0}",
+        "BRC Mail %R1 \xB7 {0}"
+      ]
+    ]
+  };
 
   // src/mail/engine.js
   init_define_RELAY_LIST();
@@ -8629,7 +9139,7 @@ ${body}`);
   var nameAllowed = (n) => NAME_RULE.test(n) && !HELD.includes(nameSkeleton(n)) && !/^brc_?(works|post|mail|vault|pulse|support|admin|help|team)/.test(n);
   var LIMITS = Object.freeze({
     devices: 5,
-    envelope: 72 * 1024,
+    envelope: 180 * 1024,
     items: 5,
     queue: 3e3,
     queueBytes: 60 * 1024 * 1024,
@@ -10386,11 +10896,18 @@ ${body}`);
       this.saving = Promise.resolve();
       this.stamping = /* @__PURE__ */ new Map();
       this.problem = null;
+      this.renew = /* @__PURE__ */ new Set();
+      this.renewed = /* @__PURE__ */ new Map();
+      this.batch = null;
     }
     // ------------------------------------------------------------------ saving
     /** Save changes in order. Returns a promise that settles once they are on disk. */
     save(...ops) {
       if (!ops.length) return this.saving;
+      if (this.batch) {
+        this.batch.push(...ops);
+        return this.saving;
+      }
       const batch = ops.map(([t, k, v]) => [t, k, v == null ? null : structuredClone(v)]);
       const p = this.saving.then(() => this.store.commit(batch));
       this.saving = p.catch((e) => {
@@ -10412,14 +10929,15 @@ ${body}`);
       fill(this.seen, "seen");
       fill(this.drafts, "drafts");
       fill(this.sentLog, "sent");
-      for (const m of Object.values(d.msgs || {})) this.index(m);
+      for (const m of Object.values(d.msgs || {}).sort((a, b) => a.ts - b.ts)) this.index(m);
       return !!this.self;
     }
     index(m) {
+      const had = this.msgs.has(m.id);
       this.msgs.set(m.id, m);
       let l = this.byConv.get(m.conv);
       if (!l) this.byConv.set(m.conv, l = []);
-      const i = l.findIndex((x) => x.id === m.id);
+      const i = had ? l.findIndex((x) => x.id === m.id) : -1;
       if (i >= 0) {
         l[i] = m;
         return;
@@ -10427,6 +10945,14 @@ ${body}`);
       let at = l.length;
       while (at > 0 && l[at - 1].ts > m.ts) at--;
       l.splice(at, 0, m);
+    }
+    /** Copies kept in case someone asks for a message again: gone with the message. */
+    dropLog(ids) {
+      const s = new Set(ids);
+      for (const [id, e] of this.sentLog) if (s.has(e.p.id)) {
+        this.sentLog.delete(id);
+        this.save(["sent", id, null]);
+      }
     }
     unindex(m) {
       this.msgs.delete(m.id);
@@ -10449,10 +10975,10 @@ ${body}`);
     relayOf(address) {
       return address === this.me ? this.self?.relay || this.relays[0] : this.contacts.get(address)?.relay || this.relays[0];
     }
-    async call(method, address, path, { json: json2, bytes, auth = false, relay } = {}) {
+    async call(method, address, path, { json: json2, bytes, auth = false, pass, relay } = {}) {
       const url2 = this.url(address, path, relay), body = bytes || (json2 ? utf8(JSON.stringify(json2)) : null);
       for (let i = 0; ; i++) {
-        const headers = {};
+        const headers = pass ? { "x-brc": `pass ${pass}` } : {};
         if (auth) {
           const u = new URL(url2);
           headers["x-brc"] = signRequest(this.wallet, method, u.host, u.pathname + u.search, body, Math.round(this.now() + this.skew));
@@ -10503,7 +11029,20 @@ ${body}`);
         const profile = { a: this.me, ver: 1, devs: [dev.d], price: PRICE.light, pn: 0, nm: "", ts: now };
         onStep("stamp");
         const stamp = await this.mine(this.me, sha256(utf8(device.b)), REGISTER_PRICE, now + this.skew, (p) => onStep("stamp", p));
-        const a = await this.call("POST", this.me, "/register", { relay, json: { profile: signRecord("profile", profile, this.wallet), device, keys, stamp, passes: [this.passHash(this.passOf(0))] } });
+        const json2 = { profile: signRecord("profile", profile, this.wallet), device, keys, stamp, passes: [this.passHash(this.passOf(0))] };
+        let a;
+        for (let i = 0; !a; i++) {
+          try {
+            a = await this.call("POST", this.me, "/register", { relay, json: json2 });
+          } catch (e) {
+            if (i >= 3) throw e;
+            await new Promise((ok) => setTimeout(ok, 400 * 2 ** i));
+          }
+        }
+        if (a.status === 409) {
+          const k = await this.call("GET", this.me, "/keys", { relay }), p = openRecord("profile", k.body.profile, this.me);
+          if (p?.devs.length === 1 && p.devs[0] === dev.d) a = { status: 200 };
+        }
         if (a.status !== 200) throw new MailError(a.status === 429 ? "slow" : "refused", a.body?.error);
         this.self = { dev, relay, profile, name: clean3(name, 30), settings, made: now, known: [dev.d], first: true };
       } else if (res.status === 200) {
@@ -10594,7 +11133,7 @@ ${body}`);
       }
       const fresh = p.devs.filter((d) => !this.self.known.includes(d));
       if (fresh.length) {
-        this.self.alerts = [...this.self.alerts || [], ...fresh.map((d) => ({ d, ts: this.now() }))];
+        this.self.alerts = [...this.self.alerts || [], ...fresh.filter((d) => !(this.self.alerts || []).some((x) => x.d === d)).map((d) => ({ d, ts: this.now() }))];
       }
       this.self.known = p.devs;
       this.self.profile = p;
@@ -10695,7 +11234,10 @@ ${body}`);
       if (!c) {
         c = { a, state, name: "", their: "", since: this.now() };
         this.contacts.set(a, c);
-      } else if (state === "out" && ["group", "request", "none"].includes(c.state)) c.state = c.state === "request" ? "friend" : "out";
+      } else if (c.state === "none") {
+        c.state = state;
+        c.since = this.now();
+      } else if (state === "out" && ["group", "request"].includes(c.state)) c.state = c.state === "request" ? "friend" : "out";
       return c;
     }
     async lookup(a) {
@@ -10838,6 +11380,7 @@ ${body}`);
         for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
         this.cancel(m.id);
       }
+      this.dropLog(ops.slice(1).map((o) => o[1]));
       this.convs.delete(id);
       this.byConv.delete(id);
       await this.save(...ops);
@@ -10854,6 +11397,7 @@ ${body}`);
         v.unread = (v.unread || 0) + 1;
         if (!v.muted && v.archived) v.archived = false;
         if (v.bin) v.bin = 0;
+        if (v.snooze) v.snooze = 0;
       }
       this.save(["msgs", m.id, m], ["convs", v.id, v]);
     }
@@ -10881,11 +11425,11 @@ ${body}`);
       return null;
     }
     /** Send into a chat or a group. */
-    sendChat(id, { text = "", files: files2 = [], re = null, brc = null, poll = null, at = 0 }) {
+    sendChat(id, { text = "", files: files2 = [], re = null, brc = null, poll = null, who = null, at = 0 }) {
       const v = this.convs.get(id);
       if (!v || v.left) throw new MailError("left");
       const now = this.now(), x = cleanText(text);
-      if (!x.trim() && !files2.length && !brc && !poll) return null;
+      if (!x.trim() && !files2.length && !brc && !poll && !who) return null;
       const to = this.members(v);
       if (files2.length && !this.canAttach(to)) throw new MailError("files");
       const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: "msg", x, to: Object.fromEntries(to.map((a) => [a, "q"])) };
@@ -10893,6 +11437,7 @@ ${body}`);
       if (files2.length) m.at = files2;
       if (brc) m.brc = brc;
       if (poll) m.poll = poll;
+      if (who) m.who = who;
       if (at) m.when = at;
       if (v.ttl) {
         m.ttl = v.ttl;
@@ -10901,7 +11446,7 @@ ${body}`);
       v.draft = "";
       v.lastTy = 0;
       this.addMsg(m);
-      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
+      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...who ? { who } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
       if (v.kind === "dm") this.saveContact(this.touch(v.a, "out"));
       for (const a of to) this.queue(a, p, { mid: m.id, at });
       this.syncMsg(m);
@@ -11026,6 +11571,7 @@ ${body}`);
     removeHere(mid) {
       const m = this.msgs.get(mid);
       if (!m) return;
+      this.dropLog([mid]);
       for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
       this.unindex(m);
       this.save(["msgs", mid, null]);
@@ -11033,6 +11579,7 @@ ${body}`);
       this.onChange("msgs");
     }
     blank(m) {
+      this.dropLog([m.id]);
       for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
       m.x = "";
       m.gone = 1;
@@ -11041,6 +11588,7 @@ ${body}`);
       delete m.brc;
       delete m.poll;
       delete m.v;
+      delete m.who;
       this.save(["msgs", m.id, m]);
     }
     star(mid) {
@@ -11236,7 +11784,7 @@ ${body}`);
       this.toSelf({ op: "contact", c: x });
     }
     pump() {
-      if (this.stopped) return;
+      if (this.stopped || this.batch) return;
       clearTimeout(this.pumpTimer);
       const now = this.now(), next = /* @__PURE__ */ new Map();
       let soon = Infinity;
@@ -11388,7 +11936,7 @@ ${body}`);
     }
     async encrypt(a, payload) {
       const prof = await this.peer(a), devs = prof.devs.filter((d) => !(a === this.me && d === this.dev.d));
-      const need = devs.filter((d) => !(this.sessions.get(`${a}|${d}`) || []).length || !this.sessions.get(`${a}|${d}`)[0].ik);
+      const stale = (d) => this.renew.has(`${a}|${d}`), need = devs.filter((d) => stale(d) || !(this.sessions.get(`${a}|${d}`) || []).length || !this.sessions.get(`${a}|${d}`)[0].ik);
       const got = {};
       if (need.length) {
         const res = await this.call("GET", a, `/keys?d=${need.join(",")}`);
@@ -11402,7 +11950,7 @@ ${body}`);
       for (const d of devs) {
         const key = `${a}|${d}`;
         let list = this.sessions.get(key) || [];
-        if (!list.length || !list[0].ik) {
+        if (!list.length || !list[0].ik || stale(d) && got[d]) {
           if (!got[d]) {
             if (!list.length) {
               this.takeProfileLater(a);
@@ -11412,6 +11960,7 @@ ${body}`);
             const s2 = startSession(this.dev, this.cert, a, got[d].dev, got[d].one);
             s2.ik = got[d].dev.ik;
             list = [s2, ...list].slice(0, 5);
+            this.renew.delete(key);
           }
         }
         const s = list[0];
@@ -11428,7 +11977,7 @@ ${body}`);
     async upload(a, f) {
       const bytes = await this.store.getFile(fileKey(this.me, f));
       if (!bytes) return "refused";
-      const box = sealFile(bytes), id = newId(), res = await this.call("PUT", a, `/blob/${id}?p=${this.passFor(a) || ""}`, { bytes: box.box });
+      const box = sealFile(bytes), id = newId(), res = await this.call("PUT", a, `/blob/${id}`, { bytes: box.box, pass: this.passFor(a) || "" });
       if (res.status === 402) return "files";
       if (res.status === 413) return "big";
       if (res.status !== 200) throw new MailError("busy");
@@ -11529,13 +12078,17 @@ ${body}`);
         if (typeof it?.id !== "string") continue;
         ids.push(it.id);
         if (this.seen.has(it.id)) continue;
+        this.batch = [];
         this.seen.set(it.id, this.now());
-        this.save(["seen", it.id, this.now()]);
         try {
           this.openOne(it);
         } catch (e) {
           this.lastError = e;
         }
+        const ops = this.batch;
+        this.batch = null;
+        this.save(...ops, ["seen", it.id, this.now()]);
+        this.pump();
       }
       if (!ids.length) return;
       await this.saving;
@@ -11571,10 +12124,12 @@ ${body}`);
         }
         const c = this.contacts.get(head.a);
         if (head.a === this.me || c && ["friend", "out"].includes(c.state)) {
-          const k = `${head.a}|${head.d}`;
-          this.sessions.delete(k);
-          this.save(["sessions", k, null]);
-          this.queue(head.a, { t: "retry", e: it.id, d: this.dev.d });
+          const k = `${head.a}|${head.d}`, last = this.renewed.get(k) || 0;
+          if (this.now() - last > 6e5) {
+            this.renewed.set(k, this.now());
+            this.renew.add(k);
+          }
+          this.queue(head.a, { t: "retry", e: it.id });
         }
         return;
       }
@@ -11588,7 +12143,7 @@ ${body}`);
       let paid = null;
       if (it.st) {
         const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h2]) => d === this.dev.d && h2 === hex(sha256(bytes)));
-        paid = mine && checkStamp(it.st, this.me, rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) ? it.st.p : 0;
+        paid = mine && checkStamp(it.st, this.me, rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) && it.st.p >= Math.min(PRICE.light, Math.max(1, this.self.profile.price)) ? it.st.p : 0;
       }
       this.handle(o.from, o.p, it.at || this.now(), paid);
     }
@@ -11617,7 +12172,7 @@ ${body}`);
       if (c?.state === "blocked") return;
       const g = isId(p.g) ? this.convs.get("g:" + p.g) : null, member = g?.members.find((m) => m.a === a);
       const named = typeof p.n === "string" ? clean3(p.n, 30) : null;
-      if (!c) {
+      if (!c || c.state === "none") {
         if (member) {
           c = this.touch(a, "group");
         } else if (!CONTENT.has(p.t)) return;
@@ -11674,9 +12229,10 @@ ${body}`);
             const o = p.poll.o.slice(0, 8).map((x) => clean3(x, 80)).filter(Boolean);
             if (o.length > 1) m.poll = { q: clean3(p.poll.q, 160), o };
           }
+          if (p.who && isAddress(p.who.a)) m.who = { a: p.who.a, n: clean3(p.who.n, 30) };
           if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
           if (paid) m.paid = paid;
-          if (!m.x.trim() && !m.at && !m.brc && !m.poll && !m.su) {
+          if (!m.x.trim() && !m.at && !m.brc && !m.poll && !m.who && !m.su) {
             if (!files2.length) return;
             m.nofile = files2.length;
           }
@@ -11754,14 +12310,7 @@ ${body}`);
           break;
         }
         case "retry":
-          if (isId(p.e)) {
-            if (isDevice(p.d)) {
-              const k = `${a}|${p.d}`, l = this.sessions.get(k);
-              if (l && l.length > 1) {
-              }
-            }
-            this.resend(a, p.e);
-          }
+          if (isId(p.e)) this.resend(a, p.e);
           break;
         case "gi":
           this.takeRoster(a, c, p, at, stranger);
@@ -11850,6 +12399,7 @@ ${body}`);
     // ------------------------------------------------------------------ my other devices
     takeSync(p, dev) {
       if (p.op === "msg" && p.m && p.v) {
+        for (const k of Object.keys(p.m.to || {})) if (["q", "st"].includes(p.m.to[k])) p.m.to[k] = "s";
         if (!this.convs.has(p.v.id)) {
           const v = structuredClone(p.v);
           v.unread = 0;
@@ -11920,8 +12470,12 @@ ${body}`);
     async sendHistory(d) {
       await this.refreshSelf();
       if (!this.self.profile.devs.includes(d)) throw new MailError("gone");
-      const data = this.snapshot(3e3);
-      const f = await this.attach({ name: "history", bytes: utf8(JSON.stringify(data)) });
+      let n = 5e3, bytes;
+      do {
+        bytes = utf8(JSON.stringify(this.snapshot(n)));
+        n = Math.floor(n / 2);
+      } while (bytes.length > 8e6 && n > 0);
+      const f = await this.attach({ name: "history", bytes });
       const u = await this.upload(this.me, f);
       await this.dropFile(f);
       if (typeof u === "string") throw new MailError(u);
@@ -11994,17 +12548,30 @@ ${body}`);
     tick() {
       const now = this.now();
       let ch = false;
-      for (const m of [...this.msgs.values()]) if (m.exp && m.exp <= now) {
-        for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
-        this.unindex(m);
-        this.save(["msgs", m.id, null]);
+      const old = [];
+      for (const m of this.msgs.values()) if (m.exp && m.exp <= now) old.push(m);
+      if (old.length) {
         ch = true;
+        this.dropLog(old.map((m) => m.id));
+        for (const m of old) {
+          for (const f of m.at || []) this.store.delFile(fileKey(m.from, f));
+          this.unindex(m);
+          this.save(["msgs", m.id, null]);
+        }
       }
       for (const [k, t] of this.typing) if (now - t.t > 7e3) {
         this.typing.delete(k);
         this.onChange("typing");
       }
       for (const v of [...this.convs.values()]) if (v.bin && now - v.bin > 30 * DAY) this.removeConv(v.id);
+      for (const v of this.convs.values()) if (v.snooze && v.snooze <= now) {
+        v.snooze = 0;
+        v.mark = 1;
+        v.last = now;
+        this.saveConv(v);
+        ch = true;
+        this.onNew({ from: v.a || v.people?.[0] || this.me, kind: "remind", conv: v.id }, v);
+      }
       if (ch) this.onChange("msgs");
       if (this.stopped) return;
       if (this.ws && this.online) {
@@ -12108,7 +12675,7 @@ ${body}`);
         return this.keys(query, who, now);
       }
       if (route === "POST /send") return this.send(data(), who, now);
-      if (method === "PUT" && path.startsWith("/blob/")) return this.putBlob(path.slice(6), query, body, who, now);
+      if (method === "PUT" && path.startsWith("/blob/")) return this.putBlob(path.slice(6), String(auth || "").replace(/^pass /, ""), body, who, now);
       if (method === "GET" && path.startsWith("/blob/")) {
         if (!this.limit("blob", who, 300, now)) return no(429, "slow down");
         return this.getBlob(path.slice(6));
@@ -12339,7 +12906,8 @@ ${body}`);
       this.db.del("q", k);
     }
     // -------------------------------------------------------------- files (locked by the sender)
-    putBlob(id, { p }, body, who, now) {
+    putBlob(id, p, body, who, now) {
+      if (!this.limit("put", who, 120, now)) return no(429, "slow down");
       if (!this.hasPass(p)) return no(402, "contacts only");
       if (!isId(id) || !body || !body.length || body.length > LIMITS2.blob * 1.2) return no(413, "too big");
       if (this.db.get("b", id) != null) return no(409, "taken");
@@ -12644,7 +13212,7 @@ ${body}`);
 
   // src/mail/stamp.js
   init_define_RELAY_LIST();
-  var WORKER = true ? '(() => {\n  // node_modules/@noble/hashes/esm/utils.js\n  function isBytes(a) {\n    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";\n  }\n  function abytes(b, ...lengths) {\n    if (!isBytes(b))\n      throw new Error("Uint8Array expected");\n    if (lengths.length > 0 && !lengths.includes(b.length))\n      throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);\n  }\n  function aexists(instance, checkFinished = true) {\n    if (instance.destroyed)\n      throw new Error("Hash instance has been destroyed");\n    if (checkFinished && instance.finished)\n      throw new Error("Hash#digest() has already been called");\n  }\n  function aoutput(out, instance) {\n    abytes(out);\n    const min = instance.outputLen;\n    if (out.length < min) {\n      throw new Error("digestInto() expects output buffer of length at least " + min);\n    }\n  }\n  function clean(...arrays) {\n    for (let i = 0; i < arrays.length; i++) {\n      arrays[i].fill(0);\n    }\n  }\n  function createView(arr) {\n    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);\n  }\n  function rotr(word, shift) {\n    return word << 32 - shift | word >>> shift;\n  }\n  function utf8ToBytes(str) {\n    if (typeof str !== "string")\n      throw new Error("string expected");\n    return new Uint8Array(new TextEncoder().encode(str));\n  }\n  function toBytes(data) {\n    if (typeof data === "string")\n      data = utf8ToBytes(data);\n    abytes(data);\n    return data;\n  }\n  var Hash = class {\n  };\n  function createHasher(hashCons) {\n    const hashC = (msg) => hashCons().update(toBytes(msg)).digest();\n    const tmp = hashCons();\n    hashC.outputLen = tmp.outputLen;\n    hashC.blockLen = tmp.blockLen;\n    hashC.create = () => hashCons();\n    return hashC;\n  }\n\n  // node_modules/@noble/hashes/esm/_md.js\n  function setBigUint64(view, byteOffset, value, isLE) {\n    if (typeof view.setBigUint64 === "function")\n      return view.setBigUint64(byteOffset, value, isLE);\n    const _32n = BigInt(32);\n    const _u32_max = BigInt(4294967295);\n    const wh = Number(value >> _32n & _u32_max);\n    const wl = Number(value & _u32_max);\n    const h = isLE ? 4 : 0;\n    const l = isLE ? 0 : 4;\n    view.setUint32(byteOffset + h, wh, isLE);\n    view.setUint32(byteOffset + l, wl, isLE);\n  }\n  function Chi(a, b, c) {\n    return a & b ^ ~a & c;\n  }\n  function Maj(a, b, c) {\n    return a & b ^ a & c ^ b & c;\n  }\n  var HashMD = class extends Hash {\n    constructor(blockLen, outputLen, padOffset, isLE) {\n      super();\n      this.finished = false;\n      this.length = 0;\n      this.pos = 0;\n      this.destroyed = false;\n      this.blockLen = blockLen;\n      this.outputLen = outputLen;\n      this.padOffset = padOffset;\n      this.isLE = isLE;\n      this.buffer = new Uint8Array(blockLen);\n      this.view = createView(this.buffer);\n    }\n    update(data) {\n      aexists(this);\n      data = toBytes(data);\n      abytes(data);\n      const { view, buffer, blockLen } = this;\n      const len = data.length;\n      for (let pos = 0; pos < len; ) {\n        const take = Math.min(blockLen - this.pos, len - pos);\n        if (take === blockLen) {\n          const dataView = createView(data);\n          for (; blockLen <= len - pos; pos += blockLen)\n            this.process(dataView, pos);\n          continue;\n        }\n        buffer.set(data.subarray(pos, pos + take), this.pos);\n        this.pos += take;\n        pos += take;\n        if (this.pos === blockLen) {\n          this.process(view, 0);\n          this.pos = 0;\n        }\n      }\n      this.length += data.length;\n      this.roundClean();\n      return this;\n    }\n    digestInto(out) {\n      aexists(this);\n      aoutput(out, this);\n      this.finished = true;\n      const { buffer, view, blockLen, isLE } = this;\n      let { pos } = this;\n      buffer[pos++] = 128;\n      clean(this.buffer.subarray(pos));\n      if (this.padOffset > blockLen - pos) {\n        this.process(view, 0);\n        pos = 0;\n      }\n      for (let i = pos; i < blockLen; i++)\n        buffer[i] = 0;\n      setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);\n      this.process(view, 0);\n      const oview = createView(out);\n      const len = this.outputLen;\n      if (len % 4)\n        throw new Error("_sha2: outputLen should be aligned to 32bit");\n      const outLen = len / 4;\n      const state = this.get();\n      if (outLen > state.length)\n        throw new Error("_sha2: outputLen bigger than state");\n      for (let i = 0; i < outLen; i++)\n        oview.setUint32(4 * i, state[i], isLE);\n    }\n    digest() {\n      const { buffer, outputLen } = this;\n      this.digestInto(buffer);\n      const res = buffer.slice(0, outputLen);\n      this.destroy();\n      return res;\n    }\n    _cloneInto(to) {\n      to || (to = new this.constructor());\n      to.set(...this.get());\n      const { blockLen, buffer, length, finished, destroyed, pos } = this;\n      to.destroyed = destroyed;\n      to.finished = finished;\n      to.length = length;\n      to.pos = pos;\n      if (length % blockLen)\n        to.buffer.set(buffer);\n      return to;\n    }\n    clone() {\n      return this._cloneInto();\n    }\n  };\n  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([\n    1779033703,\n    3144134277,\n    1013904242,\n    2773480762,\n    1359893119,\n    2600822924,\n    528734635,\n    1541459225\n  ]);\n\n  // node_modules/@noble/hashes/esm/sha2.js\n  var SHA256_K = /* @__PURE__ */ Uint32Array.from([\n    1116352408,\n    1899447441,\n    3049323471,\n    3921009573,\n    961987163,\n    1508970993,\n    2453635748,\n    2870763221,\n    3624381080,\n    310598401,\n    607225278,\n    1426881987,\n    1925078388,\n    2162078206,\n    2614888103,\n    3248222580,\n    3835390401,\n    4022224774,\n    264347078,\n    604807628,\n    770255983,\n    1249150122,\n    1555081692,\n    1996064986,\n    2554220882,\n    2821834349,\n    2952996808,\n    3210313671,\n    3336571891,\n    3584528711,\n    113926993,\n    338241895,\n    666307205,\n    773529912,\n    1294757372,\n    1396182291,\n    1695183700,\n    1986661051,\n    2177026350,\n    2456956037,\n    2730485921,\n    2820302411,\n    3259730800,\n    3345764771,\n    3516065817,\n    3600352804,\n    4094571909,\n    275423344,\n    430227734,\n    506948616,\n    659060556,\n    883997877,\n    958139571,\n    1322822218,\n    1537002063,\n    1747873779,\n    1955562222,\n    2024104815,\n    2227730452,\n    2361852424,\n    2428436474,\n    2756734187,\n    3204031479,\n    3329325298\n  ]);\n  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);\n  var SHA256 = class extends HashMD {\n    constructor(outputLen = 32) {\n      super(64, outputLen, 8, false);\n      this.A = SHA256_IV[0] | 0;\n      this.B = SHA256_IV[1] | 0;\n      this.C = SHA256_IV[2] | 0;\n      this.D = SHA256_IV[3] | 0;\n      this.E = SHA256_IV[4] | 0;\n      this.F = SHA256_IV[5] | 0;\n      this.G = SHA256_IV[6] | 0;\n      this.H = SHA256_IV[7] | 0;\n    }\n    get() {\n      const { A, B, C, D, E, F, G, H } = this;\n      return [A, B, C, D, E, F, G, H];\n    }\n    // prettier-ignore\n    set(A, B, C, D, E, F, G, H) {\n      this.A = A | 0;\n      this.B = B | 0;\n      this.C = C | 0;\n      this.D = D | 0;\n      this.E = E | 0;\n      this.F = F | 0;\n      this.G = G | 0;\n      this.H = H | 0;\n    }\n    process(view, offset) {\n      for (let i = 0; i < 16; i++, offset += 4)\n        SHA256_W[i] = view.getUint32(offset, false);\n      for (let i = 16; i < 64; i++) {\n        const W15 = SHA256_W[i - 15];\n        const W2 = SHA256_W[i - 2];\n        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;\n        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;\n        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;\n      }\n      let { A, B, C, D, E, F, G, H } = this;\n      for (let i = 0; i < 64; i++) {\n        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);\n        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;\n        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);\n        const T2 = sigma0 + Maj(A, B, C) | 0;\n        H = G;\n        G = F;\n        F = E;\n        E = D + T1 | 0;\n        D = C;\n        C = B;\n        B = A;\n        A = T1 + T2 | 0;\n      }\n      A = A + this.A | 0;\n      B = B + this.B | 0;\n      C = C + this.C | 0;\n      D = D + this.D | 0;\n      E = E + this.E | 0;\n      F = F + this.F | 0;\n      G = G + this.G | 0;\n      H = H + this.H | 0;\n      this.set(A, B, C, D, E, F, G, H);\n    }\n    roundClean() {\n      clean(SHA256_W);\n    }\n    destroy() {\n      this.set(0, 0, 0, 0, 0, 0, 0, 0);\n      clean(this.buffer);\n    }\n  };\n  var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());\n\n  // src/mail/sandglass.js\n  var W = 1 << 17;\n  var MASK = W - 1;\n  var STEPS = 1 << 21;\n  var CHAINS = 4;\n  var PER = STEPS / CHAINS;\n  var GOLDEN = 2654435769;\n  function mix(x) {\n    x ^= x >>> 16;\n    x = Math.imul(x, 2146121005);\n    x ^= x >>> 15;\n    x = Math.imul(x, 2221713035);\n    x ^= x >>> 16;\n    return x >>> 0;\n  }\n  var buf = new Uint32Array(W);\n  function readU32be(b, off) {\n    return (b[off] << 24 | b[off + 1] << 16 | b[off + 2] << 8 | b[off + 3]) >>> 0;\n  }\n  function writeU32be(b, off, v) {\n    b[off] = v >>> 24 & 255;\n    b[off + 1] = v >>> 16 & 255;\n    b[off + 2] = v >>> 8 & 255;\n    b[off + 3] = v & 255;\n  }\n  function fillAndWalk(seed) {\n    const sw = new Uint32Array(8);\n    for (let i = 0; i < 8; i++) sw[i] = readU32be(seed, i * 4);\n    let h = mix((sw[0] ^ GOLDEN) >>> 0);\n    for (let i = 0; i < W; i++) {\n      h = mix(h + GOLDEN + sw[i & 7] >>> 0);\n      buf[i] = h;\n    }\n    let x = h;\n    x = mix((x ^ 1) >>> 0);\n    let a0 = mix((x ^ GOLDEN) >>> 0);\n    let i0 = x & MASK;\n    x = mix((x ^ 2) >>> 0);\n    let a1 = mix((x ^ GOLDEN) >>> 0);\n    let i1 = x & MASK;\n    x = mix((x ^ 3) >>> 0);\n    let a2 = mix((x ^ GOLDEN) >>> 0);\n    let i2 = x & MASK;\n    x = mix((x ^ 4) >>> 0);\n    let a3 = mix((x ^ GOLDEN) >>> 0);\n    let i3 = x & MASK;\n    for (let s = 0; s < PER; s++) {\n      a0 = mix((a0 ^ buf[i0]) >>> 0);\n      buf[i0] = a0 + s >>> 0;\n      i0 = a0 & MASK;\n      a1 = mix((a1 ^ buf[i1]) >>> 0);\n      buf[i1] = a1 + s >>> 0;\n      i1 = a1 & MASK;\n      a2 = mix((a2 ^ buf[i2]) >>> 0);\n      buf[i2] = a2 + s >>> 0;\n      i2 = a2 & MASK;\n      a3 = mix((a3 ^ buf[i3]) >>> 0);\n      buf[i3] = a3 + s >>> 0;\n      i3 = a3 & MASK;\n    }\n    return [h, a0, a1, a2, a3];\n  }\n  function sandglassHash(headerBytes) {\n    const seed = sha256(headerBytes);\n    const [h, a0, a1, a2, a3] = fillAndWalk(seed);\n    const fin = new Uint8Array(32 + 4 + 16);\n    fin.set(seed, 0);\n    writeU32be(fin, 32, h);\n    writeU32be(fin, 36, a0);\n    writeU32be(fin, 40, a1);\n    writeU32be(fin, 44, a2);\n    writeU32be(fin, 48, a3);\n    return sha256(fin);\n  }\n\n  // src/mail/wire.js\n  var te = new TextEncoder();\n  var utf8 = (s) => te.encode(s);\n  function concat(...parts) {\n    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));\n    let o = 0;\n    for (const p of parts) {\n      out.set(p, o);\n      o += p.length;\n    }\n    return out;\n  }\n  function hex(b) {\n    let s = "";\n    for (const x of b) s += x.toString(16).padStart(2, "0");\n    return s;\n  }\n  function unhex(s, len) {\n    if (typeof s !== "string" || !/^(?:[0-9a-f]{2})*$/.test(s) || len != null && s.length !== len * 2) throw new Error("bad hex");\n    const out = new Uint8Array(s.length / 2);\n    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);\n    return out;\n  }\n  function random(n) {\n    const b = new Uint8Array(n);\n    globalThis.crypto.getRandomValues(b);\n    return b;\n  }\n  var AUTH_WINDOW = 5 * 60 * 1e3;\n  var PROOFS = 4;\n  var STAMP_TAG = utf8("brc-post-stamp-v1");\n  var stampLimit = (price) => 2 ** 48 * PROOFS / Math.max(PROOFS, price);\n  function stampInput(to, root, day, proof, nonce) {\n    const tail = new Uint8Array(4 + 1 + 8), dv = new DataView(tail.buffer);\n    dv.setUint32(0, day);\n    dv.setUint8(4, proof);\n    tail.set(nonce, 5);\n    return concat(STAMP_TAG, unhex(to, 32), root, tail);\n  }\n  var stampValue = (digest) => {\n    let v = 0;\n    for (let i = 0; i < 6; i++) v = v * 256 + digest[i];\n    return v;\n  };\n  function mineProof(to, root, day, proof, price, start = random(4), more = null) {\n    const nonce = new Uint8Array(8), dv = new DataView(nonce.buffer), limit = stampLimit(price);\n    nonce.set(start, 0);\n    for (let i = 0; ; i++) {\n      dv.setUint32(4, i);\n      if (stampValue(sandglassHash(stampInput(to, root, day, proof, nonce))) < limit) return hex(nonce);\n      if (more && !more(i + 1)) return null;\n    }\n  }\n  function nameSkeleton(name) {\n    return name.replace(/_/g, "").replace(/rn/g, "m").replace(/vv/g, "w").replace(/[1li]/g, "i").replace(/0/g, "o").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z");\n  }\n  var HELD = ["admin", "administrator", "browsercoin", "brc", "brcworks", "brcpost", "brcmail", "brcvault", "brcpulse", "swompy", "support", "help", "helpdesk", "official", "security", "postmaster", "abuse", "root", "system", "mail", "relay", "giveaway", "cryptec", "tabpool", "fulgurpool", "moderator", "staff", "team", "anthropic", "claude"].map(nameSkeleton);\n  var LIMITS = Object.freeze({\n    devices: 5,\n    envelope: 72 * 1024,\n    items: 5,\n    queue: 3e3,\n    queueBytes: 60 * 1024 * 1024,\n    blob: 10 * 1024 * 1024,\n    blobs: 250 * 1024 * 1024,\n    keepDays: 30,\n    prekeys: 60,\n    passes: 60\n  });\n\n  // src/mail/stamp-worker.js\n  self.onmessage = (e) => {\n    const { to, root, day, proof, price } = e.data;\n    let last = Date.now(), done = 0;\n    const n = mineProof(to, unhex(root, 32), day, proof, price, void 0, (i) => {\n      const t = Date.now();\n      if (t - last > 200) {\n        self.postMessage({ proof, more: i - done });\n        done = i;\n        last = t;\n      }\n      return true;\n    });\n    self.postMessage({ proof, n });\n  };\n})();\n' : "";
+  var WORKER = true ? '(() => {\n  // node_modules/@noble/hashes/esm/utils.js\n  function isBytes(a) {\n    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";\n  }\n  function abytes(b, ...lengths) {\n    if (!isBytes(b))\n      throw new Error("Uint8Array expected");\n    if (lengths.length > 0 && !lengths.includes(b.length))\n      throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);\n  }\n  function aexists(instance, checkFinished = true) {\n    if (instance.destroyed)\n      throw new Error("Hash instance has been destroyed");\n    if (checkFinished && instance.finished)\n      throw new Error("Hash#digest() has already been called");\n  }\n  function aoutput(out, instance) {\n    abytes(out);\n    const min = instance.outputLen;\n    if (out.length < min) {\n      throw new Error("digestInto() expects output buffer of length at least " + min);\n    }\n  }\n  function clean(...arrays) {\n    for (let i = 0; i < arrays.length; i++) {\n      arrays[i].fill(0);\n    }\n  }\n  function createView(arr) {\n    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);\n  }\n  function rotr(word, shift) {\n    return word << 32 - shift | word >>> shift;\n  }\n  function utf8ToBytes(str) {\n    if (typeof str !== "string")\n      throw new Error("string expected");\n    return new Uint8Array(new TextEncoder().encode(str));\n  }\n  function toBytes(data) {\n    if (typeof data === "string")\n      data = utf8ToBytes(data);\n    abytes(data);\n    return data;\n  }\n  var Hash = class {\n  };\n  function createHasher(hashCons) {\n    const hashC = (msg) => hashCons().update(toBytes(msg)).digest();\n    const tmp = hashCons();\n    hashC.outputLen = tmp.outputLen;\n    hashC.blockLen = tmp.blockLen;\n    hashC.create = () => hashCons();\n    return hashC;\n  }\n\n  // node_modules/@noble/hashes/esm/_md.js\n  function setBigUint64(view, byteOffset, value, isLE) {\n    if (typeof view.setBigUint64 === "function")\n      return view.setBigUint64(byteOffset, value, isLE);\n    const _32n = BigInt(32);\n    const _u32_max = BigInt(4294967295);\n    const wh = Number(value >> _32n & _u32_max);\n    const wl = Number(value & _u32_max);\n    const h = isLE ? 4 : 0;\n    const l = isLE ? 0 : 4;\n    view.setUint32(byteOffset + h, wh, isLE);\n    view.setUint32(byteOffset + l, wl, isLE);\n  }\n  function Chi(a, b, c) {\n    return a & b ^ ~a & c;\n  }\n  function Maj(a, b, c) {\n    return a & b ^ a & c ^ b & c;\n  }\n  var HashMD = class extends Hash {\n    constructor(blockLen, outputLen, padOffset, isLE) {\n      super();\n      this.finished = false;\n      this.length = 0;\n      this.pos = 0;\n      this.destroyed = false;\n      this.blockLen = blockLen;\n      this.outputLen = outputLen;\n      this.padOffset = padOffset;\n      this.isLE = isLE;\n      this.buffer = new Uint8Array(blockLen);\n      this.view = createView(this.buffer);\n    }\n    update(data) {\n      aexists(this);\n      data = toBytes(data);\n      abytes(data);\n      const { view, buffer, blockLen } = this;\n      const len = data.length;\n      for (let pos = 0; pos < len; ) {\n        const take = Math.min(blockLen - this.pos, len - pos);\n        if (take === blockLen) {\n          const dataView = createView(data);\n          for (; blockLen <= len - pos; pos += blockLen)\n            this.process(dataView, pos);\n          continue;\n        }\n        buffer.set(data.subarray(pos, pos + take), this.pos);\n        this.pos += take;\n        pos += take;\n        if (this.pos === blockLen) {\n          this.process(view, 0);\n          this.pos = 0;\n        }\n      }\n      this.length += data.length;\n      this.roundClean();\n      return this;\n    }\n    digestInto(out) {\n      aexists(this);\n      aoutput(out, this);\n      this.finished = true;\n      const { buffer, view, blockLen, isLE } = this;\n      let { pos } = this;\n      buffer[pos++] = 128;\n      clean(this.buffer.subarray(pos));\n      if (this.padOffset > blockLen - pos) {\n        this.process(view, 0);\n        pos = 0;\n      }\n      for (let i = pos; i < blockLen; i++)\n        buffer[i] = 0;\n      setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);\n      this.process(view, 0);\n      const oview = createView(out);\n      const len = this.outputLen;\n      if (len % 4)\n        throw new Error("_sha2: outputLen should be aligned to 32bit");\n      const outLen = len / 4;\n      const state = this.get();\n      if (outLen > state.length)\n        throw new Error("_sha2: outputLen bigger than state");\n      for (let i = 0; i < outLen; i++)\n        oview.setUint32(4 * i, state[i], isLE);\n    }\n    digest() {\n      const { buffer, outputLen } = this;\n      this.digestInto(buffer);\n      const res = buffer.slice(0, outputLen);\n      this.destroy();\n      return res;\n    }\n    _cloneInto(to) {\n      to || (to = new this.constructor());\n      to.set(...this.get());\n      const { blockLen, buffer, length, finished, destroyed, pos } = this;\n      to.destroyed = destroyed;\n      to.finished = finished;\n      to.length = length;\n      to.pos = pos;\n      if (length % blockLen)\n        to.buffer.set(buffer);\n      return to;\n    }\n    clone() {\n      return this._cloneInto();\n    }\n  };\n  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([\n    1779033703,\n    3144134277,\n    1013904242,\n    2773480762,\n    1359893119,\n    2600822924,\n    528734635,\n    1541459225\n  ]);\n\n  // node_modules/@noble/hashes/esm/sha2.js\n  var SHA256_K = /* @__PURE__ */ Uint32Array.from([\n    1116352408,\n    1899447441,\n    3049323471,\n    3921009573,\n    961987163,\n    1508970993,\n    2453635748,\n    2870763221,\n    3624381080,\n    310598401,\n    607225278,\n    1426881987,\n    1925078388,\n    2162078206,\n    2614888103,\n    3248222580,\n    3835390401,\n    4022224774,\n    264347078,\n    604807628,\n    770255983,\n    1249150122,\n    1555081692,\n    1996064986,\n    2554220882,\n    2821834349,\n    2952996808,\n    3210313671,\n    3336571891,\n    3584528711,\n    113926993,\n    338241895,\n    666307205,\n    773529912,\n    1294757372,\n    1396182291,\n    1695183700,\n    1986661051,\n    2177026350,\n    2456956037,\n    2730485921,\n    2820302411,\n    3259730800,\n    3345764771,\n    3516065817,\n    3600352804,\n    4094571909,\n    275423344,\n    430227734,\n    506948616,\n    659060556,\n    883997877,\n    958139571,\n    1322822218,\n    1537002063,\n    1747873779,\n    1955562222,\n    2024104815,\n    2227730452,\n    2361852424,\n    2428436474,\n    2756734187,\n    3204031479,\n    3329325298\n  ]);\n  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);\n  var SHA256 = class extends HashMD {\n    constructor(outputLen = 32) {\n      super(64, outputLen, 8, false);\n      this.A = SHA256_IV[0] | 0;\n      this.B = SHA256_IV[1] | 0;\n      this.C = SHA256_IV[2] | 0;\n      this.D = SHA256_IV[3] | 0;\n      this.E = SHA256_IV[4] | 0;\n      this.F = SHA256_IV[5] | 0;\n      this.G = SHA256_IV[6] | 0;\n      this.H = SHA256_IV[7] | 0;\n    }\n    get() {\n      const { A, B, C, D, E, F, G, H } = this;\n      return [A, B, C, D, E, F, G, H];\n    }\n    // prettier-ignore\n    set(A, B, C, D, E, F, G, H) {\n      this.A = A | 0;\n      this.B = B | 0;\n      this.C = C | 0;\n      this.D = D | 0;\n      this.E = E | 0;\n      this.F = F | 0;\n      this.G = G | 0;\n      this.H = H | 0;\n    }\n    process(view, offset) {\n      for (let i = 0; i < 16; i++, offset += 4)\n        SHA256_W[i] = view.getUint32(offset, false);\n      for (let i = 16; i < 64; i++) {\n        const W15 = SHA256_W[i - 15];\n        const W2 = SHA256_W[i - 2];\n        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;\n        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;\n        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;\n      }\n      let { A, B, C, D, E, F, G, H } = this;\n      for (let i = 0; i < 64; i++) {\n        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);\n        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;\n        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);\n        const T2 = sigma0 + Maj(A, B, C) | 0;\n        H = G;\n        G = F;\n        F = E;\n        E = D + T1 | 0;\n        D = C;\n        C = B;\n        B = A;\n        A = T1 + T2 | 0;\n      }\n      A = A + this.A | 0;\n      B = B + this.B | 0;\n      C = C + this.C | 0;\n      D = D + this.D | 0;\n      E = E + this.E | 0;\n      F = F + this.F | 0;\n      G = G + this.G | 0;\n      H = H + this.H | 0;\n      this.set(A, B, C, D, E, F, G, H);\n    }\n    roundClean() {\n      clean(SHA256_W);\n    }\n    destroy() {\n      this.set(0, 0, 0, 0, 0, 0, 0, 0);\n      clean(this.buffer);\n    }\n  };\n  var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());\n\n  // src/mail/sandglass.js\n  var W = 1 << 17;\n  var MASK = W - 1;\n  var STEPS = 1 << 21;\n  var CHAINS = 4;\n  var PER = STEPS / CHAINS;\n  var GOLDEN = 2654435769;\n  function mix(x) {\n    x ^= x >>> 16;\n    x = Math.imul(x, 2146121005);\n    x ^= x >>> 15;\n    x = Math.imul(x, 2221713035);\n    x ^= x >>> 16;\n    return x >>> 0;\n  }\n  var buf = new Uint32Array(W);\n  function readU32be(b, off) {\n    return (b[off] << 24 | b[off + 1] << 16 | b[off + 2] << 8 | b[off + 3]) >>> 0;\n  }\n  function writeU32be(b, off, v) {\n    b[off] = v >>> 24 & 255;\n    b[off + 1] = v >>> 16 & 255;\n    b[off + 2] = v >>> 8 & 255;\n    b[off + 3] = v & 255;\n  }\n  function fillAndWalk(seed) {\n    const sw = new Uint32Array(8);\n    for (let i = 0; i < 8; i++) sw[i] = readU32be(seed, i * 4);\n    let h = mix((sw[0] ^ GOLDEN) >>> 0);\n    for (let i = 0; i < W; i++) {\n      h = mix(h + GOLDEN + sw[i & 7] >>> 0);\n      buf[i] = h;\n    }\n    let x = h;\n    x = mix((x ^ 1) >>> 0);\n    let a0 = mix((x ^ GOLDEN) >>> 0);\n    let i0 = x & MASK;\n    x = mix((x ^ 2) >>> 0);\n    let a1 = mix((x ^ GOLDEN) >>> 0);\n    let i1 = x & MASK;\n    x = mix((x ^ 3) >>> 0);\n    let a2 = mix((x ^ GOLDEN) >>> 0);\n    let i2 = x & MASK;\n    x = mix((x ^ 4) >>> 0);\n    let a3 = mix((x ^ GOLDEN) >>> 0);\n    let i3 = x & MASK;\n    for (let s = 0; s < PER; s++) {\n      a0 = mix((a0 ^ buf[i0]) >>> 0);\n      buf[i0] = a0 + s >>> 0;\n      i0 = a0 & MASK;\n      a1 = mix((a1 ^ buf[i1]) >>> 0);\n      buf[i1] = a1 + s >>> 0;\n      i1 = a1 & MASK;\n      a2 = mix((a2 ^ buf[i2]) >>> 0);\n      buf[i2] = a2 + s >>> 0;\n      i2 = a2 & MASK;\n      a3 = mix((a3 ^ buf[i3]) >>> 0);\n      buf[i3] = a3 + s >>> 0;\n      i3 = a3 & MASK;\n    }\n    return [h, a0, a1, a2, a3];\n  }\n  function sandglassHash(headerBytes) {\n    const seed = sha256(headerBytes);\n    const [h, a0, a1, a2, a3] = fillAndWalk(seed);\n    const fin = new Uint8Array(32 + 4 + 16);\n    fin.set(seed, 0);\n    writeU32be(fin, 32, h);\n    writeU32be(fin, 36, a0);\n    writeU32be(fin, 40, a1);\n    writeU32be(fin, 44, a2);\n    writeU32be(fin, 48, a3);\n    return sha256(fin);\n  }\n\n  // src/mail/wire.js\n  var te = new TextEncoder();\n  var utf8 = (s) => te.encode(s);\n  function concat(...parts) {\n    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));\n    let o = 0;\n    for (const p of parts) {\n      out.set(p, o);\n      o += p.length;\n    }\n    return out;\n  }\n  function hex(b) {\n    let s = "";\n    for (const x of b) s += x.toString(16).padStart(2, "0");\n    return s;\n  }\n  function unhex(s, len) {\n    if (typeof s !== "string" || !/^(?:[0-9a-f]{2})*$/.test(s) || len != null && s.length !== len * 2) throw new Error("bad hex");\n    const out = new Uint8Array(s.length / 2);\n    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);\n    return out;\n  }\n  function random(n) {\n    const b = new Uint8Array(n);\n    globalThis.crypto.getRandomValues(b);\n    return b;\n  }\n  var AUTH_WINDOW = 5 * 60 * 1e3;\n  var PROOFS = 4;\n  var STAMP_TAG = utf8("brc-post-stamp-v1");\n  var stampLimit = (price) => 2 ** 48 * PROOFS / Math.max(PROOFS, price);\n  function stampInput(to, root, day, proof, nonce) {\n    const tail = new Uint8Array(4 + 1 + 8), dv = new DataView(tail.buffer);\n    dv.setUint32(0, day);\n    dv.setUint8(4, proof);\n    tail.set(nonce, 5);\n    return concat(STAMP_TAG, unhex(to, 32), root, tail);\n  }\n  var stampValue = (digest) => {\n    let v = 0;\n    for (let i = 0; i < 6; i++) v = v * 256 + digest[i];\n    return v;\n  };\n  function mineProof(to, root, day, proof, price, start = random(4), more = null) {\n    const nonce = new Uint8Array(8), dv = new DataView(nonce.buffer), limit = stampLimit(price);\n    nonce.set(start, 0);\n    for (let i = 0; ; i++) {\n      dv.setUint32(4, i);\n      if (stampValue(sandglassHash(stampInput(to, root, day, proof, nonce))) < limit) return hex(nonce);\n      if (more && !more(i + 1)) return null;\n    }\n  }\n  function nameSkeleton(name) {\n    return name.replace(/_/g, "").replace(/rn/g, "m").replace(/vv/g, "w").replace(/[1li]/g, "i").replace(/0/g, "o").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z");\n  }\n  var HELD = ["admin", "administrator", "browsercoin", "brc", "brcworks", "brcpost", "brcmail", "brcvault", "brcpulse", "swompy", "support", "help", "helpdesk", "official", "security", "postmaster", "abuse", "root", "system", "mail", "relay", "giveaway", "cryptec", "tabpool", "fulgurpool", "moderator", "staff", "team", "anthropic", "claude"].map(nameSkeleton);\n  var LIMITS = Object.freeze({\n    devices: 5,\n    envelope: 180 * 1024,\n    items: 5,\n    queue: 3e3,\n    queueBytes: 60 * 1024 * 1024,\n    blob: 10 * 1024 * 1024,\n    blobs: 250 * 1024 * 1024,\n    keepDays: 30,\n    prekeys: 60,\n    passes: 60\n  });\n\n  // src/mail/stamp-worker.js\n  self.onmessage = (e) => {\n    const { to, root, day, proof, price } = e.data;\n    let last = Date.now(), done = 0;\n    const n = mineProof(to, unhex(root, 32), day, proof, price, void 0, (i) => {\n      const t = Date.now();\n      if (t - last > 200) {\n        self.postMessage({ proof, more: i - done });\n        done = i;\n        last = t;\n      }\n      return true;\n    });\n    self.postMessage({ proof, n });\n  };\n})();\n' : "";
   var url = null;
   function makeStamp(to, root, price, now, onProgress = () => {
   }) {
@@ -13202,7 +13770,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
   function convFace(v, cls) {
     if (v.kind === "dm") return face(v.a, cls);
     if (v.kind === "group") return gface(v, cls);
-    const m = [...M2.list(v.id)].reverse().find((x) => x.from !== M2.me);
+    const m = M2.list(v.id).findLast((x) => x.from !== M2.me);
     return face(m ? m.from : v.people[0] || M2.me, cls);
   }
   var convName = (v) => v.kind === "dm" ? nameOf(v.a) : v.kind === "group" ? v.name : v.su || T("(no subject)");
@@ -13436,8 +14004,15 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     });
     if (prefs.notify) pushOn().catch(() => {
     });
+    namesFromPost();
     showApp();
     goHash();
+  }
+  function namesFromPost() {
+    try {
+      for (const p of JSON.parse(ls.get("brc-post:people") || "[]")) if (isAddress(p?.a) && p.a !== M2.me && !M2.contact(p.a) && clean3(p.n, 30)) M2.contacts.set(p.a, { a: p.a, state: "none", name: clean3(p.n, 30), their: "", since: Date.now() });
+    } catch {
+    }
   }
   async function runDemo() {
     gate(lockup(), el("h1", {}, "Setting up practice mode"), el("p", {}, "Making real keys and real stamps for a few pretend people. Nothing leaves this page."), el("div", { class: "stamp" }, el("i", { style: "width:30%" })));
@@ -13558,9 +14133,9 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     $("#app").classList.toggle("open", !!(S.conv || S.page || S.compose));
   }
   var convs = () => [...M2.convs.values()];
-  var active = (v) => !v.bin && !v.archived && !v.req && !v.invited;
+  var active = (v) => !v.bin && !v.archived && !v.req && !v.invited && !v.snooze;
   var requests = () => convs().filter((v) => (v.req || v.invited) && !v.bin && M2.contact(v.req || v.admin)?.state !== "blocked");
-  var lastOf = (v) => [...M2.list(v.id)].reverse().find((m) => m.kind !== "note") || null;
+  var lastOf = (v) => M2.list(v.id).findLast((m) => m.kind !== "note") || null;
   var NAV = {
     inbox: ["inbox", "Inbox", (v) => active(v) && (v.kind !== "letter" || M2.list(v.id).some((m) => m.from !== M2.me))],
     chats: ["chat", "Chats", (v) => active(v) && v.kind !== "letter"],
@@ -13569,14 +14144,16 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     starred: ["star", "Starred"],
     sent: ["sent", "Sent letters", (v) => v.kind === "letter" && !v.bin && M2.list(v.id).some((m) => m.from === M2.me)],
     drafts: ["draft", "Drafts"],
+    later: ["clock", "Reminders", (v) => v.snooze && !v.bin],
     archive: ["arch", "Archive", (v) => v.archived && !v.bin && !v.req],
     bin: ["bin", "Bin", (v) => !!v.bin],
     people: ["people", "People"]
   };
-  var FOLDERS = ["inbox", "chats", "letters", "requests", "starred", "sent", "drafts", "archive", "bin"];
+  var FOLDERS = ["inbox", "chats", "letters", "requests", "starred", "sent", "drafts", "later", "archive", "bin"];
   function unread(k) {
     if (k === "requests") return requests().length;
     if (k === "drafts") return M2.drafts.size;
+    if (k === "later") return convs().filter(NAV.later[2]).length;
     return ["inbox", "chats", "letters"].includes(k) ? convs().filter((v) => NAV[k][2](v) && !v.muted && (v.unread || v.mark)).length : 0;
   }
   var labels = () => [...new Set(convs().flatMap((v) => v.labels || []))].sort();
@@ -13589,7 +14166,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
   function drawNav() {
     const item = (k) => {
       const n2 = unread(k);
-      return el("button", { type: "button", class: "ni", "aria-current": S.nav === k && S.page !== "settings" ? "page" : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el("span", {}, NAV[k][1]), n2 ? el("span", { class: "n" + (k !== "drafts" ? " hot" : "") }, String(n2)) : null);
+      return el("button", { type: "button", class: "ni", "aria-current": S.nav === k && S.page !== "settings" ? "page" : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el("span", {}, NAV[k][1]), n2 ? el("span", { class: "n" + (!["drafts", "later"].includes(k) ? " hot" : "") }, String(n2)) : null);
     };
     const focus = document.activeElement?.closest?.("#nav, #tabs") ? [...document.activeElement.parentElement.children].indexOf(document.activeElement) : -1, inNav = !!document.activeElement?.closest?.("#nav");
     $("#nav").replaceChildren(
@@ -13634,13 +14211,23 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     if (s.every((x) => x === "r" || x === "d")) return t("checks", "Delivered");
     return t("check", "Sent");
   }
+  function splitQuote(x) {
+    const l = x.split("\n");
+    let i = l.length;
+    while (i > 0 && (/^>/.test(l[i - 1]) || !l[i - 1].trim())) i--;
+    if (!l.slice(i).some((s) => /^>/.test(s))) return [x, ""];
+    if (i > 0 && /:$/.test(l[i - 1])) i--;
+    const own1 = l.slice(0, i).join("\n").trimEnd();
+    return own1 ? [own1, l.slice(i).join("\n")] : [x, ""];
+  }
   function preview(m) {
     if (!m) return "";
     if (m.gone) return el("i", {}, "Message taken back");
-    const t = (m.x || "").replace(/\s+/g, " ").replace(/[*`>]/g, "").slice(0, 120);
+    const t = splitQuote(m.x || "")[0].replace(/\s+/g, " ").replace(/[*`]/g, "").slice(0, 120);
     if (t.trim()) return own(t);
     if (m.poll) return own(m.poll.q);
     if (m.brc) return el("span", {}, "Asks for BRC");
+    if (m.who) return el("span", {}, "Introduces someone");
     if (m.at) return m.at[0].type.startsWith("image/") ? el("span", {}, "Photo") : m.at[0].type.startsWith("audio/") ? el("span", {}, "Voice message") : own(m.at[0].name);
     return m.nofile ? el("span", {}, "A file") : "";
   }
@@ -13658,7 +14245,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
       el(
         "div",
         { class: "grow" },
-        el("div", { class: "t" }, own(who, "b"), el("time", {}, v.last ? when(v.last) : "")),
+        el("div", { class: "t" }, own(who, "b"), el("time", {}, v.snooze ? when(v.snooze) : v.last ? when(v.last) : "")),
         letter2 ? el("div", { class: "su", translate: v.su ? "no" : null }, v.su || "(no subject)") : null,
         el("div", { class: "r" }, m && m.from === M2.me && !d && !t ? statusIcon(m) : null, el("div", { class: "p" }, line), letter2 && M2.list(v.id).some((x) => x.at) ? icon("clip") : null, v.pinned ? icon("pin") : null, v.muted ? icon("mute") : null, v.unread ? el("span", { class: "badge" }, String(v.unread)) : v.mark ? el("span", { class: "badge" }, "\u2022") : null),
         v.labels?.length ? el("div", { class: "row wrap", style: "gap:.3rem;margin-top:.2rem" }, v.labels.map((l) => el("span", { class: "tag", translate: "no" }, l))) : null
@@ -13705,6 +14292,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     starred: () => empty("star", "Nothing starred", "Star a message to find it again here."),
     sent: () => empty("sent", "Nothing sent yet"),
     drafts: () => empty("draft", "No drafts", "Letters you start are kept here until you send them."),
+    later: () => empty("clock", "No reminders", "Choose \u201CRemind me later\u201D on a conversation and it comes back to the top at that time."),
     archive: () => empty("arch", "Archive is empty", "Archived conversations come back by themselves when someone writes."),
     bin: () => empty("bin", "The bin is empty", "Things stay here for 30 days."),
     label: () => empty("tag", "Nothing with this label"),
@@ -13859,8 +14447,15 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     }
     const first = paneKey !== v.id, old = $(".scroll", P3), nearEnd = first || S.stick || !old || old.scrollHeight - old.scrollTop - old.clientHeight < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
     if (first) {
+      const down = ib("down", "Newest message", () => {
+        const b = $(".scroll", P3);
+        b.scrollTo({ top: b.scrollHeight, behavior: "smooth" });
+      }, { class: "ib jump", hidden: true });
       paneKey = v.id;
-      P3.replaceChildren(el("div", { class: "ph" }), el("div", { class: "ps" }), el("div", { class: "scroll", tabindex: "-1" }), el("div", { class: "pc" }));
+      P3.replaceChildren(el("div", { class: "ph" }), el("div", { class: "ps" }), el("div", { class: "scroll", tabindex: "-1", onscroll: (e) => {
+        const b = e.target;
+        down.hidden = v.kind === "letter" || b.scrollHeight - b.scrollTop - b.clientHeight < 400;
+      } }), el("div", { class: "dw" }, down), el("div", { class: "pc" }));
       compNode = null;
     }
     drawHead(v);
@@ -13927,6 +14522,11 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     M2.flag(v.id, { bin: Date.now(), unread: 0 });
     toast("Moved to the bin", ["Undo", () => M2.flag(v.id, { bin: 0 })]);
   }
+  var snooze = (v) => laterSheet((at) => {
+    if (S.conv === v.id) closePane();
+    M2.flag(v.id, { snooze: at });
+    toast("It comes back to your inbox then.", ["Undo", () => M2.flag(v.id, { snooze: 0 })]);
+  }, "Remind me later", "The conversation leaves your inbox and comes back at the top at this time.", "Remind me then");
   var TTLS = [[0, "Off"], [3600, "1 hour"], [86400, "1 day"], [604800, "1 week"], [2592e3, "30 days"]];
   var ttlName = (s) => TTLS.find((t) => t[0] === (s || 0))?.[1] || `${Math.round(s / 3600)} h`;
   function ttlSheet(v) {
@@ -13982,6 +14582,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
         if (S.conv === v.id) closePane();
         M2.flag(v.id, { mark: 1 });
       }],
+      !v.req && ["clock", v.snooze ? "Back to inbox now" : "Remind me later", () => v.snooze ? M2.flag(v.id, { snooze: 0 }) : snooze(v)],
       ["tag", "Labels", () => labelSheet(v)],
       v.kind !== "letter" && !v.left && !v.req && ["timer", "Disappearing messages", () => ttlSheet(v)],
       ["file", "Save as a text file", () => exportText(v)],
@@ -14178,6 +14779,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       const c = m.poll.o.map((_, i) => Object.values(m.v || {}).filter((x) => x === i).length), n = c.reduce((a, b) => a + b, 0), closed = M2.convs.get(m.conv)?.left || M2.convs.get(m.conv)?.req;
       out.push(el("div", { class: "card2", translate: "no" }, el("b", {}, m.poll.q), m.poll.o.map((o, i) => el("button", { type: "button", class: "opt" + (m.v?.[M2.me] === i ? " on" : ""), disabled: !!closed, "aria-pressed": String(m.v?.[M2.me] === i), title: Object.entries(m.v || {}).filter(([, x]) => x === i).map(([a]) => meOr(a)).join(", "), onclick: () => M2.vote(m.id, i) }, el("i", { style: `width:${n ? c[i] / n * 100 : 0}%` }), el("span", {}, o), el("span", {}, String(c[i]))))));
     }
+    if (m.who) out.push(el("div", { class: "card2" }, el("div", { class: "row" }, face(m.who.a), el("div", { class: "grow" }, own(m.who.n || nameOf(m.who.a), "b"), el("div", { class: "mono muted" }, `${m.who.a.slice(0, 10)}\u2026${m.who.a.slice(-6)}`))), lookalikeOf(m.who.a) ? el("span", { class: "bad small" }, "Careful: this address imitates an official BRC Works address.") : null, m.from === M2.me || m.who.a === M2.me || M2.convs.get(m.conv)?.req ? null : el("div", { class: "row" }, btn("Write to them", () => startChat(m.who.a), "sm"))));
     if (m.nofile) out.push(el("span", { class: "small" }, "A file came with this. Files from people you haven't accepted aren't opened."));
     return out;
   }
@@ -14185,7 +14787,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   var waiting = (m) => m.when > Date.now() && Object.values(m.to || {}).some((s) => s === "q");
   function bubble(m, v, { first, last }) {
     const mine = m.from === M2.me, plain = !m.at && !m.re, q = m.re && M2.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith("f")), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes("st");
-    const pics = !m.x && !m.re && (m.at || m.brc || m.poll);
+    const pics = !m.x && !m.re && (m.at || m.brc || m.poll || m.who);
     const body = m.gone ? el("div", { class: "bub gone" }, mine ? "You took this message back" : "This message was taken back") : el("div", { class: "bub" + (plain && ONLY.test(m.x) ? " big" : "") + (pics ? " pic" : "") }, m.re ? el("button", { type: "button", class: "q", onclick: () => {
       if (q) {
         showUpTo(v, m.re);
@@ -14343,7 +14945,11 @@ ${m.x || ""}${(m.at || []).map((f) => `
         e.preventDefault();
         menu(sendB, [["clock", "Send later", later2]]);
       });
-      const plus = (e) => menu(e.currentTarget, [["clip", "Photos and files", () => pickFiles()], ["poll", "Ask a question", () => pollSheet(v)], ["coin", "Ask for BRC", () => brcSheet(v)], ["clock", "Send later", () => t.value.trim() || S.files.length ? later2() : toast("Write the message first.")], ["timer", "Disappearing messages", () => ttlSheet(v)]]);
+      const plus = (e) => menu(e.currentTarget, [["clip", "Photos and files", () => pickFiles()], ["poll", "Ask a question", () => pollSheet(v)], ["coin", "Ask for BRC", () => brcSheet(v)], ["people", "Introduce someone", () => choose("Introduce someone", (id) => {
+        const a = id.slice(2);
+        S.stick = true;
+        M2.sendChat(v.id, { who: { a, n: M2.contact(a)?.their || M2.contact(a)?.name || "" } });
+      }, true)], ["clock", "Send later", () => t.value.trim() || S.files.length ? later2() : toast("Write the message first.")], ["timer", "Disappearing messages", () => ttlSheet(v)]]);
       const smile = (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => {
         t.setRangeText(x, t.selectionStart, t.selectionEnd, "end");
         t.focus();
@@ -14527,7 +15133,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       s.close();
     }, "main")));
   }
-  function laterSheet(fn) {
+  function laterSheet(fn, title = "Send later", text = "It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn't, it goes the next time you open it.", ok = "Send at this time") {
     const now = /* @__PURE__ */ new Date(), pad = (n) => String(n).padStart(2, "0"), f = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const tm = new Date(now), ev = new Date(now);
     tm.setDate(tm.getDate() + 1);
@@ -14542,11 +15148,11 @@ ${m.x || ""}${(m.at || []).map((f) => `
       fn(+d);
     };
     const s = sheet(
-      "Send later",
-      el("p", {}, "It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn't, it goes the next time you open it."),
+      title,
+      el("p", {}, text),
       el("div", { class: "pick" }, ev - now > 6e5 ? el("button", { type: "button", onclick: () => go(ev) }, el("b", {}, "This evening, 6 pm")) : null, el("button", { type: "button", onclick: () => go(tm) }, el("b", {}, "Tomorrow morning, 8 am"))),
       i,
-      el("div", { class: "end" }, btn("Send at this time", () => go(new Date(i.value)), "main"))
+      el("div", { class: "end" }, btn(ok, () => go(new Date(i.value)), "main"))
     );
   }
   S.openLet = {};
@@ -14566,7 +15172,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
     const head = el("div", { class: "row lhd", style: "padding-right:.6rem" }, el("button", { type: "button", class: "lh-b", "aria-expanded": String(open), onclick: toggle }, face(m.from), el("span", { class: "grow" }, el("span", { class: "row", style: "gap:.4rem" }, own(meOr(m.from, "me"), "b"), m.star ? icon("star") : null, m.at ? icon("clip") : null), el("small", {}, open ? [el("span", {}, "to"), " ", own(list || nameOf(M2.me))] : preview(m))), el("span", { class: "row small muted", style: "gap:.4rem" }, mine ? statusIcon(m) : null, el("time", {}, when(m.ts)))), open ? ib("more", "More", (e) => msgMenu(e.currentTarget, m, v)) : null);
     const n = el("article", { class: "let", "data-m": m.id }, head);
     if (!open) return n;
-    n.append(el("div", { class: "body" }, m.gone ? el("p", { class: "muted" }, "This letter was taken back.") : [!mine && SCAM.test(m.x) ? el("p", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, rich(m.x, { links: !v.req }), m.at ? el("div", { class: "row wrap", style: "margin-top:1rem" }, files(m, true)) : null, cards(m), hidden, rx.length ? el("div", { class: "rx", style: "margin:.6rem 0 0", translate: "no" }, rx.map(([a, e]) => el("button", { type: "button", title: meOr(a), class: a === M2.me ? "on" : "", onclick: () => M2.react(m.id, e) }, e))) : null]));
+    n.append(el("div", { class: "body" }, m.gone ? el("p", { class: "muted" }, "This letter was taken back.") : [!mine && SCAM.test(m.x) ? el("p", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, rich(splitQuote(m.x)[0], { links: !v.req }), splitQuote(m.x)[1] ? el("details", { class: "quoted" }, el("summary", {}, "Earlier text"), rich(splitQuote(m.x)[1], { links: !v.req })) : null, m.at ? el("div", { class: "row wrap", style: "margin-top:1rem" }, files(m, true)) : null, cards(m), hidden, rx.length ? el("div", { class: "rx", style: "margin:.6rem 0 0", translate: "no" }, rx.map(([a, e]) => el("button", { type: "button", title: meOr(a), class: a === M2.me ? "on" : "", onclick: () => M2.react(m.id, e) }, e))) : null]));
     if (Object.values(m.to || {}).includes("st")) n.append(el("div", { class: "ft" }, stampOr(m)));
     if (wait) n.append(el("div", { class: "ft" }, icon("clock"), el("span", { class: "grow small muted" }, full(m.when)), btn("Stop and edit", () => undoLetter(m.id), "sm")));
     if (fails.length) n.append(el("div", { class: "ft" }, fails.map(([a, s]) => el("span", { class: "bad small" }, own(nameOf(a)), ": ", el("span", {}, failText(s)))), btn("Try again", () => M2.retrySend(m.id), "sm")));
@@ -14609,18 +15215,18 @@ ${M2.self.settings.sign}` : "";
         toast(ERR.files);
         return;
       }
-      M2.sendChat(id, { text: m.x, files: fs, poll: m.poll });
+      M2.sendChat(id, { text: m.x, files: fs, poll: m.poll, who: m.who, brc: m.brc });
       openConv(id);
     });
   }
-  function choose(title, fn) {
+  function choose(title, fn, onlyPeople = false) {
     const box = el("div", { class: "pick", style: "max-height:50vh;overflow:auto" }), q = el("input", { type: "search", placeholder: "Search", "aria-label": "Search", autofocus: true, oninput: () => paint() });
     const pick = (id, f, n) => el("button", { type: "button", class: "row", onclick: () => {
       s.close();
       fn(id);
     } }, f, own(n));
     const paint = () => {
-      const f = q.value.toLowerCase(), g = M2.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M2.contacts.values()].filter((c) => ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
+      const f = q.value.toLowerCase(), g = onlyPeople ? [] : M2.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M2.contacts.values()].filter((c) => ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
       box.replaceChildren(...g.map((v) => pick(v.id, gface(v, "s"), v.name)), ...p.map((c) => {
         const b = pick("d:" + c.a, face(c.a, "s"), nameOf(c.a));
         b.addEventListener("click", () => M2.dm(c.a), true);
@@ -14904,6 +15510,8 @@ ${fresh}`)) return;
       } catch (err2) {
         msg.textContent = explain(err2);
         go.disabled = false;
+        const a = /[0-9a-f]{64}/i.exec(t);
+        if (err2.code === "nomail" && a) msg.append(" ", el("a", { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: "_blank", rel: "noopener" }, "Or send them a sealed letter with BRC Post."));
       }
     } }, i, msg, box, el("div", { class: "end" }, go));
     i.addEventListener("input", paint);
@@ -15141,9 +15749,9 @@ ${fresh}`)) return;
       }), btn("Lock now", () => lock(), "sm", "lock")),
       cd("Your devices", M2.self.profile.devs.map((d) => el("div", { class: "row" }, icon("dev"), el("span", { class: "grow" }, el("span", {}, d === M2.dev.d ? "This device" : "Another device"), " ", el("span", { class: "mono muted" }, d.slice(0, 6))), d === M2.dev.d ? null : btn("Remove", () => dropDev(d), "sm warn"))), el("p", { class: "small muted" }, "To add one, open BRC Mail there and choose \u201CI already have one\u201D with your backup file and password. Up to 5 devices.")),
       cd("Backup", el("p", {}, "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox."), el("div", { class: "row wrap" }, demo ? null : btn("Save key file", saveKey, "sm", "down"), btn("Save my mail", saveMail, "sm", "down"), btn("Bring mail back", bring, "sm")), M2.usage ? el("p", { class: "small muted" }, `Waiting files use ${size(M2.usage.files)} of ${size(M2.usage.limit)} on the relay.`) : null),
-      cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
+      cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.1 \xB7 ", el("span", { class: "mono" }, "42f68bc6"))
+      el("p", { class: "small muted" }, "BRC Mail 0.1.0-test.2 \xB7 ", el("span", { class: "mono" }, "4764895b"))
     ];
   }
   function delMailbox() {

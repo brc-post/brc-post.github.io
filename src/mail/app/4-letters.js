@@ -14,7 +14,7 @@ function letter(m, v, last) {
   const head = el('div', { class: 'row lhd', style: 'padding-right:.6rem' }, el('button', { type: 'button', class: 'lh-b', 'aria-expanded': String(open), onclick: toggle }, face(m.from), el('span', { class: 'grow' }, el('span', { class: 'row', style: 'gap:.4rem' }, own(meOr(m.from, 'me'), 'b'), m.star ? icon('star') : null, m.at ? icon('clip') : null), el('small', {}, open ? [el('span', {}, 'to'), ' ', own(list || nameOf(M.me))] : preview(m))), el('span', { class: 'row small muted', style: 'gap:.4rem' }, mine ? statusIcon(m) : null, el('time', {}, when(m.ts)))), open ? ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v)) : null);
   const n = el('article', { class: 'let', 'data-m': m.id }, head);
   if (!open) return n;
-  n.append(el('div', { class: 'body' }, m.gone ? el('p', { class: 'muted' }, 'This letter was taken back.') : [!mine && SCAM.test(m.x) ? el('p', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, rich(m.x, { links: !v.req }), m.at ? el('div', { class: 'row wrap', style: 'margin-top:1rem' }, files(m, true)) : null, cards(m), hidden, rx.length ? el('div', { class: 'rx', style: 'margin:.6rem 0 0', translate: 'no' }, rx.map(([a, e]) => el('button', { type: 'button', title: meOr(a), class: a === M.me ? 'on' : '', onclick: () => M.react(m.id, e) }, e))) : null]));
+  n.append(el('div', { class: 'body' }, m.gone ? el('p', { class: 'muted' }, 'This letter was taken back.') : [!mine && SCAM.test(m.x) ? el('p', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, rich(splitQuote(m.x)[0], { links: !v.req }), splitQuote(m.x)[1] ? el('details', { class: 'quoted' }, el('summary', {}, 'Earlier text'), rich(splitQuote(m.x)[1], { links: !v.req })) : null, m.at ? el('div', { class: 'row wrap', style: 'margin-top:1rem' }, files(m, true)) : null, cards(m), hidden, rx.length ? el('div', { class: 'rx', style: 'margin:.6rem 0 0', translate: 'no' }, rx.map(([a, e]) => el('button', { type: 'button', title: meOr(a), class: a === M.me ? 'on' : '', onclick: () => M.react(m.id, e) }, e))) : null]));
   if (Object.values(m.to || {}).includes('st')) n.append(el('div', { class: 'ft' }, stampOr(m)));
   if (wait) n.append(el('div', { class: 'ft' }, icon('clock'), el('span', { class: 'grow small muted' }, full(m.when)), btn('Stop and edit', () => undoLetter(m.id), 'sm')));
   if (fails.length) n.append(el('div', { class: 'ft' }, fails.map(([a, s]) => el('span', { class: 'bad small' }, own(nameOf(a)), ': ', el('span', {}, failText(s)))), btn('Try again', () => M.retrySend(m.id), 'sm')));
@@ -35,13 +35,13 @@ async function forward(m) {
   const fs = [];
   try { for (const f of m.at || []) fs.push(await M.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) })); } catch (e) { oops(e); return; }
   if (m.kind === 'mail') { compose({ su: /^fwd:/i.test(m.su || '') ? m.su : `Fwd: ${m.su || ''}`, x: sign() + quote(m), files: fs }); return; }
-  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.x, files: fs, poll: m.poll }); openConv(id); });
+  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.x, files: fs, poll: m.poll, who: m.who, brc: m.brc }); openConv(id); });
 }
-function choose(title, fn) {
+function choose(title, fn, onlyPeople = false) {
   const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() });
   const pick = (id, f, n) => el('button', { type: 'button', class: 'row', onclick: () => { s.close(); fn(id); } }, f, own(n));
   const paint = () => {
-    const f = q.value.toLowerCase(), g = M.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M.contacts.values()].filter((c) => ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
+    const f = q.value.toLowerCase(), g = onlyPeople ? [] : M.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M.contacts.values()].filter((c) => ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
     box.replaceChildren(...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => { const b = pick('d:' + c.a, face(c.a, 's'), nameOf(c.a)); b.addEventListener('click', () => M.dm(c.a), true); return b; }));
     if (!box.children.length) box.append(el('p', { class: 'muted' }, 'Nobody found.'));
   };
@@ -141,7 +141,7 @@ function finder(title, label, fn) {
     e.preventDefault(); const t = i.value.trim(); if (!t) return;
     if (box.children.length === 1 && !/[@#:/]|[0-9a-f]{64}/i.test(t)) { box.firstChild.click(); return; }
     go.disabled = true; msg.textContent = '';
-    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); await M.lookup(r.a); s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; }
+    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); await M.lookup(r.a); s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; const a = /[0-9a-f]{64}/i.exec(t); if (err.code === 'nomail' && a) msg.append(' ', el('a', { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: '_blank', rel: 'noopener' }, 'Or send them a sealed letter with BRC Post.')); }
   } }, i, msg, box, el('div', { class: 'end' }, go));
   i.addEventListener('input', paint); const s = sheet(title, f); paint();
 }

@@ -63,7 +63,7 @@ const gface = (v, cls = '') => el('span', { class: 'av ' + cls, 'data-c': hue(v.
 function convFace(v, cls) {
   if (v.kind === 'dm') return face(v.a, cls);
   if (v.kind === 'group') return gface(v, cls);
-  const m = [...M.list(v.id)].reverse().find((x) => x.from !== M.me);
+  const m = M.list(v.id).findLast((x) => x.from !== M.me);
   return face(m ? m.from : v.people[0] || M.me, cls);
 }
 const convName = (v) => (v.kind === 'dm' ? nameOf(v.a) : v.kind === 'group' ? v.name : v.su || T('(no subject)'));
@@ -208,7 +208,12 @@ async function enter(w, { name = '', onStep = () => {} } = {}) {
   } catch (e) { release?.(); throw e; }
   navigator.storage?.persist?.().catch(() => {});
   if (prefs.notify) pushOn().catch(() => {});
+  namesFromPost();
   showApp(); goHash();
+}
+/** Names given to mailboxes in BRC Post are used here too. */
+function namesFromPost() {
+  try { for (const p of JSON.parse(ls.get('brc-post:people') || '[]')) if (isAddress(p?.a) && p.a !== M.me && !M.contact(p.a) && clean(p.n, 30)) M.contacts.set(p.a, { a: p.a, state: 'none', name: clean(p.n, 30), their: '', since: Date.now() }); } catch { /* none saved */ }
 }
 async function runDemo() {
   gate(lockup(), el('h1', {}, 'Setting up practice mode'), el('p', {}, 'Making real keys and real stamps for a few pretend people. Nothing leaves this page.'), el('div', { class: 'stamp' }, el('i', { style: 'width:30%' })));

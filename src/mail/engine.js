@@ -34,12 +34,14 @@ export class Mail {
     this.out = new Map(); this.seen = new Map(); this.drafts = new Map(); this.byConv = new Map();
     this.typing = new Map(); this.devs = new Map(); this.busy = new Set(); this.skew = 0; this.online = false; this.stopped = true;
     this.pendingRc = new Map(); this.sentLog = new Map(); this.saving = Promise.resolve(); this.stamping = new Map(); this.problem = null;
+    this.renew = new Set(); this.renewed = new Map(); this.batch = null;
   }
 
   // ------------------------------------------------------------------ saving
   /** Save changes in order. Returns a promise that settles once they are on disk. */
   save(...ops) {
     if (!ops.length) return this.saving;
+    if (this.batch) { this.batch.push(...ops); return this.saving; }
     const batch = ops.map(([t, k, v]) => [t, k, v == null ? null : structuredClone(v)]);
     const p = this.saving.then(() => this.store.commit(batch));
     this.saving = p.catch((e) => { this.problem = 'storage'; this.onChange('problem'); });
@@ -50,18 +52,20 @@ export class Mail {
     this.self = d.meta?.self || null;
     const fill = (m, t) => { for (const [k, v] of Object.entries(d[t] || {})) m.set(k, v); };
     fill(this.contacts, 'contacts'); fill(this.sessions, 'sessions'); fill(this.convs, 'convs'); fill(this.out, 'out'); fill(this.seen, 'seen'); fill(this.drafts, 'drafts'); fill(this.sentLog, 'sent');
-    for (const m of Object.values(d.msgs || {})) this.index(m);
+    for (const m of Object.values(d.msgs || {}).sort((a, b) => a.ts - b.ts)) this.index(m);
     return !!this.self;
   }
   index(m) {
-    this.msgs.set(m.id, m);
+    const had = this.msgs.has(m.id); this.msgs.set(m.id, m);
     let l = this.byConv.get(m.conv);
     if (!l) this.byConv.set(m.conv, l = []);
-    const i = l.findIndex((x) => x.id === m.id);
+    const i = had ? l.findIndex((x) => x.id === m.id) : -1;
     if (i >= 0) { l[i] = m; return; }
     let at = l.length; while (at > 0 && l[at - 1].ts > m.ts) at--;
     l.splice(at, 0, m);
   }
+  /** Copies kept in case someone asks for a message again: gone with the message. */
+  dropLog(ids) { const s = new Set(ids); for (const [id, e] of this.sentLog) if (s.has(e.p.id)) { this.sentLog.delete(id); this.save(['sent', id, null]); } }
   unindex(m) { this.msgs.delete(m.id); const l = this.byConv.get(m.conv); if (l) { const i = l.findIndex((x) => x.id === m.id); if (i >= 0) l.splice(i, 1); } }
   list(conv) { return this.byConv.get(conv) || []; }
   saveSelf() { return this.save(['meta', 'self', this.self]); }
@@ -69,10 +73,10 @@ export class Mail {
   // ------------------------------------------------------------------ the relay
   url(address, path, relay) { return `${relay || this.relayOf(address)}/v1/a/${address}${path}`; }
   relayOf(address) { return address === this.me ? (this.self?.relay || this.relays[0]) : (this.contacts.get(address)?.relay || this.relays[0]); }
-  async call(method, address, path, { json, bytes, auth = false, relay } = {}) {
+  async call(method, address, path, { json, bytes, auth = false, pass, relay } = {}) {
     const url = this.url(address, path, relay), body = bytes || (json ? w.utf8(JSON.stringify(json)) : null);
     for (let i = 0; ; i++) {
-      const headers = {};
+      const headers = pass ? { 'x-brc': `pass ${pass}` } : {};
       if (auth) { const u = new URL(url); headers['x-brc'] = w.signRequest(this.wallet, method, u.host, u.pathname + u.search, body, Math.round(this.now() + this.skew)); }
       let res;
       try { res = await this.net.fetch(url, { method, headers, body: body || undefined }); } catch { throw new MailError('offline'); }
@@ -99,7 +103,11 @@ export class Mail {
       const profile = { a: this.me, ver: 1, devs: [dev.d], price: w.PRICE.light, pn: 0, nm: '', ts: now };
       onStep('stamp');
       const stamp = await this.mine(this.me, sha256(w.utf8(device.b)), w.REGISTER_PRICE, now + this.skew, (p) => onStep('stamp', p));
-      const a = await this.call('POST', this.me, '/register', { relay, json: { profile: w.signRecord('profile', profile, this.wallet), device, keys, stamp, passes: [this.passHash(this.passOf(0))] } });
+      // The stamp took a while to make, so a dropped connection is worth a few more tries.
+      const json = { profile: w.signRecord('profile', profile, this.wallet), device, keys, stamp, passes: [this.passHash(this.passOf(0))] };
+      let a;
+      for (let i = 0; !a; i++) { try { a = await this.call('POST', this.me, '/register', { relay, json }); } catch (e) { if (i >= 3) throw e; await new Promise((ok) => setTimeout(ok, 400 * 2 ** i)); } }
+      if (a.status === 409) { const k = await this.call('GET', this.me, '/keys', { relay }), p = w.openRecord('profile', k.body.profile, this.me); if (p?.devs.length === 1 && p.devs[0] === dev.d) a = { status: 200 }; } // the first try had arrived after all
       if (a.status !== 200) throw new MailError(a.status === 429 ? 'slow' : 'refused', a.body?.error);
       this.self = { dev, relay, profile, name: clean(name, 30), settings, made: now, known: [dev.d], first: true };
     } else if (res.status === 200) {
@@ -149,7 +157,7 @@ export class Mail {
     if (!p || p.ver < this.self.profile.ver) return;
     if (!p.devs.includes(this.dev.d)) { this.problem = 'removed'; this.onChange('problem'); this.stop(); return; }
     const fresh = p.devs.filter((d) => !this.self.known.includes(d));
-    if (fresh.length) { this.self.alerts = [...(this.self.alerts || []), ...fresh.map((d) => ({ d, ts: this.now() }))]; }
+    if (fresh.length) { this.self.alerts = [...(this.self.alerts || []), ...fresh.filter((d) => !(this.self.alerts || []).some((x) => x.d === d)).map((d) => ({ d, ts: this.now() }))]; }
     this.self.known = p.devs; this.self.profile = p; this.saveSelf(); this.onChange('self');
   }
   async refreshSelf() { const res = await this.call('GET', this.me, '/keys'); if (res.status === 200) this.adoptProfile(res.body.profile); }
@@ -201,7 +209,8 @@ export class Mail {
   touch(a, state) {
     let c = this.contacts.get(a);
     if (!c) { c = { a, state, name: '', their: '', since: this.now() }; this.contacts.set(a, c); }
-    else if (state === 'out' && ['group', 'request', 'none'].includes(c.state)) c.state = c.state === 'request' ? 'friend' : 'out';
+    else if (c.state === 'none') { c.state = state; c.since = this.now(); }
+    else if (state === 'out' && ['group', 'request'].includes(c.state)) c.state = c.state === 'request' ? 'friend' : 'out';
     return c;
   }
   async lookup(a) { return this.peer(a, { fresh: true }); }
@@ -271,14 +280,14 @@ export class Mail {
     const v = this.convs.get(id); if (!v) return;
     const ops = [['convs', id, null]];
     for (const m of [...this.list(id)]) { ops.push(['msgs', m.id, null]); this.unindex(m); for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); this.cancel(m.id); }
-    this.convs.delete(id); this.byConv.delete(id); await this.save(...ops); this.onChange('convs');
+    this.dropLog(ops.slice(1).map((o) => o[1])); this.convs.delete(id); this.byConv.delete(id); await this.save(...ops); this.onChange('convs');
   }
   members(v) { return v.kind === 'dm' ? [v.a] : v.kind === 'group' ? v.members.filter((m) => m.a !== this.me && m.in).map((m) => m.a) : v.people.filter((a) => a !== this.me); }
   addMsg(m, { unread = false } = {}) {
     this.index(m);
     const v = this.convs.get(m.conv);
     if (m.ts > (v.last || 0)) v.last = m.ts;
-    if (unread) { v.unread = (v.unread || 0) + 1; if (!v.muted && v.archived) v.archived = false; if (v.bin) v.bin = 0; }
+    if (unread) { v.unread = (v.unread || 0) + 1; if (!v.muted && v.archived) v.archived = false; if (v.bin) v.bin = 0; if (v.snooze) v.snooze = 0; }
     this.save(['msgs', m.id, m], ['convs', v.id, v]);
   }
 
@@ -298,17 +307,17 @@ export class Mail {
     return null;
   }
   /** Send into a chat or a group. */
-  sendChat(id, { text = '', files = [], re = null, brc = null, poll = null, at = 0 }) {
+  sendChat(id, { text = '', files = [], re = null, brc = null, poll = null, who = null, at = 0 }) {
     const v = this.convs.get(id); if (!v || v.left) throw new MailError('left');
     const now = this.now(), x = cleanText(text);
-    if (!x.trim() && !files.length && !brc && !poll) return null;
+    if (!x.trim() && !files.length && !brc && !poll && !who) return null;
     const to = this.members(v);
     if (files.length && !this.canAttach(to)) throw new MailError('files');
     const m = { id: newId(), conv: id, from: this.me, ts: at || now, kind: 'msg', x, to: Object.fromEntries(to.map((a) => [a, 'q'])) };
-    if (re) m.re = re; if (files.length) m.at = files; if (brc) m.brc = brc; if (poll) m.poll = poll; if (at) m.when = at;
+    if (re) m.re = re; if (files.length) m.at = files; if (brc) m.brc = brc; if (poll) m.poll = poll; if (who) m.who = who; if (at) m.when = at;
     if (v.ttl) { m.ttl = v.ttl; m.exp = (at || now) + v.ttl * 1000; }
     v.draft = ''; v.lastTy = 0; this.addMsg(m);
-    const p = { t: 'msg', id: m.id, ts: m.ts, x, ...(re ? { re } : {}), ...(files.length ? { at: files } : {}), ...(brc ? { brc } : {}), ...(poll ? { poll } : {}), ...(v.ttl ? { ttl: v.ttl } : {}), ...(v.kind === 'group' ? { g: v.gid } : {}) };
+    const p = { t: 'msg', id: m.id, ts: m.ts, x, ...(re ? { re } : {}), ...(files.length ? { at: files } : {}), ...(brc ? { brc } : {}), ...(poll ? { poll } : {}), ...(who ? { who } : {}), ...(v.ttl ? { ttl: v.ttl } : {}), ...(v.kind === 'group' ? { g: v.gid } : {}) };
     if (v.kind === 'dm') this.saveContact(this.touch(v.a, 'out'));
     for (const a of to) this.queue(a, p, { mid: m.id, at });
     this.syncMsg(m); this.onChange('msgs');
@@ -363,8 +372,8 @@ export class Mail {
     this.toAll(this.convs.get(m.conv), { t: 'ed', id: mid, x }); this.syncMsg(m); this.onChange('msgs');
   }
   removeForAll(mid) { const m = this.msgs.get(mid); if (!m || m.from !== this.me) return; if (this.unsend(mid)) return; this.toAll(this.convs.get(m.conv), { t: 'del', id: mid }); this.blank(m); this.syncMsg(m); this.onChange('msgs'); }
-  removeHere(mid) { const m = this.msgs.get(mid); if (!m) return; for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); this.unindex(m); this.save(['msgs', mid, null]); this.toSelf({ op: 'del', ids: [mid] }); this.onChange('msgs'); }
-  blank(m) { for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); m.x = ''; m.gone = 1; delete m.at; delete m.rx; delete m.brc; delete m.poll; delete m.v; this.save(['msgs', m.id, m]); }
+  removeHere(mid) { const m = this.msgs.get(mid); if (!m) return; this.dropLog([mid]); for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); this.unindex(m); this.save(['msgs', mid, null]); this.toSelf({ op: 'del', ids: [mid] }); this.onChange('msgs'); }
+  blank(m) { this.dropLog([m.id]); for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); m.x = ''; m.gone = 1; delete m.at; delete m.rx; delete m.brc; delete m.poll; delete m.v; delete m.who; this.save(['msgs', m.id, m]); }
   star(mid) { const m = this.msgs.get(mid); m.star = m.star ? 0 : 1; this.save(['msgs', mid, m]); this.toSelf({ op: 'star', id: mid, s: m.star }); this.onChange('msgs'); }
   setTtl(id, s) { const v = this.convs.get(id); v.ttl = s; this.saveConv(v); this.note(v, this.me, 'ttl', { s }); this.toAll(v, { t: 'ttl', s }); this.toSelf({ op: 'conv', id, f: { ttl: s } }); this.onChange('msgs'); }
   note(v, from, what, extra = {}, ts = this.now()) { this.addMsg({ id: newId(), conv: v.id, from, ts, kind: 'note', what, ...extra }); }
@@ -438,7 +447,7 @@ export class Mail {
   syncMsg(m) { this.toSelf({ op: 'msg', m, v: this.convs.get(m.conv) }); }
   syncContact(c) { const { prof, relay, ...x } = c; this.toSelf({ op: 'contact', c: x }); }
   pump() {
-    if (this.stopped) return;
+    if (this.stopped || this.batch) return;
     clearTimeout(this.pumpTimer);
     const now = this.now(), next = new Map(); let soon = Infinity;
     for (const o of [...this.out.values()].sort((x, y) => Number(x.id) - Number(y.id))) {
@@ -508,7 +517,7 @@ export class Mail {
   }
   async encrypt(a, payload) {
     const prof = await this.peer(a), devs = prof.devs.filter((d) => !(a === this.me && d === this.dev.d));
-    const need = devs.filter((d) => !(this.sessions.get(`${a}|${d}`) || []).length || !this.sessions.get(`${a}|${d}`)[0].ik);
+    const stale = (d) => this.renew.has(`${a}|${d}`), need = devs.filter((d) => stale(d) || !(this.sessions.get(`${a}|${d}`) || []).length || !this.sessions.get(`${a}|${d}`)[0].ik);
     const got = {};
     if (need.length) {
       const res = await this.call('GET', a, `/keys?d=${need.join(',')}`);
@@ -519,9 +528,9 @@ export class Mail {
     const items = [];
     for (const d of devs) {
       const key = `${a}|${d}`; let list = this.sessions.get(key) || [];
-      if (!list.length || !list[0].ik) {
+      if (!list.length || !list[0].ik || (stale(d) && got[d])) {
         if (!got[d]) { if (!list.length) { this.takeProfileLater(a); throw new MailError('busy', 'device keys'); } }
-        else { const s = r.startSession(this.dev, this.cert, a, got[d].dev, got[d].one); s.ik = got[d].dev.ik; list = [s, ...list].slice(0, 5); }
+        else { const s = r.startSession(this.dev, this.cert, a, got[d].dev, got[d].one); s.ik = got[d].dev.ik; list = [s, ...list].slice(0, 5); this.renew.delete(key); }
       }
       const s = list[0]; items.push({ d, e: w.b64(r.encryptTo(this.dev, s, s.ik, payload)) });
       this.sessions.set(key, list); this.save(['sessions', key, list]);
@@ -531,7 +540,7 @@ export class Mail {
   takeProfileLater(a) { const c = this.contacts.get(a); if (c) delete c.prof; }
   async upload(a, f) {
     const bytes = await this.store.getFile(fileKey(this.me, f)); if (!bytes) return 'refused';
-    const box = r.sealFile(bytes), id = newId(), res = await this.call('PUT', a, `/blob/${id}?p=${this.passFor(a) || ''}`, { bytes: box.box });
+    const box = r.sealFile(bytes), id = newId(), res = await this.call('PUT', a, `/blob/${id}`, { bytes: box.box, pass: this.passFor(a) || '' });
     if (res.status === 402) return 'files'; if (res.status === 413) return 'big'; if (res.status !== 200) throw new MailError('busy');
     return { ...f, b: id, in: a, k: box.key, hs: box.h };
   }
@@ -576,8 +585,11 @@ export class Mail {
       if (typeof it?.id !== 'string') continue;
       ids.push(it.id);
       if (this.seen.has(it.id)) continue;
-      this.seen.set(it.id, this.now()); this.save(['seen', it.id, this.now()]);
+      // The message, its used-up key and "seen" are saved together, so a crash can't leave one without the others.
+      this.batch = []; this.seen.set(it.id, this.now());
       try { this.openOne(it); } catch (e) { this.lastError = e; }
+      const ops = this.batch; this.batch = null;
+      this.save(...ops, ['seen', it.id, this.now()]); this.pump();
     }
     if (!ids.length) return;
     await this.saving;
@@ -600,12 +612,12 @@ export class Mail {
       // Not openable (for example this device was restored from an old copy). Ask someone I know to send it again, once.
       this.lastError = e; let head; try { head = r.openEnvelope(this.dev, bytes).head; } catch { return; }
       const c = this.contacts.get(head.a);
-      if (head.a === this.me || (c && ['friend', 'out'].includes(c.state))) { const k = `${head.a}|${head.d}`; this.sessions.delete(k); this.save(['sessions', k, null]); this.queue(head.a, { t: 'retry', e: it.id, d: this.dev.d }); }
+      if (head.a === this.me || (c && ['friend', 'out'].includes(c.state))) { const k = `${head.a}|${head.d}`, last = this.renewed.get(k) || 0; if (this.now() - last > 600000) { this.renewed.set(k, this.now()); this.renew.add(k); } this.queue(head.a, { t: 'retry', e: it.id }); }
       return;
     }
     if (o.from === this.me) { if (!this.self.profile.devs.includes(o.dev)) this.refreshSelf().catch(() => {}); if (o.p.t === 'sync') this.takeSync(o.p, o.dev); else if (o.p.t === 'retry') this.resend(this.me, o.p.e); return; }
     let paid = null;
-    if (it.st) { const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h]) => d === this.dev.d && h === w.hex(sha256(bytes))); paid = mine && w.checkStamp(it.st, this.me, w.rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) ? it.st.p : 0; }
+    if (it.st) { const mine = Array.isArray(it.st.h) && it.st.h.some(([d, h]) => d === this.dev.d && h === w.hex(sha256(bytes))); paid = mine && w.checkStamp(it.st, this.me, w.rootFromHashes(it.st.h), it.st.p, this.now(), { days: 40 }) && it.st.p >= Math.min(w.PRICE.light, Math.max(1, this.self.profile.price)) ? it.st.p : 0; }
     this.handle(o.from, o.p, it.at || this.now(), paid);
   }
   takeEphemeral(e) { try { const o = this.unwrap(w.unb64(e)); if (o.p.t === 'ty' && this.contacts.get(o.from)?.state !== 'blocked') { const id = o.p.g ? 'g:' + o.p.g : 'd:' + o.from; if (!this.convs.has(id)) return; this.typing.set(id, { a: o.from, t: this.now() }); this.onChange('typing'); } } catch { /* nothing lost */ } }
@@ -617,7 +629,7 @@ export class Mail {
     if (c?.state === 'blocked') return;
     const g = w.isId(p.g) ? this.convs.get('g:' + p.g) : null, member = g?.members.find((m) => m.a === a);
     const named = typeof p.n === 'string' ? clean(p.n, 30) : null;
-    if (!c) {
+    if (!c || c.state === 'none') {
       if (member) { c = this.touch(a, 'group'); } else if (!CONTENT.has(p.t)) return; else c = this.touch(a, 'request');
     }
     if (named != null && named !== c.their) { c.was = c.their || undefined; c.their = named; }
@@ -650,9 +662,10 @@ export class Mail {
         if (files.length && !stranger) m.at = files;
         if (p.brc && w.isAddress(p.brc.a) && /^\d{1,8}(\.\d{1,8})?$/.test(String(p.brc.v))) m.brc = { a: p.brc.a, v: String(p.brc.v), n: clean(p.brc.n, 80) };
         if (p.poll && Array.isArray(p.poll.o)) { const o = p.poll.o.slice(0, 8).map((x) => clean(x, 80)).filter(Boolean); if (o.length > 1) m.poll = { q: clean(p.poll.q, 160), o }; }
+        if (p.who && w.isAddress(p.who.a)) m.who = { a: p.who.a, n: clean(p.who.n, 30) };
         if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
         if (paid) m.paid = paid;
-        if (!m.x.trim() && !m.at && !m.brc && !m.poll && !m.su) { if (!files.length) return; m.nofile = files.length; }
+        if (!m.x.trim() && !m.at && !m.brc && !m.poll && !m.who && !m.su) { if (!files.length) return; m.nofile = files.length; }
         if (stranger) v.req = a;
         this.addMsg(m, { unread: true });
         this.typing.delete(v.id);
@@ -667,7 +680,7 @@ export class Mail {
       case 'ed': { const m = own(p.id); if (!m || m.from !== a || m.gone) return; const x = cleanText(p.x); if (!x.trim()) return; m.x = x; m.ed = at; this.save(['msgs', m.id, m]); this.onChange('msgs'); break; }
       case 'del': { const m = own(p.id); if (!m || m.from !== a) return; this.blank(m); this.onChange('msgs'); break; }
       case 'ttl': { const v = p.g ? g : this.convs.get('d:' + a); if (!v || (p.g && !member) || !Number.isInteger(p.s) || p.s < 0 || p.s > 366 * 86400) return; v.ttl = p.s; this.saveConv(v); this.note(v, a, 'ttl', { s: p.s }, ts); this.onChange('msgs'); break; }
-      case 'retry': if (w.isId(p.e)) { if (w.isDevice(p.d)) { const k = `${a}|${p.d}`, l = this.sessions.get(k); if (l && l.length > 1) { /* the newest session, the one this came on, is used from now on */ } } this.resend(a, p.e); } break;
+      case 'retry': if (w.isId(p.e)) this.resend(a, p.e); break;
       case 'gi': this.takeRoster(a, c, p, at, stranger); break;
       case 'gj': { if (!g || g.admin !== this.me || !member || !/^[0-9a-f]{32}$/.test(p.gp || '')) return; const first = !member.in; member.in = 1; member.p = p.gp; if (named) member.n = named; g.rv++; this.saveConv(g); if (first) this.note(g, a, 'joined'); this.roster(g); this.onChange('convs'); break; }
       case 'gl': { if (!g || !member) return; g.members = g.members.filter((m) => m.a !== a); this.note(g, a, 'left'); if (a === g.admin) g.noadmin = 1; if (g.admin === this.me) { g.rv++; this.newGroupPass(g); this.roster(g); } this.saveConv(g); this.onChange('convs'); break; }
@@ -695,7 +708,7 @@ export class Mail {
 
   // ------------------------------------------------------------------ my other devices
   takeSync(p, dev) {
-    if (p.op === 'msg' && p.m && p.v) { if (!this.convs.has(p.v.id)) { const v = structuredClone(p.v); v.unread = 0; this.convs.set(v.id, v); this.save(['convs', v.id, v]); } const old = this.msgs.get(p.m.id); if (old) Object.assign(old, p.m); const m = old || p.m; this.addMsg(m); if (p.m.from === this.me && p.v.kind === 'dm') this.saveContact(this.touch(p.v.a, 'out')); }
+    if (p.op === 'msg' && p.m && p.v) { for (const k of Object.keys(p.m.to || {})) if (['q', 'st'].includes(p.m.to[k])) p.m.to[k] = 's'; if (!this.convs.has(p.v.id)) { const v = structuredClone(p.v); v.unread = 0; this.convs.set(v.id, v); this.save(['convs', v.id, v]); } const old = this.msgs.get(p.m.id); if (old) Object.assign(old, p.m); const m = old || p.m; this.addMsg(m); if (p.m.from === this.me && p.v.kind === 'dm') this.saveContact(this.touch(p.v.a, 'out')); }
     else if (p.op === 'read') { const v = this.convs.get(p.id); if (v) { for (const m of this.list(p.id)) if (m.from !== this.me && !m.rd) { m.rd = p.ts; if (m.ttl) m.exp = p.ts + m.ttl * 1000; this.save(['msgs', m.id, m]); } v.unread = 0; this.saveConv(v); } }
     else if (p.op === 'contact' && w.isAddress(p.c?.a)) { const c = this.contacts.get(p.c.a) || {}; this.saveContact({ ...c, ...p.c }); if (p.c.state === 'friend') for (const v of this.convs.values()) if (v.req === p.c.a) { delete v.req; this.saveConv(v); } }
     else if (p.op === 'conv') { const v = this.convs.get(p.id); if (v) { Object.assign(v, p.f); this.saveConv(v); } }
@@ -710,8 +723,8 @@ export class Mail {
   async sendHistory(d) {
     await this.refreshSelf();
     if (!this.self.profile.devs.includes(d)) throw new MailError('gone');
-    const data = this.snapshot(3000);
-    const f = await this.attach({ name: 'history', bytes: w.utf8(JSON.stringify(data)) });
+    let n = 5000, bytes; do { bytes = w.utf8(JSON.stringify(this.snapshot(n))); n = Math.floor(n / 2); } while (bytes.length > 8e6 && n > 0);
+    const f = await this.attach({ name: 'history', bytes });
     const u = await this.upload(this.me, f); await this.dropFile(f);
     if (typeof u === 'string') throw new MailError(u);
     this.queue(this.me, { t: 'sync', op: 'hist', f: u }); this.quiet(d);
@@ -743,9 +756,11 @@ export class Mail {
   // ------------------------------------------------------------------ every so often
   tick() {
     const now = this.now(); let ch = false;
-    for (const m of [...this.msgs.values()]) if (m.exp && m.exp <= now) { for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); this.unindex(m); this.save(['msgs', m.id, null]); ch = true; }
+    const old = []; for (const m of this.msgs.values()) if (m.exp && m.exp <= now) old.push(m);
+    if (old.length) { ch = true; this.dropLog(old.map((m) => m.id)); for (const m of old) { for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); this.unindex(m); this.save(['msgs', m.id, null]); } }
     for (const [k, t] of this.typing) if (now - t.t > 7000) { this.typing.delete(k); this.onChange('typing'); }
     for (const v of [...this.convs.values()]) if (v.bin && now - v.bin > 30 * DAY) this.removeConv(v.id);
+    for (const v of this.convs.values()) if (v.snooze && v.snooze <= now) { v.snooze = 0; v.mark = 1; v.last = now; this.saveConv(v); ch = true; this.onNew({ from: v.a || v.people?.[0] || this.me, kind: 'remind', conv: v.id }, v); }
     if (ch) this.onChange('msgs');
     if (this.stopped) return;
     if (this.ws && this.online) { if (now - (this.lastPing || 0) > 40000) { this.lastPing = now; try { this.ws.send('ping'); } catch { /* closing */ } } if (now - this.lastPong > 100000) { const s = this.ws; this.ws = null; this.setOnline(false); try { s.close(); } catch { /* gone */ } this.connect(); } }

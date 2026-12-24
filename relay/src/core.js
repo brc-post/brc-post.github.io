@@ -56,7 +56,7 @@ export class MailboxCore {
       return this.keys(query, who, now);
     }
     if (route === 'POST /send') return this.send(data(), who, now);
-    if (method === 'PUT' && path.startsWith('/blob/')) return this.putBlob(path.slice(6), query, body, who, now);
+    if (method === 'PUT' && path.startsWith('/blob/')) return this.putBlob(path.slice(6), String(auth || '').replace(/^pass /, ''), body, who, now);
     if (method === 'GET' && path.startsWith('/blob/')) {
       if (!this.limit('blob', who, 300, now)) return no(429, 'slow down');
       return this.getBlob(path.slice(6));
@@ -261,7 +261,8 @@ export class MailboxCore {
   }
 
   // -------------------------------------------------------------- files (locked by the sender)
-  putBlob(id, { p }, body, who, now) {
+  putBlob(id, p, body, who, now) {
+    if (!this.limit('put', who, 120, now)) return no(429, 'slow down');
     if (!this.hasPass(p)) return no(402, 'contacts only');
     if (!w.isId(id) || !body || !body.length || body.length > LIMITS.blob * 1.2) return no(413, 'too big');
     if (this.db.get('b', id) != null) return no(409, 'taken');

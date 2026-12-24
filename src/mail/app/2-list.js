@@ -20,28 +20,29 @@ function showApp() {
 }
 function draw() { if (!M) return; drawNav(); drawList(); drawPane(); $('#app').classList.toggle('open', !!(S.conv || S.page || S.compose)); }
 
-const convs = () => [...M.convs.values()], active = (v) => !v.bin && !v.archived && !v.req && !v.invited;
+const convs = () => [...M.convs.values()], active = (v) => !v.bin && !v.archived && !v.req && !v.invited && !v.snooze;
 const requests = () => convs().filter((v) => (v.req || v.invited) && !v.bin && M.contact(v.req || v.admin)?.state !== 'blocked');
-const lastOf = (v) => [...M.list(v.id)].reverse().find((m) => m.kind !== 'note') || null;
+const lastOf = (v) => M.list(v.id).findLast((m) => m.kind !== 'note') || null;
 const NAV = {
   inbox: ['inbox', 'Inbox', (v) => active(v) && (v.kind !== 'letter' || M.list(v.id).some((m) => m.from !== M.me))],
   chats: ['chat', 'Chats', (v) => active(v) && v.kind !== 'letter'],
   letters: ['file', 'Letters', (v) => active(v) && v.kind === 'letter'],
   requests: ['ask', 'Requests'], starred: ['star', 'Starred'],
   sent: ['sent', 'Sent letters', (v) => v.kind === 'letter' && !v.bin && M.list(v.id).some((m) => m.from === M.me)],
-  drafts: ['draft', 'Drafts'], archive: ['arch', 'Archive', (v) => v.archived && !v.bin && !v.req], bin: ['bin', 'Bin', (v) => !!v.bin], people: ['people', 'People'],
+  drafts: ['draft', 'Drafts'], later: ['clock', 'Reminders', (v) => v.snooze && !v.bin], archive: ['arch', 'Archive', (v) => v.archived && !v.bin && !v.req], bin: ['bin', 'Bin', (v) => !!v.bin], people: ['people', 'People'],
 };
-const FOLDERS = ['inbox', 'chats', 'letters', 'requests', 'starred', 'sent', 'drafts', 'archive', 'bin'];
+const FOLDERS = ['inbox', 'chats', 'letters', 'requests', 'starred', 'sent', 'drafts', 'later', 'archive', 'bin'];
 function unread(k) {
   if (k === 'requests') return requests().length;
   if (k === 'drafts') return M.drafts.size;
+  if (k === 'later') return convs().filter(NAV.later[2]).length;
   return ['inbox', 'chats', 'letters'].includes(k) ? convs().filter((v) => NAV[k][2](v) && !v.muted && (v.unread || v.mark)).length : 0;
 }
 const labels = () => [...new Set(convs().flatMap((v) => v.labels || []))].sort();
 function goNav(k, label = null) { flushDraft(); Object.assign(S, { nav: k, label, conv: null, page: null, compose: null, q: '' }); draw(); $('.rows')?.scrollTo(0, 0); }
 
 function drawNav() {
-  const item = (k) => { const n = unread(k); return el('button', { type: 'button', class: 'ni', 'aria-current': S.nav === k && S.page !== 'settings' ? 'page' : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el('span', {}, NAV[k][1]), n ? el('span', { class: 'n' + (k !== 'drafts' ? ' hot' : '') }, String(n)) : null); };
+  const item = (k) => { const n = unread(k); return el('button', { type: 'button', class: 'ni', 'aria-current': S.nav === k && S.page !== 'settings' ? 'page' : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el('span', {}, NAV[k][1]), n ? el('span', { class: 'n' + (!['drafts', 'later'].includes(k) ? ' hot' : '') }, String(n)) : null); };
   const focus = document.activeElement?.closest?.('#nav, #tabs') ? [...document.activeElement.parentElement.children].indexOf(document.activeElement) : -1, inNav = !!document.activeElement?.closest?.('#nav');
   $('#nav').replaceChildren(el('div', { class: 'brand' }, mark(), word()), btn('Write', (e) => writeMenu(e.currentTarget), 'main', 'pen'),
     ...FOLDERS.map(item), el('hr'), item('people'), ...labels().map((l) => el('button', { type: 'button', class: 'ni', title: l, 'aria-current': S.label === l ? 'page' : null, onclick: () => goNav('label', l) }, icon('tag'), own(l))),
@@ -65,13 +66,23 @@ function statusIcon(m) {
   if (s.every((x) => x === 'r' || x === 'd')) return t('checks', 'Delivered');
   return t('check', 'Sent');
 }
+/** Splits off the earlier letter quoted at the end of an answer. */
+function splitQuote(x) {
+  const l = x.split('\n'); let i = l.length;
+  while (i > 0 && (/^>/.test(l[i - 1]) || !l[i - 1].trim())) i--;
+  if (!l.slice(i).some((s) => /^>/.test(s))) return [x, ''];
+  if (i > 0 && /:$/.test(l[i - 1])) i--;
+  const own1 = l.slice(0, i).join('\n').trimEnd();
+  return own1 ? [own1, l.slice(i).join('\n')] : [x, ''];
+}
 function preview(m) {
   if (!m) return '';
   if (m.gone) return el('i', {}, 'Message taken back');
-  const t = (m.x || '').replace(/\s+/g, ' ').replace(/[*`>]/g, '').slice(0, 120);
+  const t = splitQuote(m.x || '')[0].replace(/\s+/g, ' ').replace(/[*`]/g, '').slice(0, 120);
   if (t.trim()) return own(t);
   if (m.poll) return own(m.poll.q);
   if (m.brc) return el('span', {}, 'Asks for BRC');
+  if (m.who) return el('span', {}, 'Introduces someone');
   if (m.at) return m.at[0].type.startsWith('image/') ? el('span', {}, 'Photo') : m.at[0].type.startsWith('audio/') ? el('span', {}, 'Voice message') : own(m.at[0].name);
   return m.nofile ? el('span', {}, 'A file') : '';
 }
@@ -80,7 +91,7 @@ function row(v) {
   const who = letter ? [...new Set(M.list(v.id).filter((x) => x.kind !== 'note').map((x) => x.from))].map((a) => meOr(a, 'me')).join(', ') || v.people.map(nameOf).join(', ') : convName(v);
   const line = t ? el('span', { class: 'good' }, 'typing…') : d ? [el('span', { class: 'bad' }, 'Draft'), ' ', own(d)] : v.invited ? el('span', {}, 'Invites you to a group') : [v.kind === 'group' && m && m.from !== M.me ? own(nameOf(m.from) + ': ') : null, preview(m)];
   return el('button', { type: 'button', class: 'it' + (un ? ' un' : ''), 'data-id': v.id, 'aria-current': S.conv === v.id ? 'true' : null, onclick: () => openConv(v.id), oncontextmenu: (e) => { e.preventDefault(); convMenu({ x: e.clientX, y: e.clientY }, v); } },
-    convFace(v), el('div', { class: 'grow' }, el('div', { class: 't' }, own(who, 'b'), el('time', {}, v.last ? when(v.last) : '')),
+    convFace(v), el('div', { class: 'grow' }, el('div', { class: 't' }, own(who, 'b'), el('time', {}, v.snooze ? when(v.snooze) : v.last ? when(v.last) : '')),
       letter ? el('div', { class: 'su', translate: v.su ? 'no' : null }, v.su || '(no subject)') : null,
       el('div', { class: 'r' }, m && m.from === M.me && !d && !t ? statusIcon(m) : null, el('div', { class: 'p' }, line), letter && M.list(v.id).some((x) => x.at) ? icon('clip') : null, v.pinned ? icon('pin') : null, v.muted ? icon('mute') : null, v.unread ? el('span', { class: 'badge' }, String(v.unread)) : v.mark ? el('span', { class: 'badge' }, '•') : null),
       v.labels?.length ? el('div', { class: 'row wrap', style: 'gap:.3rem;margin-top:.2rem' }, v.labels.map((l) => el('span', { class: 'tag', translate: 'no' }, l))) : null));
@@ -120,6 +131,7 @@ const EMPTY = {
   requests: () => empty('shield', 'No requests', 'When someone new writes, their first message waits here until you decide.'),
   starred: () => empty('star', 'Nothing starred', 'Star a message to find it again here.'), sent: () => empty('sent', 'Nothing sent yet'),
   drafts: () => empty('draft', 'No drafts', 'Letters you start are kept here until you send them.'),
+  later: () => empty('clock', 'No reminders', 'Choose “Remind me later” on a conversation and it comes back to the top at that time.'),
   archive: () => empty('arch', 'Archive is empty', 'Archived conversations come back by themselves when someone writes.'),
   bin: () => empty('bin', 'The bin is empty', 'Things stay here for 30 days.'), label: () => empty('tag', 'Nothing with this label'),
   people: () => empty('people', 'No people yet', 'Add someone by their @name, address or mailbox link, or send them yours.', btn('Add someone', addPerson, 'main sm')),

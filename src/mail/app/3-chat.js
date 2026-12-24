@@ -28,7 +28,7 @@ function drawPane() {
   const v = S.conv && M.convs.get(S.conv);
   if (!v) { S.conv = null; paneKey = ''; P.replaceChildren(empty('lock', 'Pick something to read', 'Or press C to write.')); return; }
   const first = paneKey !== v.id, old = $('.scroll', P), nearEnd = first || S.stick || !old || old.scrollHeight - old.scrollTop - old.clientHeight < 120, oldH = old?.scrollHeight, oldT = old?.scrollTop;
-  if (first) { paneKey = v.id; P.replaceChildren(el('div', { class: 'ph' }), el('div', { class: 'ps' }), el('div', { class: 'scroll', tabindex: '-1' }), el('div', { class: 'pc' })); compNode = null; }
+  if (first) { const down = ib('down', 'Newest message', () => { const b = $('.scroll', P); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); }, { class: 'ib jump', hidden: true }); paneKey = v.id; P.replaceChildren(el('div', { class: 'ph' }), el('div', { class: 'ps' }), el('div', { class: 'scroll', tabindex: '-1', onscroll: (e) => { const b = e.target; down.hidden = v.kind === 'letter' || b.scrollHeight - b.scrollTop - b.clientHeight < 400; } }), el('div', { class: 'dw' }, down), el('div', { class: 'pc' })); compNode = null; }
   drawHead(v);
   $('.ps', P).replaceChildren(...convStrips(v));
   const box = $('.scroll', P);
@@ -64,6 +64,7 @@ function toBin(v) {
   if (S.conv === v.id) closePane();
   M.flag(v.id, { bin: Date.now(), unread: 0 }); toast('Moved to the bin', ['Undo', () => M.flag(v.id, { bin: 0 })]);
 }
+const snooze = (v) => laterSheet((at) => { if (S.conv === v.id) closePane(); M.flag(v.id, { snooze: at }); toast('It comes back to your inbox then.', ['Undo', () => M.flag(v.id, { snooze: 0 })]); }, 'Remind me later', 'The conversation leaves your inbox and comes back at the top at this time.', 'Remind me then');
 const TTLS = [[0, 'Off'], [3600, '1 hour'], [86400, '1 day'], [604800, '1 week'], [2592000, '30 days']], ttlName = (s) => TTLS.find((t) => t[0] === (s || 0))?.[1] || `${Math.round(s / 3600)} h`;
 function ttlSheet(v) {
   const s = sheet('Disappearing messages', el('p', {}, 'New messages in this chat are removed from everyone\'s device this long after they are read. Someone can still take a photo of the screen.'),
@@ -82,7 +83,7 @@ function convMenu(at, v) {
   menu(at, [
     v.kind === 'dm' && ['people', 'About this person', () => openPerson(v.a)], v.kind === 'group' && ['group', 'About this group', () => openPage('group', v.id)],
     ['pin', v.pinned ? 'Unpin' : 'Pin to the top', () => M.flag(v.id, { pinned: v.pinned ? 0 : 1 })], ['mute', v.muted ? 'Unmute' : 'Mute', () => M.flag(v.id, { muted: v.muted ? 0 : 1 })],
-    !v.unread && !v.mark && ['chat', 'Mark as unread', () => { if (S.conv === v.id) closePane(); M.flag(v.id, { mark: 1 }); }], ['tag', 'Labels', () => labelSheet(v)],
+    !v.unread && !v.mark && ['chat', 'Mark as unread', () => { if (S.conv === v.id) closePane(); M.flag(v.id, { mark: 1 }); }], !v.req && ['clock', v.snooze ? 'Back to inbox now' : 'Remind me later', () => (v.snooze ? M.flag(v.id, { snooze: 0 }) : snooze(v))], ['tag', 'Labels', () => labelSheet(v)],
     v.kind !== 'letter' && !v.left && !v.req && ['timer', 'Disappearing messages', () => ttlSheet(v)], ['file', 'Save as a text file', () => exportText(v)], null,
     ['arch', v.archived ? 'Back to inbox' : 'Archive', () => archive(v)], ['bin', v.bin ? 'Take out of the bin' : 'Move to bin', () => toBin(v)], v.bin && ['bin', 'Delete for good', gone, 'bad'],
     v.kind === 'group' && !v.left && ['out', 'Leave the group', () => leaveAsk(v), 'bad'], v.kind === 'dm' && M.contact(v.a)?.state !== 'blocked' && ['shield', 'Block', () => blockAsk(v.a), 'bad'],
@@ -172,6 +173,7 @@ function cards(m) {
     const c = m.poll.o.map((_, i) => Object.values(m.v || {}).filter((x) => x === i).length), n = c.reduce((a, b) => a + b, 0), closed = M.convs.get(m.conv)?.left || M.convs.get(m.conv)?.req;
     out.push(el('div', { class: 'card2', translate: 'no' }, el('b', {}, m.poll.q), m.poll.o.map((o, i) => el('button', { type: 'button', class: 'opt' + (m.v?.[M.me] === i ? ' on' : ''), disabled: !!closed, 'aria-pressed': String(m.v?.[M.me] === i), title: Object.entries(m.v || {}).filter(([, x]) => x === i).map(([a]) => meOr(a)).join(', '), onclick: () => M.vote(m.id, i) }, el('i', { style: `width:${n ? (c[i] / n) * 100 : 0}%` }), el('span', {}, o), el('span', {}, String(c[i]))))));
   }
+  if (m.who) out.push(el('div', { class: 'card2' }, el('div', { class: 'row' }, face(m.who.a), el('div', { class: 'grow' }, own(m.who.n || nameOf(m.who.a), 'b'), el('div', { class: 'mono muted' }, `${m.who.a.slice(0, 10)}…${m.who.a.slice(-6)}`))), known.lookalikeOf(m.who.a) ? el('span', { class: 'bad small' }, 'Careful: this address imitates an official BRC Works address.') : null, m.from === M.me || m.who.a === M.me || M.convs.get(m.conv)?.req ? null : el('div', { class: 'row' }, btn('Write to them', () => startChat(m.who.a), 'sm'))));
   if (m.nofile) out.push(el('span', { class: 'small' }, 'A file came with this. Files from people you haven\'t accepted aren\'t opened.'));
   return out;
 }
@@ -179,7 +181,7 @@ const ONLY = /^(?:\p{Extended_Pictographic}\ufe0f?[\u{1f3fb}-\u{1f3ff}]?(?:\u200
 const waiting = (m) => m.when > Date.now() && Object.values(m.to || {}).some((s) => s === 'q');
 function bubble(m, v, { first, last }) {
   const mine = m.from === M.me, plain = !m.at && !m.re, q = m.re && M.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith('f')), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes('st');
-  const pics = !m.x && !m.re && (m.at || m.brc || m.poll);
+  const pics = !m.x && !m.re && (m.at || m.brc || m.poll || m.who);
   const body = m.gone ? el('div', { class: 'bub gone' }, mine ? 'You took this message back' : 'This message was taken back')
     : el('div', { class: 'bub' + (plain && ONLY.test(m.x) ? ' big' : '') + (pics ? ' pic' : '') }, m.re ? el('button', { type: 'button', class: 'q', onclick: () => { if (q) { showUpTo(v, m.re); drawPane(); } } }, q ? [own(meOr(q.from), 'b'), el('span', {}, preview(q))] : el('span', {}, 'An earlier message')) : null, files(m), cards(m), m.x ? rich(m.x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : '' }) : null);
   const rx = {}; for (const [a, e] of Object.entries(m.rx || {})) (rx[e] ??= []).push(a);
@@ -237,7 +239,7 @@ function drawComp(v) {
     });
     t.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); addFiles(f); } });
     sendB.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(sendB, [['clock', 'Send later', later]]); });
-    const plus = (e) => menu(e.currentTarget, [['clip', 'Photos and files', () => pickFiles()], ['poll', 'Ask a question', () => pollSheet(v)], ['coin', 'Ask for BRC', () => brcSheet(v)], ['clock', 'Send later', () => (t.value.trim() || S.files.length ? later() : toast('Write the message first.'))], ['timer', 'Disappearing messages', () => ttlSheet(v)]]);
+    const plus = (e) => menu(e.currentTarget, [['clip', 'Photos and files', () => pickFiles()], ['poll', 'Ask a question', () => pollSheet(v)], ['coin', 'Ask for BRC', () => brcSheet(v)], ['people', 'Introduce someone', () => choose('Introduce someone', (id) => { const a = id.slice(2); S.stick = true; M.sendChat(v.id, { who: { a, n: M.contact(a)?.their || M.contact(a)?.name || '' } }); }, true)], ['clock', 'Send later', () => (t.value.trim() || S.files.length ? later() : toast('Write the message first.'))], ['timer', 'Disappearing messages', () => ttlSheet(v)]]);
     const smile = (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); paint(); })]);
     compNode = el('div', { class: 'comp' }, el('div', { class: 'cx' }), el('div', { class: 'bar' }, ib('plus', 'Add', plus), t, ib('smile', 'Emoji', smile), micB, sendB));
     compNode.paint = paint; slot.replaceChildren(compNode); fit(t);
@@ -322,10 +324,10 @@ function brcSheet(v) {
     M.self.settings.coin = x; M.saveSelf(); S.stick = true; M.sendChat(v.id, { brc: { a: x, v: amt, n: clean(t.value, 80) } }); s.close();
   }, 'main')));
 }
-function laterSheet(fn) {
+function laterSheet(fn, title = 'Send later', text = 'It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn\'t, it goes the next time you open it.', ok = 'Send at this time') {
   const now = new Date(), pad = (n) => String(n).padStart(2, '0'), f = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const tm = new Date(now), ev = new Date(now); tm.setDate(tm.getDate() + 1); tm.setHours(8, 0, 0, 0); ev.setHours(18, 0, 0, 0);
   const i = el('input', { type: 'datetime-local', value: f(tm), min: f(now), 'aria-label': 'When' }), go = (d) => { if (!(d > Date.now())) { toast('Pick a time that is still to come.'); return; } s.close(); fn(+d); };
-  const s = sheet('Send later', el('p', {}, 'It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn\'t, it goes the next time you open it.'),
-    el('div', { class: 'pick' }, ev - now > 6e5 ? el('button', { type: 'button', onclick: () => go(ev) }, el('b', {}, 'This evening, 6 pm')) : null, el('button', { type: 'button', onclick: () => go(tm) }, el('b', {}, 'Tomorrow morning, 8 am'))), i, el('div', { class: 'end' }, btn('Send at this time', () => go(new Date(i.value)), 'main')));
+  const s = sheet(title, el('p', {}, text),
+    el('div', { class: 'pick' }, ev - now > 6e5 ? el('button', { type: 'button', onclick: () => go(ev) }, el('b', {}, 'This evening, 6 pm')) : null, el('button', { type: 'button', onclick: () => go(tm) }, el('b', {}, 'Tomorrow morning, 8 am'))), i, el('div', { class: 'end' }, btn(ok, () => go(new Date(i.value)), 'main')));
 }
