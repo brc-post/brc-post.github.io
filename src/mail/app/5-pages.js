@@ -1,0 +1,181 @@
+
+// ---------------------------------------------------------------- pages: you, a person, a group, settings
+function openPage(p, who = null) { const back = S.conv || (S.page ? S.from : null); flushDraft(); S.recHold?.(); Object.assign(S, { page: p, who, compose: null, conv: null, from: back }); paneKey = ''; draw(); $('#pane').focus(); }
+const openPerson = (a) => openPage('person', a);
+const cd = (title, ...k) => el('section', { class: 'cd' }, title ? el('h3', {}, title) : null, ...k);
+const sw = (on, title, sub, fn) => el('label', { class: 'sw' }, el('input', { type: 'checkbox', checked: !!on, onchange: (e) => fn(e.target.checked, e.target) }), el('span', {}, el('b', {}, title), sub ? el('small', {}, sub) : null));
+function qr(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  p.setAttribute('d', d); s.append(p); s.setAttribute('viewBox', `0 0 ${n} ${n}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'QR code');
+  return el('div', { class: 'qr' }, s);
+}
+function pageView() {
+  const goBack = () => { const f = S.from; if (f && M.convs.has(f)) openConv(f); else closePane(); };
+  const [t, k] = { you: () => ['Your mailbox', youPage()], person: () => ['About this person', personPage(S.who)], group: () => ['About this group', groupPage(M.convs.get(S.who))], thread: () => ['Who is in this letter', threadPage(M.convs.get(S.who))], settings: () => ['Settings', settingsPage()] }[S.page]();
+  return [el('div', { class: 'ph' }, ib('back', 'Back', goBack), el('h2', { class: 'grow', style: 'padding-left:.4rem' }, t)), el('div', { class: 'scroll', style: 'padding:0' }, el('div', { class: 'page' }, ...k.filter(Boolean)))];
+}
+const threadPage = (v) => (v ? [cd(null, ...v.people.map((a) => el('button', { type: 'button', class: 'it', onclick: () => openPerson(a) }, face(a), own(nameOf(a), 'span', { class: 'grow', style: 'align-self:center' }))))] : []);
+function youPage() {
+  const share = () => navigator.share({ text: `${T('Write to me privately on BRC Mail:')} ${link(M.me)}` }).catch(() => {});
+  const drop = async () => { if (await ask('Give up this name?', 'Someone else can then take it, and people who type it would reach them.', 'Give it up', { danger: true })) M.dropName().catch(oops); };
+  return [
+    cd('Let people write to you', el('p', {}, 'Send this link to anyone. It opens a mailbox for them if they need one, and starts a chat with you.'), el('div', { class: 'row wrap', style: 'align-items:flex-start;gap:1.1rem' }, qr(link(M.me)), el('div', { class: 'stack grow', style: 'min-width:12rem' }, el('span', { class: 'mono' }, link(M.me)), el('div', { class: 'row wrap' }, btn('Copy link', () => copy(link(M.me)), 'main sm', 'copy'), navigator.share ? btn('Share', share, 'sm') : null, btn('Copy address', () => copy(M.me), 'sm'))))),
+    cd('Your @name', ...(M.self.at ? [el('p', {}, 'People can find you as ', own('@' + M.self.at, 'b'), '.'), el('div', { class: 'row' }, btn('Copy', () => copy('@' + M.self.at), 'sm'), btn('Give it up', drop, 'sm warn'))] : nameForm())),
+    cd('Your six words', el('p', {}, 'Read them to someone on the phone. If they see the same six words for you, nobody is in the middle.'), wordsRow(M.me)),
+  ];
+}
+function nameForm() {
+  const i = el('input', { type: 'text', maxlength: 20, placeholder: 'maya', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your @name' }), b = el('button', { type: 'submit', class: 'btn sm main' }, 'Take it');
+  return [el('p', {}, 'Easier to say than an address. Optional, public, and first come first served.'), el('form', { class: 'row', onsubmit: async (e) => {
+    e.preventDefault(); const n = i.value.trim().toLowerCase().replace(/^@/, ''); if (!nameAllowed(n)) { toast(ERR.name); return; }
+    b.disabled = true; try { await M.claimName(n); i.blur(); paneKey = ''; draw(); toast('It\'s yours.'); } catch (err) { b.disabled = false; oops(err); }
+  } }, i, b)];
+}
+function personPage(a) {
+  const c = M.contact(a) || { a, state: 'none' }, name = el('input', { type: 'text', maxlength: 30, value: c.name || '', placeholder: c.their || T('Name'), 'aria-label': 'What you call them', onchange: () => { M.rename(a, name.value); toast('Saved', null, 1500); } });
+  const v = M.convs.get('d:' + a), known2 = ['friend', 'out'].includes(c.state), shared = [...M.msgs.values()].filter((m) => m.at && m.conv === 'd:' + a).sort((x, y) => y.ts - x.ts).slice(0, 12), groups = M.groups().filter((g) => !g.left && !g.invited && g.members.some((m) => m.a === a));
+  const remove = async () => { if (await ask('Remove this person?', 'Your chat is deleted from this device and they need a new stamp to write to you.', 'Remove', { danger: true })) { S.from = null; closePane(); M.forget(a).catch(oops); } };
+  return [
+    el('div', { class: 'row', style: 'gap:1rem' }, face(a, 'l'), el('div', { class: 'grow' }, own(nameOf(a), 'h1'), c.their && c.name && c.their !== c.name ? el('p', { class: 'muted', style: 'margin:.2rem 0 0' }, el('span', {}, 'Calls themselves'), ' ', own(c.their)) : null, c.prof?.nm ? own('@' + c.prof.nm, 'span', { class: 'muted' }) : null)),
+    known.lookalikeOf(a) ? el('div', { class: 'strip r', style: 'margin:0' }, 'Careful: this address imitates an official BRC Works address.') : null,
+    el('div', { class: 'row wrap' }, c.state !== 'blocked' && c.state !== 'request' ? [btn('Chat', () => startChat(a), 'main sm', 'chat'), btn('Letter', () => compose({ to: [a] }), 'sm', 'pen')] : null, btn('Copy address', () => copy(a), 'sm', 'copy')),
+    known2 ? cd('What you call them', name, el('p', { class: 'small muted' }, 'Only you see this.')) : null,
+    cd('Check it\'s really them', el('p', {}, 'Call or meet them. They open “Your mailbox” and read you their six words. They should be:'), wordsRow(a), !known2 ? null : c.verified ? el('div', { class: 'row wrap' }, el('span', { class: 'tag g' }, icon('shield'), 'Checked'), el('span', { class: 'small muted grow' }, full(c.verified)), btn('Undo', () => M.verify(a, false), 'sm')) : btn('They match', () => M.verify(a, true), 'sm')),
+    v && known2 ? cd('This chat', sw(v.muted, 'Mute', 'No notifications from this chat.', (x) => M.flag(v.id, { muted: x ? 1 : 0 })), el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Disappearing messages'), btn(ttlName(v.ttl), () => ttlSheet(v), 'sm'))) : null,
+    shared.length ? cd('Files', el('div', { class: 'row wrap' }, shared.flatMap((m) => files(m)))) : null, groups.length ? cd('Groups you share', groups.map((g) => el('button', { type: 'button', class: 'link', onclick: () => openConv(g.id) }, own(g.name)))) : null,
+    cd(null, el('span', { class: 'mono' }, a), el('div', { class: 'row wrap' }, c.state === 'blocked' ? btn('Unblock', () => M.unblock(a), 'sm') : btn('Block', () => blockAsk(a), 'sm warn'), known2 ? btn('Remove and delete chat', remove, 'sm warn') : null)),
+  ];
+}
+function groupPage(v) {
+  if (!v) return [];
+  const mine = v.admin === M.me && !v.left, name = el('input', { type: 'text', maxlength: 60, value: v.name, 'aria-label': 'Name of the group', onchange: () => M.changeGroup(v.id, { name: name.value }) });
+  const add = () => { const fr = [...M.contacts.values()].filter((c) => c.state === 'friend' && !v.members.some((m) => m.a === c.a)), s = sheet('Invite to the group', fr.length ? el('div', { class: 'pick' }, fr.map((c) => el('button', { type: 'button', class: 'row', onclick: () => { M.changeGroup(v.id, { add: [c.a] }); s.close(); } }, face(c.a, 's'), own(nameOf(c.a))))) : el('p', {}, 'Everyone you know is already in it.')); };
+  const out = async (a) => { if (await ask('Remove them from the group?', 'They stop getting new messages. They keep the ones they have.', 'Remove', { danger: true })) M.changeGroup(v.id, { remove: [a] }); };
+  return [
+    el('div', { class: 'row', style: 'gap:1rem' }, gface(v, 'l'), own(v.name, 'h1', { class: 'grow' })), mine ? cd('Name of the group', name) : null,
+    cd('People', v.members.map((m) => el('div', { class: 'row' }, face(m.a, 's'), el('button', { type: 'button', class: 'link grow', style: 'text-decoration:none;color:inherit', onclick: () => m.a !== M.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el('span', { class: 'tag b' }, 'Made the group') : !m.in ? el('span', { class: 'tag' }, 'Invited') : null, mine && m.a !== M.me ? ib('x', 'Remove from the group', () => out(m.a)) : null)), mine && v.members.length < 25 ? btn('Invite someone', add, 'sm', 'plus') : null),
+    cd('This chat', sw(v.muted, 'Mute', 'No notifications from this group.', (x) => M.flag(v.id, { muted: x ? 1 : 0 })), v.left ? null : el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Disappearing messages'), btn(ttlName(v.ttl), () => ttlSheet(v), 'sm'))),
+    el('p', { class: 'small muted' }, 'Each message is locked separately for each person. Only the person who made the group can change who is in it.'), v.left ? null : btn('Leave the group', () => leaveAsk(v), 'warn'),
+  ];
+}
+const PRICES = [[PRICE.light, 'A light stamp', 'A few seconds of their computer\'s work. Right for most people.'], [PRICE.standard, 'A standard stamp', 'Four times as much work. Good if you get unwanted mail.'], [PRICE.strong, 'A strong stamp', 'Minutes of work. Only people who really mean it.'], [-1, 'Nobody new', 'Only people you know can write.']];
+function settingsPage() {
+  const s = M.self.settings, set = (k, x) => { s[k] = x; M.saveSelf(); };
+  const nm = el('input', { type: 'text', maxlength: 30, value: M.self.name, 'aria-label': 'Your name', onchange: () => { M.self.name = clean(nm.value, 30); M.saveSelf(); drawNav(); toast('People see it with your next message.'); } }), sg = el('textarea', { rows: 3, maxlength: 500, value: s.sign || '', 'aria-label': 'Signature', onchange: () => set('sign', sg.value) });
+  const price = el('div', { class: 'pick', role: 'radiogroup' }, PRICES.map(([p, t, d]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(M.self.profile.price === p), onclick: () => M.setPrice(p).catch(oops) }, el('b', {}, t), el('small', {}, d))));
+  const seg = (label, opts, cur, fn) => el('label', { class: 'field' }, el('span', {}, label), el('select', { onchange: (e) => fn(e.target.value) }, opts.map(([v, t]) => el('option', { value: v, ...(String(v) === String(cur) ? { selected: true } : {}) }, T(t)))));
+  const dropDev = async (d) => { if (await ask('Remove that device?', 'It gets no more mail. What it already has stays on it.', 'Remove', { danger: true })) M.removeDevice(d).catch(oops); };
+  const saveMail = async () => { await M.saving; save(JSON.stringify(M.exportBackup()), `brc-mail-${M.me.slice(0, 8)}-${new Date().toISOString().slice(0, 10)}.json`, 'application/json'); toast('Saved. Photos and files are not in it.'); };
+  const bring = () => { const p = $('#pick-one'); p.onchange = async () => { const f = p.files[0]; p.value = ''; if (!f) return; try { let o; try { o = JSON.parse(await f.text()); } catch { throw new MailError('file'); } const n = M.importBackup(o); toast(n === 1 ? '1 message brought back.' : `${n} messages brought back.`); } catch (e) { oops(e); } }; p.click(); };
+  const saveKey = () => { const b = ls.get(KEYBOX); if (b && JSON.parse(b).address === M.me) save(b, `brc-mailbox-key-${M.me.slice(0, 8)}.json`, 'application/json'); else toast('This browser doesn\'t have it. Use the file you saved when you made the mailbox.'); };
+  return [
+    el('button', { type: 'button', class: 'cd it', style: 'display:flex', onclick: () => openPage('you') }, face(M.me), el('div', { class: 'grow' }, own(M.self.at ? '@' + M.self.at : nameOf(M.me), 'b'), el('div', { class: 'small muted' }, 'Your link, @name and six words')), icon('fwd')),
+    cd('Your name', nm, el('p', { class: 'small muted' }, 'People you write to see it.')), cd('What a stranger needs to reach you', price),
+    cd('Reading and typing', sw(s.read, 'Tell people when I\'ve read their message', null, (x) => set('read', x)), sw(s.typing, 'Show when I\'m typing', null, (x) => set('typing', x))),
+    cd('Letters', seg('Time to undo a sent letter', [[0, 'None'], [5, '5 seconds'], [10, '10 seconds'], [30, '30 seconds']], s.undo, (x) => set('undo', Number(x))), el('label', { class: 'field' }, el('span', {}, 'Signature'), sg)),
+    cd('Notifications', sw(prefs.notify && 'Notification' in window && Notification.permission === 'granted', 'Tell me about new mail', 'Shows a name, never the text. On a phone, add BRC Mail to the home screen first.', setNotify), sw(s.sound, 'Play a soft sound', null, (x) => { set('sound', x); if (x) ping(); })),
+    cd('Look', seg('Light or dark', [['auto', 'Same as this device'], ['light', 'Light'], ['dark', 'Dark']], theme, setTheme), el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Language'), langBtn())),
+    demo ? null : cd('This device', sw(prefs.stay, 'Stay signed in on this device', 'Anyone who can open this browser can then read your mail.', async (x) => { prefs.stay = x; savePrefs(); if (x) await keepSignedIn(wallet).catch(() => {}); else await forgetKept(); }), seg('Lock by itself when I\'m away', [[0, 'Never'], [5, 'After 5 minutes'], [30, 'After 30 minutes'], [120, 'After 2 hours']], prefs.idle, (x) => { prefs.idle = Number(x); savePrefs(); }), btn('Lock now', () => lock(), 'sm', 'lock')),
+    cd('Your devices', M.self.profile.devs.map((d) => el('div', { class: 'row' }, icon('dev'), el('span', { class: 'grow' }, el('span', {}, d === M.dev.d ? 'This device' : 'Another device'), ' ', el('span', { class: 'mono muted' }, d.slice(0, 6))), d === M.dev.d ? null : btn('Remove', () => dropDev(d), 'sm warn'))), el('p', { class: 'small muted' }, 'To add one, open BRC Mail there and choose “I already have one” with your backup file and password. Up to 5 devices.')),
+    cd('Backup', el('p', {}, 'Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox.'), el('div', { class: 'row wrap' }, demo ? null : btn('Save key file', saveKey, 'sm', 'down'), btn('Save my mail', saveMail, 'sm', 'down'), btn('Bring mail back', bring, 'sm')), M.usage ? el('p', { class: 'small muted' }, `Waiting files use ${size(M.usage.files)} of ${size(M.usage.limit)} on the relay.`) : null),
+    cd('Good to know', el('p', {}, 'The relay sees which mailbox a message is for, when, and roughly how big. It can\'t read it, and it isn\'t told who sent it. Like any website, it sees the internet address you connect from.'), el('p', {}, 'If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.'), el('p', {}, 'This is a test version. No outside security expert has checked it yet, so don\'t trust it with anything dangerous to lose.'), linkBtn('Keyboard shortcuts', keysSheet)),
+    demo ? btn('Leave practice mode', () => location.reload(), 'warn') : cd('Delete', el('p', {}, 'Removes your mailbox and waiting mail from the relay, and all mail on this device. Your @name becomes free.'), btn('Delete this mailbox', delMailbox, 'warn')),
+    el('p', { class: 'small muted' }, 'BRC Mail __VERSION__ · ', el('span', { class: 'mono' }, '__BUILD__')),
+  ];
+}
+function delMailbox() {
+  const i = el('input', { type: 'text', 'aria-label': 'Type DELETE', autocapitalize: 'characters', autofocus: true });
+  const s = sheet('Delete this mailbox?', el('p', {}, 'This can\'t be undone. Type DELETE to go on.'), i, el('div', { class: 'end' }, btn('Keep it', () => s.close()), btn('Delete', async () => { if (i.value.trim() !== 'DELETE') { i.focus(); return; } try { const m = M; await m.deleteMailbox(); M = null; await forgetKept(); location.reload(); } catch (e) { oops(e); } }, 'warn')));
+}
+const KEYS = [['C', 'Write a letter'], ['N', 'New chat'], ['/', 'Search'], ['J  K', 'Next, previous'], ['E', 'Archive'], ['#', 'Move to bin'], ['R', 'Reply'], ['U', 'Mark as unread'], ['Esc', 'Close'], ['Ctrl + Enter', 'Send a letter'], ['?', 'This list']];
+function keysSheet() { sheet('Keyboard shortcuts', el('div', { class: 'stack' }, KEYS.map(([k, t]) => el('div', { class: 'row' }, el('kbd', { class: 'tag mono', style: 'min-width:6rem;justify-content:center' }, k), el('span', {}, t))))); }
+
+// ---------------------------------------------------------------- telling you about new mail
+async function setNotify(on, input) {
+  if (!on) { prefs.notify = false; savePrefs(); pushOff(); return; }
+  if (!('Notification' in window)) { input.checked = false; toast('On an iPhone, first add BRC Mail to the home screen: Share, then Add to Home Screen.', null, 8000); return; }
+  if (await Notification.requestPermission() !== 'granted') { input.checked = false; toast('Notifications are blocked for this page in your browser\'s settings.'); return; }
+  prefs.notify = true; savePrefs(); if (!demo) pushOn().catch(() => {});
+}
+async function pushOn() {
+  if (demo || !('serviceWorker' in navigator) || !('PushManager' in window) || !(await navigator.serviceWorker.getRegistration())) return;
+  const info = await webNet.fetch(`${M.self.relay}/v1/info`, { method: 'GET', headers: {} }); if (!info.body.vapid) return;
+  const reg = await navigator.serviceWorker.ready, k = Uint8Array.from(atob(info.body.vapid.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }));
+  await M.call('PUT', M.me, '/push', { auth: true, json: { d: M.dev.d, url: sub.endpoint } });
+}
+async function pushOff() { try { const r = await navigator.serviceWorker?.getRegistration(); await (await r?.pushManager?.getSubscription())?.unsubscribe(); if (M && !demo) await M.call('PUT', M.me, '/push', { auth: true, json: { d: M.dev.d, url: null } }); } catch { /* nothing to undo */ } }
+let actx = null;
+function ping() {
+  try {
+    actx ??= new AudioContext(); const t = actx.currentTime, g = actx.createGain(); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    for (const [f, d] of [[660, 0], [880, 0.09]]) { const o = actx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t + d); o.stop(t + 0.5); }
+  } catch { /* no sound here */ }
+}
+function arrived(m, v) {
+  if (!M || (!document.hidden && document.hasFocus() && S.conv === v.id)) return;
+  if (M.self.settings.sound) ping();
+  if (!prefs.notify || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const n = new Notification(v.req ? T('A message request') : nameOf(m.from), { body: v.kind === 'group' ? v.name : T(v.kind === 'letter' ? 'New letter' : 'New message'), tag: v.id }); n.onclick = () => { window.focus(); openConv(v.id); n.close(); }; } catch { /* phones use the page's helper instead */ }
+}
+
+// ---------------------------------------------------------------- keys, dropped files, links in
+function escape() {
+  if (closeMenu()) return;
+  if (topSheet()) { topSheet().close(); return; }
+  if (S.edit || S.reply) { if (S.edit && field()) field().value = ''; S.edit = S.reply = null; drawPane(); return; }
+  if (S.find) { S.find = null; drawPane(); return; }
+  const a = document.activeElement;
+  if (a?.type === 'search') { S.q = ''; a.value = ''; a.blur(); drawList(); return; }
+  if (/^(INPUT|TEXTAREA)$/.test(a?.tagName) && a.value && !S.compose) { a.blur(); return; }
+  if (S.conv || S.page || S.compose) closePane();
+}
+document.addEventListener('keydown', (e) => {
+  if (!M || $('#app').hidden) return;
+  if (e.key === 'Escape') { escape(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey || topSheet() || document.querySelector('.menu, .big')) return;
+  const v = M.convs.get(S.conv), step = (d) => { const b = [...document.querySelectorAll('#list .it[data-id]')], i = b.findIndex((x) => x.dataset.id === S.conv); if (!b.length) return; b[Math.max(0, Math.min(b.length - 1, i < 0 ? 0 : i + d))].click(); document.activeElement?.blur?.(); };
+  const reply = () => { if (v.kind !== 'letter') { field()?.focus(); return; } const m = lastOf(v); if (m && !v.req) replyLetter(m, false); };
+  const f = { c: () => compose(), n: newChat, '/': () => $('#list input[type=search]').focus(), j: () => step(1), k: () => step(-1), '?': keysSheet, ...(v ? { e: () => archive(v), '#': () => toBin(v), u: () => { closePane(); M.flag(v.id, { mark: 1 }); }, r: reply } : {}) }[e.key];
+  if (f) { e.preventDefault(); f(); }
+});
+document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files || [])]; if (!f.length) return; e.preventDefault(); if (!M) return; const c = $('#pane .compose'); if (c) c.dropFiles(f); else if (S.conv && compNode) addFiles(f); });
+async function goHash() {
+  const m = /^#to=(.+)$/.exec(location.hash); if (!m || !M) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const r = await M.find(decodeURIComponent(m[1])); if (r.a === M.me) { openPage('you'); return; }
+    const p = await M.lookup(r.a);
+    if (['friend', 'out'].includes(M.contact(r.a)?.state) || await ask('Write to this mailbox?', `${p.nm ? `@${p.nm} · ` : ''}${r.a.slice(0, 10)}…${r.a.slice(-8)}`, 'Write')) startChat(r.a, r);
+  } catch (e) { oops(e); }
+}
+window.addEventListener('hashchange', goHash);
+document.addEventListener('visibilitychange', () => {
+  if (!M) return;
+  if (document.hidden) { flushDraft(); return; }
+  const v = S.conv && M.convs.get(S.conv); if (v?.unread && !v.req) M.read(v.id);
+  if (!demo && !M.stopped) { M.poll(); if (!M.ws) { M.wsTries = 0; clearTimeout(M.retryTimer); M.connect(); } }
+  draw();
+});
+window.addEventListener('online', () => { if (M && !M.ws && !M.stopped) { M.wsTries = 0; clearTimeout(M.retryTimer); M.connect(); } });
+window.addEventListener('pagehide', flushDraft);
+window.addEventListener('beforeunload', (e) => { if (M && !demo && [...M.out.values()].some((o) => o.mid && !o.failed && !(o.at > Date.now() + 60000))) e.preventDefault(); });
+let lastUse = Date.now();
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => { lastUse = Date.now(); }, { passive: true, capture: true });
+setInterval(() => { if (!M) return; M.tick(); if (!demo && prefs.idle && Date.now() - lastUse > prefs.idle * 60000) lock(); }, 1000);
+
+// ---------------------------------------------------------------- start
+i18n.start();
+i18n.onChange(() => { paneKey = ''; if (M) draw(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.origin === new URL(SITE).origin && !EMBEDDED) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  if (RELAYS.length && !EMBEDDED && prefs.stay) {
+    const k = await keptKey(), box = storedBox();
+    if (k && (!box || box.address === k.a)) { try { await enter({ privateKey: k.key, address: k.a, purpose: 'mailbox' }); return; } catch (e) { toast(explain(e)); } }
+  }
+  welcome();
+})();

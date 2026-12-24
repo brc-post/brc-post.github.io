@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT_HASH__'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src __RELAYS__; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BRC Mail">
+<title>BRC Mail</title>
+<link rel="icon" href="/*__FAVICON__*/">
+<!--SITE-ONLY--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><!--/SITE-ONLY-->
+<style>
+/*__FONTS__*/
+/*__TOKENS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="/*__MARK_VIEW__*/">/*__MARK__*/</symbol></svg>
+<div id="gate" class="gate" hidden></div>
+<div id="app" class="app" hidden>
+  <nav id="nav" class="nav" aria-label="Mail"></nav>
+  <section id="list" class="list" aria-label="List"></section>
+  <main id="pane" class="pane" tabindex="-1"></main>
+  <nav id="tabs" class="tabs" aria-label="Sections"></nav>
+</div>
+<div id="sheets"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<input id="pick" type="file" multiple hidden>
+<input id="pick-one" type="file" hidden>
+<noscript><p style="padding:2rem">BRC Mail needs JavaScript: your messages are locked and opened on this device.</p></noscript>
+<script>/*__APP__*/</script>
+</body>
+</html>
