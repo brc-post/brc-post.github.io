@@ -8,6 +8,8 @@ import * as drand from './drand-core.js';
 import * as giveaway from './giveaway-core.js';
 import * as chain from './chain-core.js';
 import * as known from './known-core.js';
+import * as pass from './pass-core.js';
+import qrcode from 'qrcode-generator';
 import { sha256 } from '@noble/hashes/sha2';
 import { createI18n } from './i18n.js';
 import zh from './zh.json';
@@ -178,6 +180,20 @@ function saveBackupFile(backup) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// People you know: mailboxes with the names you gave them, on this device only. Names are only ever shown
+// as text. An official address keeps its own name, and a saved name never hides a look-alike warning.
+const PEOPLE = 'brc-post:people';
+const cleanName = (n) => String(n || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+function loadPeople() {
+  if (EMBEDDED) return [];
+  try {
+    const v = JSON.parse(localStorage.getItem(PEOPLE) || '[]');
+    return (Array.isArray(v) ? v : []).filter((p) => p && /^[0-9a-f]{64}$/.test(p.a) && cleanName(p.n)).slice(0, 100).map((p) => ({ a: p.a, n: cleanName(p.n) }));
+  } catch { return []; }
+}
+let people = loadPeople();
+function savePeople() { try { people.length ? localStorage.setItem(PEOPLE, JSON.stringify(people)) : localStorage.removeItem(PEOPLE); return true; } catch { return false; } }
+function personName(address) { const p = people.find((x) => x.a === address); return p ? p.n : ''; }
 const shareLink = (address) => `https://brc-post.github.io/#to=${address}`;
 
 function nameFor(address) {
@@ -188,7 +204,7 @@ function nameFor(address) {
     if (address === testWallets.bob.address) return 'test mailbox Bob';
   }
   if (wallet && !testWallets && address === wallet.address) return 'your mailbox';
-  return '';
+  return personName(address);
 }
 
 function forgetEverything() {
@@ -275,8 +291,13 @@ function flashWallet() {
 const sheet = $('#wallet-sheet');
 let sheetReturn = null;
 
+let slide = 0;   // which closing slide is running; opening again cancels it
 function openSheet() {
-  if (sheet.open) return;
+  if (sheet.open) {
+    // Opened again while it is still sliding away: keep it. (It used to finish closing, so the tap did nothing.)
+    if (sheet.classList.contains('closing')) { slide++; sheet.classList.remove('closing'); }
+    return;
+  }
   sheetReturn = document.activeElement;
   sheet.classList.remove('closing');
   sheet.showModal();
@@ -284,7 +305,10 @@ function openSheet() {
 
 function closeSheet() {
   if (!sheet.open || sheet.classList.contains('closing')) return;
+  const mine = ++slide;
   const finish = () => {
+    if (mine !== slide) return;
+    slide++;
     sheet.classList.remove('closing');
     sheet.close();
     if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true });
@@ -292,7 +316,7 @@ function closeSheet() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
   sheet.classList.add('closing');
   sheet.addEventListener('animationend', finish, { once: true });
-  setTimeout(() => { if (sheet.classList.contains('closing')) finish(); }, 400); // in case animationend never fires
+  setTimeout(finish, 400); // in case animationend never fires
 }
 
 for (const b of $$('[data-wallet]')) b.addEventListener('click', openSheet);
@@ -534,6 +558,7 @@ function clearSecretsFromPage() {
   $('#sign-out').hidden = true;
   $('#sign-block').textContent = '';
   $('#open-out').replaceChildren();
+  hideWordsLetter(); clearWordsOut();
   say('#sign-msg', ''); say('#open-msg', '');
 }
 
@@ -662,8 +687,8 @@ $('#wallet-password').addEventListener('keydown', (e) => { if (e.key === 'Enter'
 // Screens. Each one has its own #address, so the phone's back gesture works.
 // ---------------------------------------------------------------------------
 
-const SCREENS = { home: '#s-home', sign: '#p-sign', seal: '#p-seal', postmark: '#p-stamp', received: '#s-received', verify: '#p-verify', open: '#p-open', check: '#p-check', inbox: '#p-inbox' };
-const PARENT = { sign: 'home', seal: 'home', postmark: 'home', received: 'home', verify: 'received', open: 'received', check: 'received', inbox: 'received' };
+const SCREENS = { words: '#p-words', home: '#s-home', sign: '#p-sign', seal: '#p-seal', postmark: '#p-stamp', received: '#s-received', verify: '#p-verify', open: '#p-open', check: '#p-check', inbox: '#p-inbox' };
+const PARENT = { words: 'home', sign: 'home', seal: 'home', postmark: 'home', received: 'home', verify: 'received', open: 'received', check: 'received', inbox: 'received' };
 const ALIASES = { stamp: 'postmark', '': 'home' };
 const depth = (name) => (name === 'home' ? 0 : PARENT[name] === 'home' ? 1 : 2);
 let current = null;
@@ -760,6 +785,13 @@ function readHash() {
     if (!initial) play($('#seal-msg'), 'anim-in');
     return;
   }
+  const carried = h.match(/^(letter|words|signed)=([A-Za-z0-9_-]+)$/);
+  if (carried) {
+    // The letter leaves the address bar (and this tab's history entry) as soon as it is read.
+    try { history.replaceState(null, '', carried[1] === 'words' ? '#words' : carried[1] === 'signed' ? '#verify' : '#open'); } catch { /* inside a viewer that can't change the address */ }
+    openCarried(carried[1], carried[2]);
+    return;
+  }
   const key = h.split('&')[0];
   show(ALIASES[key] ?? (SCREENS[key] ? key : 'home'));
 }
@@ -804,7 +836,12 @@ function routePaste(text, msgSel) {
   if (!trimmed) { say(msgSel, ''); return true; }
   const flat = trimmed.replace(/[​-‍⁠﻿­\s]/g, '');
   const link = trimmed.match(/(?:^|brc-post\.github\.io\/?)#(?:[^#\s]*&)?to=([0-9a-fA-F]{64})(?:&|\s|$)/);
-  if (/BEGIN BRC SIGNED MESSAGE|BEGIN BRC CHAIN SIGNED MESSAGE/i.test(t)) {
+  const carry = pass.readCarryLink(trimmed);
+  if (carry) {
+    openCarried(carry.kind, carry.code, true);
+  } else if (/BEGIN BRC WORDS LETTER/i.test(t)) {
+    try { showWordsLetter(pass.parseWordsLetter(t), true); } catch (e) { say(msgSel, e.message, 'bad'); return false; }
+  } else if (/BEGIN BRC SIGNED MESSAGE|BEGIN BRC CHAIN SIGNED MESSAGE/i.test(t)) {
     $('#verify-text').value = t;
     go('verify');
     $('#btn-verify').click();
@@ -1207,7 +1244,7 @@ $('#seal-text').addEventListener('input', updateSealCount);
 let sealToTrusted = '';   // an address that came from a mailbox link
 function mailboxKnown(a) {
   if (!a) return false;
-  if (a === sealToTrusted) return true;
+  if (a === sealToTrusted || personName(a)) return true;
   const o = known.officialFor(a);
   if (o && o.role === 'mailbox') return true;
   if (testWallets && (a === testWallets.alice.address || a === testWallets.bob.address)) return true;
@@ -1255,11 +1292,13 @@ $('#seal-to').addEventListener('input', () => {
   const m = $('#seal-to').value.trim().match(/^(?:https?:\/\/)?brc-post\.github\.io\/?#(?:[^#\s]*&)?to=([0-9a-fA-F]{64})(?:&\S*)?$/);
   if (m) { sealToTrusted = m[1].toLowerCase(); $('#seal-to').value = sealToTrusted; }
 });
-$('#seal-to').addEventListener('input', () => { $('#seal-link-ok').checked = false; $('#seal-mbx-ok').checked = false; renderSealWho(); try { readSealTo(); } catch (e) { $('#seal-link-ok-wrap').hidden = true; say('#seal-to-note', e.message, 'bad'); } });
+$('#seal-to').addEventListener('input', () => { $('#seal-link-ok').checked = false; $('#seal-mbx-ok').checked = false; renderSealWho(); setTimeout(renderPeople, 0); try { readSealTo(); } catch (e) { $('#seal-link-ok-wrap').hidden = true; say('#seal-to-note', e.message, 'bad'); } });
 
+$('#seal-mbx-ok').addEventListener('change', renderPeople);
 $('#btn-seal').addEventListener('click', () => {
   $('#seal-out').hidden = true;
   say('#seal-msg', '');
+  if (sealMode === 'words') { lockWithWords(); return; }
   try {
     const signIt = $('#seal-sign').checked && !!wallet;
     const to = readSealTo();
@@ -1279,7 +1318,9 @@ $('#btn-seal').addEventListener('click', () => {
       len.textContent = `${n.length.toLocaleString('en-US')} characters. Fits in one Discord message.`;
     }
     $('#btn-seal-send').hidden = !navigator.share;
+    sealLink = pass.sealedToLink(n.armored);
     $('#seal-out').hidden = false;
+    renderPeople();
     play($('#seal-out'), 'anim-in', 'play');
   } catch (e) {
     say('#seal-msg', e.message, 'bad');
@@ -1300,9 +1341,8 @@ $('#btn-ask-mailbox').addEventListener('click', async () => {
 
 // On phones, hand the sealed letter to the share sheet (Messages, Discord, Mail…). Nothing is sent by this page.
 $('#btn-seal-send').addEventListener('click', async () => {
-  const text = $('#seal-block').textContent;
-  if (!text) return;
-  try { await navigator.share({ text }); } catch { /* closed the share sheet */ }
+  if (!sealLink) return;
+  try { await navigator.share({ text: 'A sealed letter for you. Only your BRC Post mailbox can open it.', url: sealLink }); } catch { /* closed the share sheet */ }
 });
 
 // ---------------------------------------------------------------------------
@@ -1380,6 +1420,19 @@ $('#btn-open').addEventListener('click', () => {
     if (tone === 'good') tone = 'warn';
   }
   out.append(verdict(tone, title, el('p', { text: lede }), kv(rows)));
+  // Signed by a mailbox: answer it, and give its owner a name.
+  if (o.signed && o.signatureValid && !lookalikeNote(o.from) && o.from !== wallet.address) {
+    const reply = el('button', { type: 'button', class: 'btn btn-secondary', id: 'btn-reply', text: 'Write back' });
+    reply.addEventListener('click', () => {
+      setSealMode('mailbox');
+      const box = $('#seal-to'), now = box.value.trim().toLowerCase();
+      if (now && now !== o.from && $('#seal-text').value.trim()) { go('seal'); say('#seal-msg', "You're already writing to someone else. Finish or clear that letter first.", 'warn'); return; }
+      sealToTrusted = o.from; box.value = o.from; box.dispatchEvent(new Event('input')); $('#seal-out').hidden = true;
+      if (wallet) $('#seal-sign').checked = true;
+      go('seal'); say('#seal-msg', 'Writing back to the mailbox that signed the letter.', 'info'); $('#seal-text').focus();
+    });
+    out.append(el('div', { class: 'actions' }, reply));
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -1862,6 +1915,7 @@ const IDLE_MS = 10 * 60 * 1000;
 let lastActive = Date.now();
 for (const ev of ['pointerdown', 'keydown', 'input', 'touchstart']) document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
 function idleCheck() {
+  if (Date.now() - lastActive > IDLE_MS && !$('#wl-out').hidden) { hideWordsLetter(); say('#wl-msg', 'Hidden after 10 minutes without use. Type the words again to read it.', 'info'); }
   if (wallet && !testWallets && Date.now() - lastActive > IDLE_MS) {
     lockMailbox();
     if (!stored) {
@@ -1872,6 +1926,167 @@ function idleCheck() {
 }
 setInterval(idleCheck, 15 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+
+// ---------------------------------------------------------------------------
+// People you know, letters locked with secret words, links that carry a letter, and the theme
+// ---------------------------------------------------------------------------
+
+let sealLink = '';
+let editPeople = false;
+function renderPeople() {
+  const list = $('#people-list');
+  $('#people').hidden = !people.length;
+  if (!people.length) editPeople = false;
+  $('#people-edit').textContent = editPeople ? 'Done' : 'Edit';
+  list.replaceChildren(...people.map((p) => {
+    const idc = el('span', { class: 'idc' }); paintIdenticon(idc, p.a);
+    const label = el('span', { text: p.n }); label.translate = false;
+    const b = el('button', { type: 'button', class: editPeople ? 'chip del' : 'chip', title: editPeople ? 'Remove from this device' : p.a }, idc, label, editPeople ? el('span', { text: ' ×' }) : null);
+    b.addEventListener('click', () => {
+      if (editPeople) { people = people.filter((x) => x.a !== p.a); savePeople(); renderPeople(); return; }
+      $('#seal-to').value = p.a; $('#seal-to').dispatchEvent(new Event('input')); $('#seal-text').focus();
+    });
+    return b;
+  }));
+  // Offer to remember an address once it is known to be a mailbox.
+  let a = null;
+  try { a = chain.looksChainSigned($('#seal-to').value) ? null : seal.parseAddress($('#seal-to').value); } catch { a = null; }
+  const sure = a && !EMBEDDED && !testWallets && !personName(a) && !known.officialFor(a) && !lookalikeNote(a) && !(wallet && a === wallet.address) && (mailboxKnown(a) || $('#seal-mbx-ok').checked);
+  $('#keep').hidden = !sure;
+}
+$('#people-edit').addEventListener('click', () => { editPeople = !editPeople; renderPeople(); });
+$('#keep').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = cleanName($('#keep-name').value);
+  if (!n) { $('#keep-name').focus(); return; }
+  let a; try { a = seal.parseAddress($('#seal-to').value); } catch { return; }
+  people = [...people.filter((p) => p.a !== a), { a, n }].slice(-100);
+  const ok = savePeople();
+  $('#keep-name').value = '';
+  $('#seal-to').dispatchEvent(new Event('input'));
+  say('#seal-to-note', ok ? '' : "This browser doesn't let the page remember things, so the name lasts until you close it.", 'info');
+});
+window.addEventListener('storage', (e) => { if (e.key === PEOPLE || e.key === null) { people = loadPeople(); renderPeople(); } });
+
+let sealMode = 'mailbox';
+function setSealMode(m) {
+  sealMode = m;
+  for (const b of $$('#seal-mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+  const w = m === 'words';
+  $('#seal-to-part').hidden = w; $('#seal-sign-wrap').hidden = w; $('#seal-mode-help').hidden = !w;
+  $('#btn-seal').textContent = w ? 'Lock the letter' : 'Seal the letter';
+  $('#seal-out').hidden = true; clearWordsOut(); say('#seal-msg', '');
+}
+for (const b of $$('#seal-mode button')) b.addEventListener('click', () => setSealMode(b.dataset.mode));
+
+let wordsLink = '';
+let lockRun = 0;
+function clearWordsOut() { lockRun++; wordsLink = ''; $('#words-link').textContent = ''; $('#words-show').textContent = ''; $('#words-out').hidden = true; }
+async function lockWithWords() {
+  clearWordsOut();
+  const mine = lockRun, btn = $('#btn-seal'), words = pass.makeWords();
+  btn.disabled = true; btn.textContent = 'Locking…';
+  try {
+    const L = await pass.lockWithWords($('#seal-text').value, words);
+    if (mine !== lockRun) return;
+    wordsLink = L.link;
+    $('#words-link').textContent = L.link; $('#words-show').textContent = words.join(' ');
+    $('#btn-words-send').hidden = !navigator.share;
+    $('#words-out').hidden = false; play($('#words-out'), 'anim-in');
+    $('#words-out').scrollIntoView({ block: 'nearest' });
+  } catch (e) {
+    if (mine === lockRun) { say('#seal-msg', e.message, 'bad'); play($('#seal-msg'), 'anim-shake'); }
+  } finally { btn.disabled = false; btn.textContent = sealMode === 'words' ? 'Lock the letter' : 'Seal the letter'; }
+}
+$('#seal-text').addEventListener('input', () => { if (!$('#words-out').hidden) clearWordsOut(); });
+async function copyLink(btn, text) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { /* clipboard blocked */ }
+  const lbl = btn.querySelector('.lbl'); if (!btn.dataset.label) btn.dataset.label = lbl.textContent;
+  clearTimeout(btn._copyTimer); lbl.textContent = ok ? 'Copied' : "Couldn't copy"; if (ok) btn.dataset.copied = '';
+  btn._copyTimer = setTimeout(() => { lbl.textContent = btn.dataset.label; delete btn.dataset.copied; }, 1600);
+}
+$('#btn-seal-link').addEventListener('click', () => sealLink && copyLink($('#btn-seal-link'), sealLink));
+$('#btn-words-link').addEventListener('click', () => wordsLink && copyLink($('#btn-words-link'), wordsLink));
+$('#btn-words-send').addEventListener('click', async () => { if (wordsLink) try { await navigator.share({ text: "I sent you a private letter. I'll tell you the five words that open it separately.", url: wordsLink }); } catch { /* closed the share sheet */ } });
+$('#btn-words-again').addEventListener('click', () => { $('#seal-text').value = ''; updateSealCount(); clearWordsOut(); $('#seal-text').focus(); });
+
+let wordsLetter = null;   // the locked letter waiting for its words (never its text)
+let openRun = 0;
+function hideWordsLetter() {
+  openRun++;
+  $('#wl-text').textContent = ''; $('#wl-out').hidden = true; $('#wl-words').value = ''; say('#wl-msg', '');
+  $('#wl-form').hidden = false;
+}
+function showWordsLetter(payload, push = false) {
+  hideWordsLetter();
+  wordsLetter = payload;
+  if (push) go('words'); else show('words');
+  $('#wl-form').hidden = !payload;
+  if (payload) $('#wl-words').focus({ preventScroll: true });
+}
+$('#wl-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  say('#wl-msg', '');
+  if (realKeysOff()) { say('#wl-msg', 'BRC Post is open inside another page, so letters are turned off here. Open the link in its own tab.', 'bad'); return; }
+  if (!wordsLetter) { say('#wl-msg', 'There is no letter here. Open the link you were sent, or paste it on the first page.', 'bad'); return; }
+  const words = pass.readWords($('#wl-words').value), problem = pass.wordsProblem(words);
+  if (problem) { say('#wl-msg', problem, 'bad'); play($('#wl-msg'), 'anim-shake'); return; }
+  const btn = $('#btn-wl-open'), mine = ++openRun;
+  btn.disabled = true; btn.textContent = 'Opening…';
+  try {
+    const o = await pass.openWithWords(wordsLetter, words);
+    if (mine !== openRun) return;
+    $('#wl-text').textContent = o.message; $('#wl-words').value = ''; $('#wl-form').hidden = true; $('#wl-out').hidden = false;
+    if (o.hidden) say('#wl-msg', 'This letter contains invisible or direction-changing characters, so it may not read the way it looks.', 'warn');
+    play($('#wl-out'), 'anim-in');
+  } catch (err) { if (mine === openRun) { say('#wl-msg', err.message, 'bad'); play($('#wl-msg'), 'anim-shake'); } } finally { btn.disabled = false; btn.textContent = 'Open the letter'; }
+});
+$('#btn-wl-hide').addEventListener('click', () => { hideWordsLetter(); say('#wl-msg', 'Hidden. Type the words again to read it.', 'info'); });
+
+/** A link that carries a letter, a words letter or a signed message. */
+function openCarried(kind, code, push = false) {
+  const to = (name) => (push ? go(name) : show(name));
+  try {
+    if (kind === 'words') { showWordsLetter(pass.checkWordsPayload(pass.fromBase64Url(code)), push); return; }
+    if (kind === 'signed') { const t = pass.linkToSigned(code); to('verify'); $('#verify-text').value = t; $('#btn-verify').click(); return; }
+    const t = pass.linkToSealed(code); to('open'); $('#open-text').value = t; openPastedLetter();
+  } catch (e) {
+    if (kind === 'words') { showWordsLetter(null, push); $('#wl-form').hidden = true; say('#wl-msg', e.message, 'bad'); } else { to(kind === 'signed' ? 'verify' : 'open'); say(kind === 'signed' ? '#verify-msg' : '#open-msg', e.message, 'bad'); }
+  }
+}
+
+// A signed message can travel as a link too: it opens on the Verify screen, already checked.
+const signedNow = () => $('#sign-block').textContent;
+new MutationObserver(() => { $('#btn-sign-link').hidden = !/^-----BEGIN BRC SIGNED MESSAGE-----/.test(signedNow()); }).observe($('#sign-block'), { childList: true, characterData: true, subtree: true });
+$('#btn-sign-link').addEventListener('click', () => copyLink($('#btn-sign-link'), pass.signedToLink(signedNow())));
+$('#btn-share-qr').addEventListener('click', () => {
+  const box = $('#share-qr'), on = box.hidden;
+  box.hidden = !on; $('#btn-share-qr').setAttribute('aria-expanded', String(on));
+  if (!on || !wallet) return;
+  const q = qrcode(0, 'M'); q.addData(shareLink(wallet.address), 'Byte'); q.make();
+  const n = q.getModuleCount(), z = n + 8; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges" role="img" aria-label="QR code of your mailbox link"><rect width="${z}" height="${z}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+});
+
+// Light, dark, or the same as the device. Remembered on this device.
+const THEMES = ['auto', 'light', 'dark'], THEME_SAY = { auto: 'Theme: same as your device', light: 'Theme: light', dark: 'Theme: dark' };
+let theme = 'auto';
+try { const t = localStorage.getItem('brcworks:theme'); if (THEMES.includes(t)) theme = t; } catch { /* storage blocked */ }
+const darkDevice = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  document.documentElement.dataset.theme = theme === 'auto' ? (darkDevice.matches ? 'dark' : 'light') : theme;
+  const b = $('#theme'); b.dataset.t = theme; b.title = THEME_SAY[theme]; b.setAttribute('aria-label', THEME_SAY[theme]);
+}
+darkDevice.addEventListener('change', applyTheme);
+$('#theme').addEventListener('click', () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+  try { theme === 'auto' ? localStorage.removeItem('brcworks:theme') : localStorage.setItem('brcworks:theme', theme); } catch { /* storage blocked */ }
+  applyTheme();
+});
+applyTheme();
+renderPeople();
 
 if (EMBEDDED) { $('#frame-warning').hidden = false; $('#btn-load').title = 'Turned off inside another page'; }
 renderWallet();

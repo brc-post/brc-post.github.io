@@ -324,7 +324,7 @@
 "Recipient address:": "收件人地址：",
 "Redeem a hash-locked payment": "赎回一笔哈希锁定的付款",
 "Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.": "在这台设备上记住我的信箱，下次只需输入密码。请勿在共用或公共电脑上使用。",
-"Remove from this device": "从这台设备上移除",
+"Remove from this device": "从这台设备移除",
 "Save backup file": "保存备份文件",
 "Save the entry list": "保存参与名单",
 "Save the receipt": "保存回执",
@@ -670,260 +670,137 @@
 "Round number and signature": "轮次编号和签名",
 "The address of the person checking it": "验证者的地址",
 "The address the official app shows for your wallet": "官方应用为你的钱包显示的地址",
-", anonymous": "，匿名"
+", anonymous": "，匿名",
+"QR code": "二维码",
+"BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.": "BRC Post 永远不会向你要钱包的助记词或私钥。如果信里要这些，不要理会。",
+"The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.": "密语会用 scrypt 转换成密钥，让每次猜测都很慢；信件用 XChaCha20-Poly1305 加密。",
+"The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which browsers never send to a server, so nobody in between has a copy, and neither does BRC Post.": "信件在寄信人的设备上锁好，在你的设备上打开。它放在链接 # 后面的部分，浏览器从不把这部分发给服务器，所以中间没有任何人有副本，BRC Post 也没有。",
+"Is this safe?": "这样安全吗？",
+"Hide it": "隐藏",
+"Only someone with the link and the words can read this. BRC Post can't tell you who wrote it.": "只有同时拿到链接和密语的人才能读到这封信。BRC Post 无法告诉你是谁写的。",
+"five words, with spaces": "五个英文单词，用空格隔开",
+"Secret words": "密语",
+"Type the five secret words they told you. If you don't have them, ask the person who sent the link.": "输入对方告诉你的五个密语单词。如果没有，请问发链接给你的人。",
+"Someone sent you a private letter": "有人给你寄了一封私密信件",
+"Someone sent you a private letter · BRC Post": "有人给你寄了一封私密信件 · BRC Post",
+"Write another": "再写一封",
+"BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.": "这两样 BRC Post 都不保存。如果密语丢了，谁也打不开这封信，只能重写一封。只要有人留着链接，它就一直有效。",
+"Copy the words": "复制密语",
+"Say them on the phone or in person, in this order.": "打电话或当面说，按这个顺序。",
+"Tell them these five words": "告诉对方这五个单词",
+"Copy the link": "复制链接",
+"In a text, email or chat. On its own it opens nothing.": "用短信、邮件或聊天发送。单凭链接什么也打不开。",
+"Send this link": "发送这个链接",
+"Send them separately, so nobody who sees one has the other.": "分开发送，这样看到其中一个的人拿不到另一个。",
+"Locked. Two things to send.": "已锁好。有两样东西要发送。",
+"Or copy it as a block of text": "或者复制成一段文字",
+"The link opens BRC Post with the letter already in it. Everything after the # stays in their browser: no server ever receives it.": "打开链接就会进入 BRC Post，信件已经在里面。# 后面的内容只留在对方的浏览器里，任何服务器都收不到。",
+"Copy as a link": "复制成链接",
+"Send it any way you like. Only they can open it.": "用什么方式发送都行。只有对方能打开。",
+"Their name": "对方的名字",
+"On this device only.": "只保存在这台设备上。",
+"Remember them": "记住这个人",
+"People you know": "你认识的人",
+"People you know {0}": "你认识的人 {0}",
+"Edit": "编辑",
+"They don't need a mailbox, an app or an account. You send a link, and tell them five secret words another way, like on the phone.": "对方不需要信箱、应用或账号。你发一个链接，再用另一种方式（比如打电话）告诉对方五个密语单词。",
+"Who is it for?": "写给谁？",
+"To anyone, with secret words": "写给任何人，用密语",
+"To a mailbox": "写给信箱",
+"You can send a sealed letter any way you like, even in a public channel.": "封好的信用什么方式发送都行，发在公开频道也可以。",
+"{0} You can send a sealed letter any way you like, even in a public channel.": "{0}封好的信用什么方式发送都行，发在公开频道也可以。",
+"Theme: same as your device": "主题：跟随设备",
+"Theme: light": "主题：浅色",
+"Theme: dark": "主题：深色",
+"Theme": "主题",
+"QR code of your mailbox link": "你的信箱链接二维码",
+"Lock the letter": "锁好这封信",
+"Locking…": "正在锁定…",
+"Opening…": "正在打开…",
+"Write a letter first.": "请先写信。",
+"Write back": "回信",
+"Writing back to the mailbox that signed the letter.": "正在给签署这封信的信箱回信。",
+"You're already writing to someone else. Finish or clear that letter first.": "你正在给别人写信。请先写完或清空那封信。",
+"Couldn't copy": "无法复制",
+"This browser doesn't let the page remember things, so the name lasts until you close it.": "这个浏览器不允许网页保存内容，所以名字只保留到你关闭页面为止。",
+"Hidden. Type the words again to read it.": "已隐藏。再次输入密语即可阅读。",
+"Hidden after 10 minutes without use. Type the words again to read it.": "10 分钟没有操作，已隐藏。再次输入密语即可阅读。",
+"There is no letter here. Open the link you were sent, or paste it on the first page.": "这里没有信件。请打开别人发给你的链接，或把它粘贴到首页。",
+"BRC Post is open inside another page, so letters are turned off here. Open the link in its own tab.": "BRC Post 正嵌在别的网页里，所以这里不能打开信件。请在单独的标签页中打开链接。",
+"This letter contains invisible or direction-changing characters, so it may not read the way it looks.": "这封信含有不可见或改变文字方向的字符，看到的内容可能和实际不同。",
+"Those words don't open this letter. Check each one and their order.": "这些密语打不开这封信。请检查每个单词和它们的顺序。",
+"This link is damaged. Ask for it again, and copy all of it.": "这个链接已损坏。请让对方重新发送，并完整复制。",
+"Part of this link is missing. Ask for it again, and copy all of it.": "这个链接不完整。请让对方重新发送，并完整复制。",
+"This letter was made by a newer version of BRC Post, or its link is damaged.": "这封信由更新版本的 BRC Post 制作，或者链接已损坏。",
+"This letter is damaged inside.": "这封信的内容已损坏。",
+"The last line of the letter is missing. Copy the whole block.": "信件缺少最后一行。请复制整段文字。"
 },
 "p": [
-[
-"Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.",
-"要从这台设备上移除这个信箱吗？请先在下载文件夹里找到 %R1：这是加密备份，以后要用它和密码才能再次打开这个信箱。然后再点一次「从这台设备上移除」。"
-],
-[
-"Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.",
-"新信箱会在这台设备上取代 %1。原来那个并没有被删除：点「创建」时，它的加密备份 %R2 也会保存到下载文件夹。以后想起密码时，用「我已经有信箱了」打开它。"
-],
-[
-"This device keeps remembering %1.",
-"这台设备会继续记住 %1。"
-],
-[
-"A link to the mailbox of coin address %1…%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse → Check it first: anyone can write a link that names someone else's coin address.",
-"这是指向币地址 %1…%2 的信箱的链接。这里只能检查信箱这一侧。请先在 BRC Pulse →「验证一下」上检查这个链接：任何人都能写出一个冒用别人币地址的链接。"
-],
-[
-"It was sealed to %1…%2, not to your mailbox (%3…%4). Only that mailbox can open it. If that's a coin address, nobody can: ask the sender to seal it to your mailbox link instead.",
-"这封信是密封给 %1…%2 的，不是给你的信箱（%3…%4）。只有那个信箱能打开它。如果那是一个币地址，就没有人能打开：请让发件人改为密封给你的信箱链接。"
-],
-[
-"That link is for mailbox %1…%2, but you're already writing to someone else. To write to the link's mailbox, clear the Seal to box and paste the link again.",
-"这个链接对应信箱 %1…%2，但你正在给别人写信。要写给这个链接的信箱，请清空「寄给」一栏，再粘贴一次链接。"
-],
-[
-"Line %1 of the code has a typo: it doesn't match its check [%2]. Compare that line with the paper, watching for 0/D and 8/B.",
-"代码第 %1 行有输入错误：与它的校验 [%2] 不符。请把这一行和纸上的内容对照，留意 0/D 和 8/B。"
-],
-[
-"%1 characters: too long for one Discord message (limit 2,000). Shorten the letter, or send the block as a .txt file.",
-"%1 个字符：一条 Discord 消息放不下（上限 2,000）。请缩短信件，或者把这段内容存成 .txt 文件发送。"
-],
-[
-"Your mailbox is ready. Its backup file, %1, should be in your downloads. Don't see it? Press Save backup file now. %2",
-"你的信箱已准备好。它的备份文件 %1 应该在你的下载文件夹里。没看到？现在点「保存备份文件」。%2"
-],
-[
-"Careful: this address looks like the %1 (%2…%3), but it isn't. Someone may be imitating it. Compare every character.",
-"当心：这个地址看起来像%1（%2…%3），但其实不是。可能有人在冒充。请逐个字符核对。"
-],
-[
-"The lock holding this message was made by a different address (%1…), so it doesn't show that %2… signed it.",
-"保存这条消息的锁定是由另一个地址（%1…）创建的，所以不能证明是 %2… 签名的。"
-],
-[
-"The signature should be 128 characters long. This one has %1, so part of it was lost when it was copied.",
-"签名应为 128 个字符。这个签名只有 %1 个字符，复制时丢失了一部分。"
-],
-[
-"This device remembers mailbox %1. Tick to remember this one instead (that one's locked backup file downloads first: keep it).",
-"这台设备记住的是信箱 %1。勾选后改为记住这个信箱（原来那个的加密备份文件会先下载，请保留）。"
-],
-[
-"A mailbox link for %1…%2 was opened, but you're already writing to someone else. Nothing was changed.",
-"打开了 %1…%2 的信箱链接，但你正在给别人写信。没有做任何更改。"
-],
-[
-"That's the %1, a coin address, not a mailbox. Nobody could ever open a letter sealed to it.",
-"这是%1，一个钱币地址，不是信箱。寄给它的密封信永远没有人能打开。"
-],
-[
-"Saved %1 to your downloads. It is locked with your password; keep a copy somewhere safe.",
-"已将 %1 保存到你的下载文件夹。它已用你的密码加密；请在安全的地方另存一份。"
-],
-[
-"This BRC Wallet file has a version (%1) BRC Vault doesn't know; it reads version 2.",
-"这个 BRC Wallet 文件的版本（%1）BRC Vault 无法识别；它只能读取版本 2。"
-],
-[
-"These letters are for mailbox %1…, not the key you opened. Open that mailbox's key.",
-"这些信件是发给信箱 %1… 的，不是你打开的这个密钥。请打开那个信箱的密钥。"
-],
-[
-"Word %1 isn't on the recovery word list. Check its spelling against the paper.",
-"第 %1 个词不在助记词列表中。请对照纸上的内容检查拼写。"
-],
-[
-"This note is sealed to a different address (%1…%2). Load that wallet to open it.",
-"这张便条是密封给另一个地址的（%1…%2）。请加载那个钱包来打开它。"
-],
-[
-"The drand signature should be 96 characters, 0–9 and a–f. This one has %1.",
-"drand 签名应为 96 个字符，只含 0–9 和 a–f。这个签名有 %1 个字符。"
-],
-[
-"At least %1 characters. A short sentence you'll remember works well.",
-"至少 %1 个字符。用一句你记得住的短句就很好。"
-],
-[
-"This backup is version %1; this copy of BRC Vault reads version %2.",
-"这个备份是版本 %1；当前这份 BRC Vault 读取的是版本 %2。"
-],
-[
-"That is %1 words. BrowserCoin recovery words are a list of 24.",
-"这是 %1 个词。BrowserCoin 助记词一共是 24 个。"
-],
-[
-"A BrowserCoin address is 64 characters long. This one has %1.",
-"BrowserCoin 地址长 64 个字符，这个有 %1 个。"
-],
-[
-"The %1 in this backup is damaged (expected %2 hex characters).",
-"此备份中的%1已损坏（应为 %2 个十六进制字符）。"
-],
-[
-"A sealed note holds up to %1 bytes of text. This one has %2.",
-"密封便条最多可容纳 %1 字节的文字，这条有 %2 字节。"
-],
-[
-"Keep a signed message under %1 characters. This one has %2.",
-"签名消息请控制在 %1 个字符以内。这条有 %2 个字符。"
-],
-[
-"Sign it with my mailbox so they know it's from me (%1…%2).",
-"用我的信箱签名，让对方知道这是我发的（%1…%2）。"
-],
-[
-"Mailbox %1 found. Type its password, then press Unlock.",
-"已找到信箱 %1。输入它的密码，然后按「解锁」。"
-],
-[
-": %1 minutes old, copy a fresh one for a tighter proof",
-"：已过去 %1 分钟，复制一个新的，证明会更精确"
-],
-[
-"It's for %1: switch to %2 in your mailbox (top right).",
-"这是给 %1 的：在你的信箱中（右上角）切换到 %2。"
-],
-[
-"Time added: made after %1 (drand round %2, checked).",
-"已添加时间：制作于 %1 之后（drand 轮次 %2，已验证）。"
-],
-[
-"No lock by %1… holding this message is in block %2.",
-"区块 %2 中没有由 %1… 创建、包含这条消息的锁定。"
-],
-[
-"The \"%1:\" line is missing from the signature.",
-"签名中缺少「%1:」这一行。"
-],
-[
-"The %1 should be 64 characters, 0–9 and a–f.",
-"%1应为 64 个字符，只含 0–9 和 a–f。"
-],
-[
-"%1 characters. Fits in one Discord message.",
-"%1 个字符，一条 Discord 消息就能发完。"
-],
-[
-"Expected %1 bytes (%2 hex characters), got %3.",
-"应为 %1 字节（%2 个十六进制字符），实际为 %3。"
-],
-[
-"No lock holding this stamp is in block %1.",
-"区块 %1 中没有包含这个戳记的锁定。"
-],
-[
-"The %1 in this backup code are damaged.",
-"此备份码中的%1已损坏。"
-],
-[
-"%1 should be %2 characters, 0–9 and a–f.",
-"%1 应为 %2 个字符，只能用 0–9 和 a–f。"
-],
-[
-"The receipt's \"%1:\" line is missing.",
-"回执中缺少 \"%1:\" 这一行。"
-],
-[
-"%1 of 64 characters, part is missing",
-"只有 %1/64 个字符，缺了一部分"
-],
-[
-"That mailbox link isn't valid. %1",
-"这个信箱链接无效。%1"
-],
-[
-"%1 addresses · fingerprint %2…",
-"%1 个地址 · 指纹 %2…"
-],
-[
-"Use at least %1 characters.",
-"请至少使用 %1 个字符。"
-],
-[
-"%1 · stayed on your device",
-"%1 · 一直留在你的设备上"
-],
-[
-"Lock %1… is not in block %2.",
-"锁定 %1… 不在区块 %2 中。"
-],
-[
-"Tool should be one of: %1.",
-"工具应为以下之一：%1。"
-],
-[
-"%1, to the second (drand)",
-"%1，精确到秒（drand）"
-],
-[
-"Acting as test mailbox %1",
-"当前身份：测试信箱 %1"
-],
-[
-"Signed and sealed for %1",
-"已签名并密封给 %1"
-],
-[
-", to within %N1 seconds",
-"，误差在 %N1 秒以内"
-],
-[
-"Write to %1…%2 instead",
-"改为写信给 %1…%2"
-],
-[
-"checked: round %1, %2",
-"已验证：轮次 %1，%2"
-],
-[
-"Sealing to the %1.",
-"正在密封寄给%1。"
-],
-[
-"Send them this: %1",
-"把这个发给对方：%1"
-],
-[
-"%1 letters for %2",
-"%1 封给 %2 的信"
-],
-[
-"Test mailbox %1",
-"测试信箱 %1"
-],
-[
-"Not valid. %1",
-"无效。%1"
-],
-[
-"Sealed to %1%2",
-"已密封寄给 %1%2"
-],
-[
-"%R1: reading…",
-"%R1：读取中…"
-],
-[
-"%N1 / %N2 bytes",
-"%N1 / %N2 字节"
-]
+["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
+["Word %N1 isn't one BRC Post uses. Check its spelling.", "第 %N1 个单词不在 BRC Post 的词表里。请检查拼写。"],
+["A letter holds up to %N1 bytes of text. This one has %N2.", "一封信最多 %N1 字节文字。这封有 %N2 字节。"],
+["Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.", "要从这台设备上移除这个信箱吗？请先在下载文件夹里找到 %R1：这是加密备份，以后要用它和密码才能再次打开这个信箱。然后再点一次「从这台设备上移除」。"],
+["Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.", "新信箱会在这台设备上取代 %1。原来那个并没有被删除：点「创建」时，它的加密备份 %R2 也会保存到下载文件夹。以后想起密码时，用「我已经有信箱了」打开它。"],
+["This device keeps remembering %1.", "这台设备会继续记住 %1。"],
+["A link to the mailbox of coin address %1…%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse → Check it first: anyone can write a link that names someone else's coin address.", "这是指向币地址 %1…%2 的信箱的链接。这里只能检查信箱这一侧。请先在 BRC Pulse →「验证一下」上检查这个链接：任何人都能写出一个冒用别人币地址的链接。"],
+["It was sealed to %1…%2, not to your mailbox (%3…%4). Only that mailbox can open it. If that's a coin address, nobody can: ask the sender to seal it to your mailbox link instead.", "这封信是密封给 %1…%2 的，不是给你的信箱（%3…%4）。只有那个信箱能打开它。如果那是一个币地址，就没有人能打开：请让发件人改为密封给你的信箱链接。"],
+["That link is for mailbox %1…%2, but you're already writing to someone else. To write to the link's mailbox, clear the Seal to box and paste the link again.", "这个链接对应信箱 %1…%2，但你正在给别人写信。要写给这个链接的信箱，请清空「寄给」一栏，再粘贴一次链接。"],
+["Line %1 of the code has a typo: it doesn't match its check [%2]. Compare that line with the paper, watching for 0/D and 8/B.", "代码第 %1 行有输入错误：与它的校验 [%2] 不符。请把这一行和纸上的内容对照，留意 0/D 和 8/B。"],
+["%1 characters: too long for one Discord message (limit 2,000). Shorten the letter, or send the block as a .txt file.", "%1 个字符：一条 Discord 消息放不下（上限 2,000）。请缩短信件，或者把这段内容存成 .txt 文件发送。"],
+["Your mailbox is ready. Its backup file, %1, should be in your downloads. Don't see it? Press Save backup file now. %2", "你的信箱已准备好。它的备份文件 %1 应该在你的下载文件夹里。没看到？现在点「保存备份文件」。%2"],
+["Careful: this address looks like the %1 (%2…%3), but it isn't. Someone may be imitating it. Compare every character.", "当心：这个地址看起来像%1（%2…%3），但其实不是。可能有人在冒充。请逐个字符核对。"],
+["The lock holding this message was made by a different address (%1…), so it doesn't show that %2… signed it.", "保存这条消息的锁定是由另一个地址（%1…）创建的，所以不能证明是 %2… 签名的。"],
+["The signature should be 128 characters long. This one has %1, so part of it was lost when it was copied.", "签名应为 128 个字符。这个签名只有 %1 个字符，复制时丢失了一部分。"],
+["This device remembers mailbox %1. Tick to remember this one instead (that one's locked backup file downloads first: keep it).", "这台设备记住的是信箱 %1。勾选后改为记住这个信箱（原来那个的加密备份文件会先下载，请保留）。"],
+["A mailbox link for %1…%2 was opened, but you're already writing to someone else. Nothing was changed.", "打开了 %1…%2 的信箱链接，但你正在给别人写信。没有做任何更改。"],
+["That's the %1, a coin address, not a mailbox. Nobody could ever open a letter sealed to it.", "这是%1，一个钱币地址，不是信箱。寄给它的密封信永远没有人能打开。"],
+["Saved %1 to your downloads. It is locked with your password; keep a copy somewhere safe.", "已将 %1 保存到你的下载文件夹。它已用你的密码加密；请在安全的地方另存一份。"],
+["This BRC Wallet file has a version (%1) BRC Vault doesn't know; it reads version 2.", "这个 BRC Wallet 文件的版本（%1）BRC Vault 无法识别；它只能读取版本 2。"],
+["These letters are for mailbox %1…, not the key you opened. Open that mailbox's key.", "这些信件是发给信箱 %1… 的，不是你打开的这个密钥。请打开那个信箱的密钥。"],
+["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "第 %1 个词不在助记词列表中。请对照纸上的内容检查拼写。"],
+["This note is sealed to a different address (%1…%2). Load that wallet to open it.", "这张便条是密封给另一个地址的（%1…%2）。请加载那个钱包来打开它。"],
+["The drand signature should be 96 characters, 0–9 and a–f. This one has %1.", "drand 签名应为 96 个字符，只含 0–9 和 a–f。这个签名有 %1 个字符。"],
+["At least %1 characters. A short sentence you'll remember works well.", "至少 %1 个字符。用一句你记得住的短句就很好。"],
+["This backup is version %1; this copy of BRC Vault reads version %2.", "这个备份是版本 %1；当前这份 BRC Vault 读取的是版本 %2。"],
+["That is %1 words. BrowserCoin recovery words are a list of 24.", "这是 %1 个词。BrowserCoin 助记词一共是 24 个。"],
+["A BrowserCoin address is 64 characters long. This one has %1.", "BrowserCoin 地址长 64 个字符，这个有 %1 个。"],
+["The %1 in this backup is damaged (expected %2 hex characters).", "此备份中的%1已损坏（应为 %2 个十六进制字符）。"],
+["A sealed note holds up to %1 bytes of text. This one has %2.", "密封便条最多可容纳 %1 字节的文字，这条有 %2 字节。"],
+["Keep a signed message under %1 characters. This one has %2.", "签名消息请控制在 %1 个字符以内。这条有 %2 个字符。"],
+["Sign it with my mailbox so they know it's from me (%1…%2).", "用我的信箱签名，让对方知道这是我发的（%1…%2）。"],
+["Mailbox %1 found. Type its password, then press Unlock.", "已找到信箱 %1。输入它的密码，然后按「解锁」。"],
+[": %1 minutes old, copy a fresh one for a tighter proof", "：已过去 %1 分钟，复制一个新的，证明会更精确"],
+["It's for %1: switch to %2 in your mailbox (top right).", "这是给 %1 的：在你的信箱中（右上角）切换到 %2。"],
+["Time added: made after %1 (drand round %2, checked).", "已添加时间：制作于 %1 之后（drand 轮次 %2，已验证）。"],
+["No lock by %1… holding this message is in block %2.", "区块 %2 中没有由 %1… 创建、包含这条消息的锁定。"],
+["The \"%1:\" line is missing from the signature.", "签名中缺少「%1:」这一行。"],
+["The %1 should be 64 characters, 0–9 and a–f.", "%1应为 64 个字符，只含 0–9 和 a–f。"],
+["%1 characters. Fits in one Discord message.", "%1 个字符，一条 Discord 消息就能发完。"],
+["Expected %1 bytes (%2 hex characters), got %3.", "应为 %1 字节（%2 个十六进制字符），实际为 %3。"],
+["No lock holding this stamp is in block %1.", "区块 %1 中没有包含这个戳记的锁定。"],
+["The %1 in this backup code are damaged.", "此备份码中的%1已损坏。"],
+["%1 should be %2 characters, 0–9 and a–f.", "%1 应为 %2 个字符，只能用 0–9 和 a–f。"],
+["The receipt's \"%1:\" line is missing.", "回执中缺少 \"%1:\" 这一行。"],
+["%1 of 64 characters, part is missing", "只有 %1/64 个字符，缺了一部分"],
+["That mailbox link isn't valid. %1", "这个信箱链接无效。%1"],
+["%1 addresses · fingerprint %2…", "%1 个地址 · 指纹 %2…"],
+["Use at least %1 characters.", "请至少使用 %1 个字符。"],
+["%1 · stayed on your device", "%1 · 一直留在你的设备上"],
+["Lock %1… is not in block %2.", "锁定 %1… 不在区块 %2 中。"],
+["Tool should be one of: %1.", "工具应为以下之一：%1。"],
+["%1, to the second (drand)", "%1，精确到秒（drand）"],
+["Acting as test mailbox %1", "当前身份：测试信箱 %1"],
+["Signed and sealed for %1", "已签名并密封给 %1"],
+[", to within %N1 seconds", "，误差在 %N1 秒以内"],
+["Write to %1…%2 instead", "改为写信给 %1…%2"],
+["checked: round %1, %2", "已验证：轮次 %1，%2"],
+["Sealing to the %1.", "正在密封寄给%1。"],
+["Send them this: %1", "把这个发给对方：%1"],
+["%1 letters for %2", "%1 封给 %2 的信"],
+["Test mailbox %1", "测试信箱 %1"],
+["Not valid. %1", "无效。%1"],
+["Sealed to %1%2", "已密封寄给 %1%2"],
+["%R1: reading…", "%R1：读取中…"],
+["%N1 / %N2 bytes", "%N1 / %N2 字节"]
 ]
 }

@@ -1,11 +1,11 @@
 {
   "name": "brc-post",
-  "version": "0.8.1",
+  "version": "0.9.0-test.1",
   "description": "Sign, verify and seal messages with BrowserCoin addresses. Offline.",
   "scripts": {
     "build": "node build.mjs",
     "drand-bundle": "node tools/build-drand-bundle.mjs",
-    "test": "esbuild test/entry.js --bundle --format=esm --platform=neutral --outfile=build/seal-core.mjs && node test/core.test.mjs && node test/stamp.test.mjs && node test/giveaway.test.mjs && node test/chain.test.mjs && node test/known.test.mjs && python3 test/crosscheck.py build/crosscheck.json && node build.mjs && BRC_OFFICIAL=build/official-test.json node build.mjs && python3 test/page_test.py build/page-test && python3 test/i18n_test.py dist/brc-post.html build/i18n-test"
+    "test": "esbuild test/entry.js --bundle --format=esm --platform=neutral --outfile=build/seal-core.mjs && node test/core.test.mjs && node test/stamp.test.mjs && node test/giveaway.test.mjs && node test/chain.test.mjs && node test/known.test.mjs && esbuild test/pass-entry.js --bundle --format=esm --platform=neutral --outfile=build/pass-core.mjs && node test/pass.test.mjs && python3 test/crosscheck.py build/crosscheck.json && node build.mjs && BRC_OFFICIAL=build/official-test.json node build.mjs && python3 test/page_test.py build/page-test && python3 test/more_test.py dist/brc-post.html build/more-test && python3 test/i18n_test.py dist/brc-post.html build/i18n-test"
   },
   "license": "MIT",
   "dependencies": {
@@ -13,7 +13,8 @@
     "@noble/curves": "1.9.7",
     "@noble/ed25519": "2.3.0",
     "@noble/hashes": "1.8.0",
-    "@scure/bip39": "1.6.0"
+    "@scure/bip39": "1.6.0",
+    "qrcode-generator": "1.5.2"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RvVFZRVxcfLpHxPR4CUtz1hc0KFbRXfxhp8cJNamVNw='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/M71Aybouu13Kx3+0TsZkgS1teaBVZiFgMft+wPUo5I='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f5f6f8">
 <title>BRC Post</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22307.6%2090.0%201316.0%201316.0%22%3E%3Crect%20x%3D%22361.5%22%20y%3D%22143.9%22%20width%3D%221208.2%22%20height%3D%221208.2%22%20rx%3D%22198.7%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%2F%3E%3Cpath%20d%3D%22M544.8%20430.0L965.6%20790.0L1386.4%20430.0%22%20fill%3D%22none%22%20stroke%3D%22%23353535%22%20stroke-width%3D%22107.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22965.6%22%20cy%3D%22820.0%22%20r%3D%22190.0%22%20fill%3D%22%235956FD%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* Geist and Geist Mono © Vercel, SIL Open Font License 1.1 */
@@ -63,7 +64,7 @@ a { color: var(--brand-deep); }
 .wrap { width: min(100% - 2rem, 40rem); margin-inline: auto; }
 
 /* ---------- Top bar (shared look with BRC Vault and BRC Pulse) ---------- */
-.topbar { position: sticky; top: 0; z-index: 5; background: rgba(245, 246, 248, 0.82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--t-med) var(--ease); }
+.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--canvas) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--t-med) var(--ease); }
 .topbar.is-scrolled { border-bottom-color: var(--hairline); }
 .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; gap: 0.75rem; }
 .wordmark { font-size: 1.22rem; line-height: 1; letter-spacing: -0.066em; text-transform: uppercase; white-space: nowrap; color: var(--logo-ink); }
@@ -75,9 +76,9 @@ a { color: var(--brand-deep); }
 .family .wordmark { font-size: 0.82rem; color: inherit; }
 .family .cur { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(16, 19, 24, 0.08), 0 2px 8px rgba(16, 19, 24, 0.05); }
 .family .cur .wordmark { color: var(--logo-ink); }
-.family a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+.family a:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
 @media (max-width: 36rem) { .family a .wordmark { display: none; } .family a, .family .cur { padding: 0 8px; } }
-.topbar .lang-toggle { margin-left: auto; margin-right: 0.5rem; }
+.topbar .tb-btn { margin-left: auto; }
 .lang-toggle { display: inline-flex; align-items: center; justify-content: center; height: 2rem; min-width: 2.75rem; padding: 0 0.7rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font: 600 0.8rem/1 var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .lang-toggle:hover { color: var(--ink); border-color: var(--hairline-strong); }
 .lang-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -87,7 +88,7 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { letter-spa
 .status-pill .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--good-bright); box-shadow: 0 0 0 3px var(--good-tint); }
 @media (max-width: 30rem) { .status-pill .pill-word { display: none; } .status-pill { padding: 0 0.6rem; } }
 
-.test-banner { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--caution-tint); color: #5c3d06; font-size: 0.84rem; line-height: 1.45; }
+.test-banner { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--caution-tint); color: var(--caution); font-size: 0.84rem; line-height: 1.45; }
 .test-banner strong { font-weight: 600; }
 .frame-warning { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--danger-tint); color: #7a2412; font-size: 0.84rem; line-height: 1.45; }
 .frame-warning strong { font-weight: 600; }
@@ -481,6 +482,29 @@ footer b { font-weight: 600; color: var(--ink-2); }
 .pm-card.anim-in .rows > div:nth-child(3) { animation-delay: 820ms; }
 .pm-card.anim-in .pm-note { animation-delay: 880ms; }
 
+/* 0.9.0: words letters, people, theme */
+.tb-btn { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; padding: 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--hairline-strong); color: var(--ink-2); cursor: pointer; }
+.tb-btn svg { width: 1.05rem; height: 1.05rem; } .tb-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.th-full { display: none; } #theme[data-t="light"] .th-half, #theme[data-t="dark"] .th-half { display: none; } #theme[data-t="light"] .th-full { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; } #theme[data-t="dark"] .th-full { display: block; r: 7px; }
+.who.two { margin-top: 0; } .who.two button { font-size: 0.88rem; padding: 0 0.5rem; line-height: 1.2; }
+.actions.first { margin-top: 0.9rem; } .more-block { margin-top: 0.9rem; } .more-block > summary { cursor: pointer; font-size: 0.88rem; font-weight: 500; color: var(--muted); } .more-block .block { margin-top: 0.7rem; }
+.two-steps { list-style: none; margin: 0; padding: 0; counter-reset: s; } .two-steps li { counter-increment: s; position: relative; padding: 1rem 0 1rem 2.6rem; border-top: 1px solid var(--hairline); } .two-steps li::before { content: counter(s); position: absolute; left: 0; top: 1rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 0.86rem; font-weight: 600; }
+.two-steps b { display: block; font-weight: 600; } .two-steps .share-url { max-height: 4.6em; overflow: hidden; color: var(--muted); } .two-steps .field-help { display: block; }
+.big-words { margin: 0.8rem 0 0; font-size: 1.35rem; line-height: 1.5; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; user-select: all; }
+.people { margin-top: 0.9rem; } .people[hidden], .keep[hidden] { display: none; } .people-h { font-size: 0.82rem; color: var(--muted); } .linkish { appearance: none; border: 0; background: none; padding: 0 0.3rem; font: inherit; color: var(--brand-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.people .chip { display: inline-flex; align-items: center; } .people .chip .idc { width: 1.15rem; height: 1.15rem; padding: 2px; border-radius: 5px; margin: 0 0.4rem 0 -0.3rem; vertical-align: -0.25rem; } .people .chip.del { border-color: var(--danger); color: var(--danger); }
+.keep { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 0.8rem; } .keep input { flex: 1 1 9rem; min-width: 0; height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 0.95rem; } .keep .field-help { margin: 0; }
+.share-qr { width: min(15rem, 100%); margin-top: 0.9rem; border-radius: 12px; overflow: hidden; } .share-qr svg { display: block; width: 100%; height: auto; }
+#wl-words { font-size: 1.1rem; } #wl-text { margin-top: 0.4rem; font-size: 1.05rem; }
+:root[data-theme="dark"] {
+  --canvas: #0f1115; --surface: #171a20; --sunken: #1d2128; --ink: #eef0f4; --ink-2: #c0c5ce; --muted: #979eaa; --hairline: #252a33; --hairline-strong: #363d49; --logo-ink: #e8eaee;
+  --brand: #7d7aff; --brand-deep: #a09eff; --brand-tint: #23234a; --good: #34c495; --good-bright: #34c495; --good-tint: #10281f; --danger: #f2735e; --danger-tint: #321612; --caution: #e5a845; --caution-tint: #2b2211;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 14px 34px -14px rgba(0,0,0,.55); --shadow-lift: 0 2px 4px rgba(0,0,0,.4), 0 16px 32px -12px rgba(0,0,0,.6); color-scheme: dark;
+}
+:root[data-theme="dark"] .btn-primary { background: var(--ink); color: #101318; } :root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #fff; }
+:root[data-theme="dark"] .btn[data-copied] { background: var(--good-tint); border-color: var(--good); color: var(--good); }
+
+@media (max-width: 22rem) { .topbar .wrap { gap: 0.4rem; } .family a, .family .cur { padding: 0 6px; } .lang-toggle { padding: 0 0.5rem; min-width: 0; } .status-pill { padding: 0 0.5rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
@@ -494,6 +518,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer" aria-label="Open BRC Vault, offline wallet backups"><svg viewBox="307.6 90 1316 1316" aria-hidden="true"><rect x="361.5" y="143.9" width="1208.2" height="1208.2" rx="198.7" fill="none" stroke="currentColor" stroke-width="107.8"/><path fill="currentColor" d="M544.8 415.0L868.2 1150.0L1063.0 1150.0L1386.4 415.0L1121.0 415.0A185.7 185.7 0 0 1 1134.1 594.6L965.6 958.7L797.1 594.6A185.7 185.7 0 0 1 810.2 415.0Z"/><circle cx="965.6" cy="516.6" r="114.0" fill="#5956FD"/></svg><span class="wordmark"><span class="wm-light">BRC</span><span class="wm-bold">Vault</span></span></a>
         <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer" aria-label="Open BRC Pulse, the live network dashboard"><svg aria-hidden="true" viewBox="307.6 90 1316 1316"><defs><mask id="pvd" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000"><rect width="2000" height="2000" fill="#fff"/><circle cx="1272.4" cy="800" r="148" fill="#000"/></mask><mask id="pvf" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000"><rect width="2000" height="2000" fill="#fff"/><path d="M830.0 470.0 L980.0 1135.0 L1100.0 800.0" fill="none" stroke="#000" stroke-width="192" stroke-miterlimit="6"/></mask></defs><g mask="url(#pvf)"><path d="M965.6 143.9H1371A198.7 198.7 0 0 1 1569.7 342.6V1153.4A198.7 198.7 0 0 1 1371 1352.1H560.2A198.7 198.7 0 0 1 361.5 1153.4V342.6A198.7 198.7 0 0 1 560.2 143.9Z" fill="none" stroke="#5956FD" stroke-width="107.8"/></g><g mask="url(#pvd)" fill="none" stroke-miterlimit="6"><path d="M544.8 800.0 L720.0 800.0 L830.0 470.0 L980.0 1135.0 L1100.0 800.0 L1215.0 800.0" stroke="#111114" stroke-width="124"/><path d="M544.8 769.0 L697.7 769.0 L835.8 354.7 L986.8 1024.2 L1078.2 769.0 L1215.0 769.0" stroke="#3a3a3a" stroke-width="62.0"/></g><circle cx="1272.4" cy="800" r="114" fill="#5956FD"/></svg><span class="wordmark"><span class="wm-light">BRC</span><span class="wm-bold">Pulse</span></span></a>
       </nav>
+      <button type="button" class="tb-btn" id="theme" aria-label="Theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path class="th-half" d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/><circle class="th-full" cx="10" cy="10" r="4" fill="currentColor"/></svg></button>
       <button type="button" class="lang-toggle" data-lang-toggle lang="zh-CN" aria-label="切换到中文" title="中文（简体）">中文</button>
       <span class="status-pill" role="status" title="This page sends nothing about you anywhere. Its only connection is fetching the public drand time beacon when you postmark a file; drand's servers see your IP address, like any website."><span class="dot" aria-hidden="true"></span><span>Private<span class="pill-word">, works offline</span></span></span>
     </div>
@@ -501,7 +526,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
 
   <main class="wrap">
     <p class="frame-warning" id="frame-warning" hidden><strong>BRC Post is open inside another page.</strong> Opening a real mailbox is turned off here, because the outer page could watch what you type. Open BRC Post in its own tab to use your key. Test keys still work.</p>
-    
+    <p class="test-banner"><strong>Test build, not published.</strong> Try anything: BRC Post never takes a key that holds coins, so nothing here can touch your coins.</p>
+
     <!-- ================= HOME ================= -->
     <section class="screen" id="s-home" data-screen="home" tabindex="-1" aria-label="BRC Post home">
       <div class="hero">
@@ -622,7 +648,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
             <div><h3 id="sign-out-title">Signed</h3><p id="sign-out-sub">Share this whole block. Anyone can check it.</p></div>
           </div>
           <pre class="block" id="sign-block"></pre>
-          <div class="actions"><button class="btn btn-primary" type="button" data-copy="sign-block" id="btn-sign-copy"><span class="lbl">Copy the signed message</span></button><a class="btn btn-secondary" id="sign-pulse" href="https://pb-hash.github.io/brc-pulse/#stamp" target="_blank" rel="noopener noreferrer" hidden>Check it on BRC Pulse</a><button class="btn btn-secondary" type="button" id="btn-sign-another">Sign another message</button></div>
+          <div class="actions"><button class="btn btn-primary" type="button" data-copy="sign-block" id="btn-sign-copy"><span class="lbl">Copy the signed message</span></button><button class="btn btn-secondary" type="button" id="btn-sign-link" hidden><span class="lbl">Copy as a link</span></button><a class="btn btn-secondary" id="sign-pulse" href="https://pb-hash.github.io/brc-pulse/#stamp" target="_blank" rel="noopener noreferrer" hidden>Check it on BRC Pulse</a><button class="btn btn-secondary" type="button" id="btn-sign-another">Sign another message</button></div>
         </div>
       </div>
       <details class="how">
@@ -645,8 +671,11 @@ footer b { font-weight: 600; color: var(--ink-2); }
     <section class="screen" id="p-seal" data-screen="seal" hidden>
       <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span><button type="button" class="wallet-mini" data-wallet aria-haspopup="dialog"><span class="idc empty" data-idc aria-hidden="true"></span><span class="wm-name" data-wallet-short>No key</span></button></div>
       <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/><circle cx="12" cy="14" r="2.3" fill="currentColor" stroke="none"/></svg></span><h2 tabindex="-1">Seal a letter</h2></div>
-      <p class="lede"><strong>Only the person you choose can open it.</strong> You can post a sealed letter anywhere, even a public channel. Only the mailbox you seal it to can open it.</p>
+      <p class="lede"><strong>Only the person you choose can open it.</strong> You can send a sealed letter any way you like, even in a public channel.</p>
       <div class="card">
+        <div class="who two" id="seal-mode" role="group" aria-label="Who is it for?"><button type="button" data-mode="mailbox" aria-pressed="true">To a mailbox</button><button type="button" data-mode="words" aria-pressed="false">To anyone, with secret words</button></div>
+        <p class="field-help" id="seal-mode-help" hidden>They don't need a mailbox, an app or an account. You send a link, and tell them five secret words another way, like on the phone.</p>
+        <div id="seal-to-part">
         <label class="field"><span>Seal to</span><textarea id="seal-to" class="mono-input to-box" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste their mailbox link"></textarea></label>
         <p class="seal-who" id="seal-to-who" hidden><span class="idc" aria-hidden="true"></span><span class="who-text mono"></span></p>
         <label class="check" id="seal-mbx-ok-wrap" hidden><input type="checkbox" id="seal-mbx-ok"><span>They gave me this as their <strong>BRC Post mailbox</strong>. (A coin address looks exactly the same, but a letter sealed to one can never be opened.)</span></label>
@@ -654,6 +683,9 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <p class="msg" id="seal-to-note" role="status" aria-live="polite"></p>
         <label class="check" id="seal-link-ok-wrap" hidden><input type="checkbox" id="seal-link-ok"><span>I checked this link on <strong>BRC Pulse → Check it</strong>, and it says the coin address made it. (An unchecked link could send this letter to someone pretending to be them.)</span></label>
         <div class="chips" id="seal-quick" hidden><button type="button" class="chip" data-to="alice">Alice's address</button><button type="button" class="chip" data-to="bob">Bob's address</button></div>
+        <div class="people" id="people" hidden><span class="people-h">People you know <button type="button" class="linkish" id="people-edit">Edit</button></span><div class="chips" id="people-list"></div></div>
+        <form class="keep" id="keep" autocomplete="off" hidden><input id="keep-name" type="text" maxlength="30" placeholder="Their name" aria-label="Their name"><button type="submit" class="btn btn-secondary btn-small">Remember them</button><span class="field-help">On this device only.</span></form>
+        </div>
         <label class="field"><span>Letter <span class="count" id="seal-count"></span></span><textarea id="seal-text" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Hi, I saw your address found a lot of blocks today. Would you consider…"></textarea></label>
         <label class="check" id="seal-sign-wrap" aria-disabled="true"><input type="checkbox" id="seal-sign" disabled><span id="seal-sign-label">Sign it so they know it's from me. Open your mailbox to use this.</span></label>
         <div class="actions"><button class="btn btn-primary btn-block" id="btn-seal" type="button">Seal the letter</button></div>
@@ -662,11 +694,24 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <div class="out" id="seal-out" hidden>
           <div class="done-head">
             <span class="done-art" aria-hidden="true"><svg class="mini-mark" viewBox="307.6 90 1316 1316"><path class="draw draw-1" pathLength="1" d="M965.6 143.9H1371A198.7 198.7 0 0 1 1569.7 342.6V1153.4A198.7 198.7 0 0 1 1371 1352.1H560.2A198.7 198.7 0 0 1 361.5 1153.4V342.6A198.7 198.7 0 0 1 560.2 143.9Z" fill="none" stroke="currentColor" stroke-width="120"/><path class="draw draw-2" pathLength="1" d="M544.8 430.0L965.6 790.0L1386.4 430.0" fill="none" stroke="currentColor" stroke-width="120" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="965.6" cy="820.0" r="190.0"/></svg></span>
-            <div><h3 id="seal-out-title">Sealed.</h3><p>Send this whole block. Only they can open it.</p></div>
+            <div><h3 id="seal-out-title">Sealed.</h3><p>Send it any way you like. Only they can open it.</p></div>
           </div>
+          <div class="actions first"><button class="btn btn-primary" type="button" id="btn-seal-link"><span class="lbl">Copy as a link</span></button><button class="btn btn-secondary" type="button" id="btn-seal-send" hidden>Send…</button></div>
+          <p class="field-help">The link opens BRC Post with the letter already in it. Everything after the # stays in their browser: no server ever receives it.</p>
+          <details class="more-block"><summary>Or copy it as a block of text</summary>
           <pre class="block" id="seal-block"></pre>
           <p class="msg" id="seal-len" data-tone="info"></p>
-          <div class="actions"><button class="btn btn-primary" type="button" data-copy="seal-block"><span class="lbl">Copy the sealed letter</span></button><button class="btn btn-secondary" type="button" id="btn-seal-send" hidden>Send…</button></div>
+          <div class="actions"><button class="btn btn-secondary" type="button" data-copy="seal-block"><span class="lbl">Copy the sealed letter</span></button></div>
+          </details>
+        </div>
+        <div class="out" id="words-out" hidden>
+          <div class="done-head"><div><h3>Locked. Two things to send.</h3><p>Send them separately, so nobody who sees one has the other.</p></div></div>
+          <ol class="two-steps">
+            <li><b>Send this link</b><span class="field-help">In a text, email or chat. On its own it opens nothing.</span><p class="share-url mono" id="words-link"></p><div class="actions"><button class="btn btn-primary" type="button" id="btn-words-link"><span class="lbl">Copy the link</span></button><button class="btn btn-secondary" type="button" id="btn-words-send" hidden>Send…</button></div></li>
+            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone or in person, in this order.</span><p class="big-words words" id="words-show"></p><div class="actions"><button class="btn btn-secondary btn-small" type="button" data-copy="words-show"><span class="lbl">Copy the words</span></button></div></li>
+          </ol>
+          <p class="field-help">BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.</p>
+          <div class="actions"><button class="btn btn-secondary btn-small" type="button" id="btn-words-again">Write another</button></div>
         </div>
       </div>
       <details class="how">
@@ -831,6 +876,28 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <!-- ================= OPEN ================= -->
+    <section class="screen" id="p-words" data-screen="words" hidden>
+      <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span></div>
+      <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></span><h2 tabindex="-1">Someone sent you a private letter</h2></div>
+      <p class="lede" id="wl-lede">Type the five secret words they told you. If you don't have them, ask the person who sent the link.</p>
+      <div class="card">
+        <form id="wl-form" autocomplete="off">
+          <label class="field"><span>Secret words</span><input id="wl-words" type="text" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="five words, with spaces"></label>
+          <div class="actions"><button class="btn btn-primary btn-block" id="btn-wl-open" type="submit">Open the letter</button></div>
+        </form>
+        <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
+        <div id="wl-out" hidden>
+          <div class="done-head"><div><h3 id="wl-title">Opened</h3><p id="wl-sub">Only someone with the link and the words can read this. BRC Post can't tell you who wrote it.</p></div></div>
+          <div class="message-box" id="wl-text"></div>
+          <div class="actions"><button class="btn btn-secondary" type="button" data-copy="wl-text"><span class="lbl">Copy</span></button><button class="btn btn-secondary" type="button" id="btn-wl-hide">Hide it</button></div>
+        </div>
+      </div>
+      <details class="how">
+        <summary>Is this safe?</summary>
+        <div class="how-body"><p>The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which browsers never send to a server, so nobody in between has a copy, and neither does BRC Post.</p><p>The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.</p><p>BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.</p></div>
+      </details>
+    </section>
+
     <section class="screen" id="p-open" data-screen="open" hidden>
       <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span><button type="button" class="wallet-mini" data-wallet aria-haspopup="dialog"><span class="idc empty" data-idc aria-hidden="true"></span><span class="wm-name" data-wallet-short>No key</span></button></div>
       <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="m3.5 11 8.5 6 8.5-6"/></svg></span><h2 tabindex="-1">Open a letter</h2></div>
@@ -886,7 +953,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.8.1</span>, build <span class="mono">46f54565</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.9.0-test.1</span>, build <span class="mono">fccef503</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -947,7 +1014,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <div class="share-box" id="share-box">
             <p class="share-title"><strong>Your mailbox link</strong>Share it anywhere. Whoever opens it can write you a letter that only you can open.</p>
             <p class="share-url mono" id="share-url"></p>
-            <div class="actions"><button class="btn btn-primary" type="button" id="btn-share"><span class="lbl">Share my link</span></button><button class="btn btn-secondary" type="button" data-copy="share-url"><span class="lbl">Copy link</span></button></div>
+            <div class="actions"><button class="btn btn-primary" type="button" id="btn-share"><span class="lbl">Share my link</span></button><button class="btn btn-secondary" type="button" data-copy="share-url"><span class="lbl">Copy link</span></button><button class="btn btn-secondary" type="button" id="btn-share-qr" aria-expanded="false">QR code</button></div>
+            <div class="share-qr" id="share-qr" hidden></div>
           </div>
           <p class="msg" id="backup-msg" role="status" aria-live="polite"></p>
           <div class="wallet-actions" id="wallet-actions">
@@ -987,6 +1055,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
  * @noble/hashes (MIT) — Copyright (c) 2022 Paul Miller (https://paulmillr.com)
  * @scure/bip39 (MIT) — Copyright (c) 2022 Patricio Palladino, Paul Miller (paulmillr.com)
  * @scure/base (MIT) — Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+ * qrcode-generator (MIT) — Copyright (c) 2009 Kazuhiko Arase
  *
  * The MIT-licensed libraries above are provided under this notice:
  *   Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -1006,9 +1075,1724 @@ footer b { font-weight: 600; color: var(--ink-2); }
  *   SOFTWARE.
  */
 (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __commonJS = (cb, mod2) => function __require() {
+    try {
+      return mod2 || (0, cb[__getOwnPropNames(cb)[0]])((mod2 = { exports: {} }).exports, mod2), mod2.exports;
+    } catch (e) {
+      throw mod2 = 0, e;
+    }
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod2, isNodeMode, target) => (target = mod2 != null ? __create(__getProtoOf(mod2)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod2 || !mod2.__esModule ? __defProp(target, "default", { value: mod2, enumerable: true }) : target,
+    mod2
+  ));
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // node_modules/qrcode-generator/qrcode.js
+  var require_qrcode = __commonJS({
+    "node_modules/qrcode-generator/qrcode.js"(exports, module) {
+      var qrcode2 = (function() {
+        var qrcode3 = function(typeNumber, errorCorrectionLevel) {
+          var PAD0 = 236;
+          var PAD1 = 17;
+          var _typeNumber = typeNumber;
+          var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+          var _modules = null;
+          var _moduleCount = 0;
+          var _dataCache = null;
+          var _dataList = [];
+          var _this = {};
+          var makeImpl = function(test, maskPattern) {
+            _moduleCount = _typeNumber * 4 + 17;
+            _modules = (function(moduleCount) {
+              var modules = new Array(moduleCount);
+              for (var row = 0; row < moduleCount; row += 1) {
+                modules[row] = new Array(moduleCount);
+                for (var col = 0; col < moduleCount; col += 1) {
+                  modules[row][col] = null;
+                }
+              }
+              return modules;
+            })(_moduleCount);
+            setupPositionProbePattern(0, 0);
+            setupPositionProbePattern(_moduleCount - 7, 0);
+            setupPositionProbePattern(0, _moduleCount - 7);
+            setupPositionAdjustPattern();
+            setupTimingPattern();
+            setupTypeInfo(test, maskPattern);
+            if (_typeNumber >= 7) {
+              setupTypeNumber(test);
+            }
+            if (_dataCache == null) {
+              _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+            }
+            mapData(_dataCache, maskPattern);
+          };
+          var setupPositionProbePattern = function(row, col) {
+            for (var r = -1; r <= 7; r += 1) {
+              if (row + r <= -1 || _moduleCount <= row + r) continue;
+              for (var c = -1; c <= 7; c += 1) {
+                if (col + c <= -1 || _moduleCount <= col + c) continue;
+                if (0 <= r && r <= 6 && (c == 0 || c == 6) || 0 <= c && c <= 6 && (r == 0 || r == 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+                  _modules[row + r][col + c] = true;
+                } else {
+                  _modules[row + r][col + c] = false;
+                }
+              }
+            }
+          };
+          var getBestMaskPattern = function() {
+            var minLostPoint = 0;
+            var pattern = 0;
+            for (var i = 0; i < 8; i += 1) {
+              makeImpl(true, i);
+              var lostPoint = QRUtil.getLostPoint(_this);
+              if (i == 0 || minLostPoint > lostPoint) {
+                minLostPoint = lostPoint;
+                pattern = i;
+              }
+            }
+            return pattern;
+          };
+          var setupTimingPattern = function() {
+            for (var r = 8; r < _moduleCount - 8; r += 1) {
+              if (_modules[r][6] != null) {
+                continue;
+              }
+              _modules[r][6] = r % 2 == 0;
+            }
+            for (var c = 8; c < _moduleCount - 8; c += 1) {
+              if (_modules[6][c] != null) {
+                continue;
+              }
+              _modules[6][c] = c % 2 == 0;
+            }
+          };
+          var setupPositionAdjustPattern = function() {
+            var pos = QRUtil.getPatternPosition(_typeNumber);
+            for (var i = 0; i < pos.length; i += 1) {
+              for (var j = 0; j < pos.length; j += 1) {
+                var row = pos[i];
+                var col = pos[j];
+                if (_modules[row][col] != null) {
+                  continue;
+                }
+                for (var r = -2; r <= 2; r += 1) {
+                  for (var c = -2; c <= 2; c += 1) {
+                    if (r == -2 || r == 2 || c == -2 || c == 2 || r == 0 && c == 0) {
+                      _modules[row + r][col + c] = true;
+                    } else {
+                      _modules[row + r][col + c] = false;
+                    }
+                  }
+                }
+              }
+            }
+          };
+          var setupTypeNumber = function(test) {
+            var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+            for (var i = 0; i < 18; i += 1) {
+              var mod2 = !test && (bits >> i & 1) == 1;
+              _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod2;
+            }
+            for (var i = 0; i < 18; i += 1) {
+              var mod2 = !test && (bits >> i & 1) == 1;
+              _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod2;
+            }
+          };
+          var setupTypeInfo = function(test, maskPattern) {
+            var data = _errorCorrectionLevel << 3 | maskPattern;
+            var bits = QRUtil.getBCHTypeInfo(data);
+            for (var i = 0; i < 15; i += 1) {
+              var mod2 = !test && (bits >> i & 1) == 1;
+              if (i < 6) {
+                _modules[i][8] = mod2;
+              } else if (i < 8) {
+                _modules[i + 1][8] = mod2;
+              } else {
+                _modules[_moduleCount - 15 + i][8] = mod2;
+              }
+            }
+            for (var i = 0; i < 15; i += 1) {
+              var mod2 = !test && (bits >> i & 1) == 1;
+              if (i < 8) {
+                _modules[8][_moduleCount - i - 1] = mod2;
+              } else if (i < 9) {
+                _modules[8][15 - i - 1 + 1] = mod2;
+              } else {
+                _modules[8][15 - i - 1] = mod2;
+              }
+            }
+            _modules[_moduleCount - 8][8] = !test;
+          };
+          var mapData = function(data, maskPattern) {
+            var inc = -1;
+            var row = _moduleCount - 1;
+            var bitIndex = 7;
+            var byteIndex = 0;
+            var maskFunc = QRUtil.getMaskFunction(maskPattern);
+            for (var col = _moduleCount - 1; col > 0; col -= 2) {
+              if (col == 6) col -= 1;
+              while (true) {
+                for (var c = 0; c < 2; c += 1) {
+                  if (_modules[row][col - c] == null) {
+                    var dark = false;
+                    if (byteIndex < data.length) {
+                      dark = (data[byteIndex] >>> bitIndex & 1) == 1;
+                    }
+                    var mask = maskFunc(row, col - c);
+                    if (mask) {
+                      dark = !dark;
+                    }
+                    _modules[row][col - c] = dark;
+                    bitIndex -= 1;
+                    if (bitIndex == -1) {
+                      byteIndex += 1;
+                      bitIndex = 7;
+                    }
+                  }
+                }
+                row += inc;
+                if (row < 0 || _moduleCount <= row) {
+                  row -= inc;
+                  inc = -inc;
+                  break;
+                }
+              }
+            }
+          };
+          var createBytes = function(buffer, rsBlocks) {
+            var offset = 0;
+            var maxDcCount = 0;
+            var maxEcCount = 0;
+            var dcdata = new Array(rsBlocks.length);
+            var ecdata = new Array(rsBlocks.length);
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              var dcCount = rsBlocks[r].dataCount;
+              var ecCount = rsBlocks[r].totalCount - dcCount;
+              maxDcCount = Math.max(maxDcCount, dcCount);
+              maxEcCount = Math.max(maxEcCount, ecCount);
+              dcdata[r] = new Array(dcCount);
+              for (var i = 0; i < dcdata[r].length; i += 1) {
+                dcdata[r][i] = 255 & buffer.getBuffer()[i + offset];
+              }
+              offset += dcCount;
+              var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+              var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+              var modPoly = rawPoly.mod(rsPoly);
+              ecdata[r] = new Array(rsPoly.getLength() - 1);
+              for (var i = 0; i < ecdata[r].length; i += 1) {
+                var modIndex = i + modPoly.getLength() - ecdata[r].length;
+                ecdata[r][i] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
+              }
+            }
+            var totalCodeCount = 0;
+            for (var i = 0; i < rsBlocks.length; i += 1) {
+              totalCodeCount += rsBlocks[i].totalCount;
+            }
+            var data = new Array(totalCodeCount);
+            var index = 0;
+            for (var i = 0; i < maxDcCount; i += 1) {
+              for (var r = 0; r < rsBlocks.length; r += 1) {
+                if (i < dcdata[r].length) {
+                  data[index] = dcdata[r][i];
+                  index += 1;
+                }
+              }
+            }
+            for (var i = 0; i < maxEcCount; i += 1) {
+              for (var r = 0; r < rsBlocks.length; r += 1) {
+                if (i < ecdata[r].length) {
+                  data[index] = ecdata[r][i];
+                  index += 1;
+                }
+              }
+            }
+            return data;
+          };
+          var createData = function(typeNumber2, errorCorrectionLevel2, dataList) {
+            var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, errorCorrectionLevel2);
+            var buffer = qrBitBuffer();
+            for (var i = 0; i < dataList.length; i += 1) {
+              var data = dataList[i];
+              buffer.put(data.getMode(), 4);
+              buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+              data.write(buffer);
+            }
+            var totalDataCount = 0;
+            for (var i = 0; i < rsBlocks.length; i += 1) {
+              totalDataCount += rsBlocks[i].dataCount;
+            }
+            if (buffer.getLengthInBits() > totalDataCount * 8) {
+              throw "code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")";
+            }
+            if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+              buffer.put(0, 4);
+            }
+            while (buffer.getLengthInBits() % 8 != 0) {
+              buffer.putBit(false);
+            }
+            while (true) {
+              if (buffer.getLengthInBits() >= totalDataCount * 8) {
+                break;
+              }
+              buffer.put(PAD0, 8);
+              if (buffer.getLengthInBits() >= totalDataCount * 8) {
+                break;
+              }
+              buffer.put(PAD1, 8);
+            }
+            return createBytes(buffer, rsBlocks);
+          };
+          _this.addData = function(data, mode) {
+            mode = mode || "Byte";
+            var newData = null;
+            switch (mode) {
+              case "Numeric":
+                newData = qrNumber(data);
+                break;
+              case "Alphanumeric":
+                newData = qrAlphaNum(data);
+                break;
+              case "Byte":
+                newData = qr8BitByte(data);
+                break;
+              case "Kanji":
+                newData = qrKanji(data);
+                break;
+              default:
+                throw "mode:" + mode;
+            }
+            _dataList.push(newData);
+            _dataCache = null;
+          };
+          _this.isDark = function(row, col) {
+            if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+              throw row + "," + col;
+            }
+            return _modules[row][col];
+          };
+          _this.getModuleCount = function() {
+            return _moduleCount;
+          };
+          _this.make = function() {
+            if (_typeNumber < 1) {
+              var typeNumber2 = 1;
+              for (; typeNumber2 < 40; typeNumber2++) {
+                var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, _errorCorrectionLevel);
+                var buffer = qrBitBuffer();
+                for (var i = 0; i < _dataList.length; i++) {
+                  var data = _dataList[i];
+                  buffer.put(data.getMode(), 4);
+                  buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+                  data.write(buffer);
+                }
+                var totalDataCount = 0;
+                for (var i = 0; i < rsBlocks.length; i++) {
+                  totalDataCount += rsBlocks[i].dataCount;
+                }
+                if (buffer.getLengthInBits() <= totalDataCount * 8) {
+                  break;
+                }
+              }
+              _typeNumber = typeNumber2;
+            }
+            makeImpl(false, getBestMaskPattern());
+          };
+          _this.createTableTag = function(cellSize, margin) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var qrHtml = "";
+            qrHtml += '<table style="';
+            qrHtml += " border-width: 0px; border-style: none;";
+            qrHtml += " border-collapse: collapse;";
+            qrHtml += " padding: 0px; margin: " + margin + "px;";
+            qrHtml += '">';
+            qrHtml += "<tbody>";
+            for (var r = 0; r < _this.getModuleCount(); r += 1) {
+              qrHtml += "<tr>";
+              for (var c = 0; c < _this.getModuleCount(); c += 1) {
+                qrHtml += '<td style="';
+                qrHtml += " border-width: 0px; border-style: none;";
+                qrHtml += " border-collapse: collapse;";
+                qrHtml += " padding: 0px; margin: 0px;";
+                qrHtml += " width: " + cellSize + "px;";
+                qrHtml += " height: " + cellSize + "px;";
+                qrHtml += " background-color: ";
+                qrHtml += _this.isDark(r, c) ? "#000000" : "#ffffff";
+                qrHtml += ";";
+                qrHtml += '"/>';
+              }
+              qrHtml += "</tr>";
+            }
+            qrHtml += "</tbody>";
+            qrHtml += "</table>";
+            return qrHtml;
+          };
+          _this.createSvgTag = function(cellSize, margin, alt, title) {
+            var opts = {};
+            if (typeof arguments[0] == "object") {
+              opts = arguments[0];
+              cellSize = opts.cellSize;
+              margin = opts.margin;
+              alt = opts.alt;
+              title = opts.title;
+            }
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            alt = typeof alt === "string" ? { text: alt } : alt || {};
+            alt.text = alt.text || null;
+            alt.id = alt.text ? alt.id || "qrcode-description" : null;
+            title = typeof title === "string" ? { text: title } : title || {};
+            title.text = title.text || null;
+            title.id = title.text ? title.id || "qrcode-title" : null;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var c, mc, r, mr, qrSvg = "", rect;
+            rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+            qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+            qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+            qrSvg += ' viewBox="0 0 ' + size + " " + size + '" ';
+            qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+            qrSvg += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
+            qrSvg += ">";
+            qrSvg += title.text ? '<title id="' + escapeXml(title.id) + '">' + escapeXml(title.text) + "</title>" : "";
+            qrSvg += alt.text ? '<description id="' + escapeXml(alt.id) + '">' + escapeXml(alt.text) + "</description>" : "";
+            qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+            qrSvg += '<path d="';
+            for (r = 0; r < _this.getModuleCount(); r += 1) {
+              mr = r * cellSize + margin;
+              for (c = 0; c < _this.getModuleCount(); c += 1) {
+                if (_this.isDark(r, c)) {
+                  mc = c * cellSize + margin;
+                  qrSvg += "M" + mc + "," + mr + rect;
+                }
+              }
+            }
+            qrSvg += '" stroke="transparent" fill="black"/>';
+            qrSvg += "</svg>";
+            return qrSvg;
+          };
+          _this.createDataURL = function(cellSize, margin) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            return createDataURL(size, size, function(x, y) {
+              if (min <= x && x < max && min <= y && y < max) {
+                var c = Math.floor((x - min) / cellSize);
+                var r = Math.floor((y - min) / cellSize);
+                return _this.isDark(r, c) ? 0 : 1;
+              } else {
+                return 1;
+              }
+            });
+          };
+          _this.createImgTag = function(cellSize, margin, alt) {
+            cellSize = cellSize || 2;
+            margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var img = "";
+            img += "<img";
+            img += ' src="';
+            img += _this.createDataURL(cellSize, margin);
+            img += '"';
+            img += ' width="';
+            img += size;
+            img += '"';
+            img += ' height="';
+            img += size;
+            img += '"';
+            if (alt) {
+              img += ' alt="';
+              img += escapeXml(alt);
+              img += '"';
+            }
+            img += "/>";
+            return img;
+          };
+          var escapeXml = function(s) {
+            var escaped = "";
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charAt(i);
+              switch (c) {
+                case "<":
+                  escaped += "&lt;";
+                  break;
+                case ">":
+                  escaped += "&gt;";
+                  break;
+                case "&":
+                  escaped += "&amp;";
+                  break;
+                case '"':
+                  escaped += "&quot;";
+                  break;
+                default:
+                  escaped += c;
+                  break;
+              }
+            }
+            return escaped;
+          };
+          var _createHalfASCII = function(margin) {
+            var cellSize = 1;
+            margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            var y, x, r1, r2, p;
+            var blocks = {
+              "\u2588\u2588": "\u2588",
+              "\u2588 ": "\u2580",
+              " \u2588": "\u2584",
+              "  ": " "
+            };
+            var blocksLastLineNoMargin = {
+              "\u2588\u2588": "\u2580",
+              "\u2588 ": "\u2580",
+              " \u2588": " ",
+              "  ": " "
+            };
+            var ascii = "";
+            for (y = 0; y < size; y += 2) {
+              r1 = Math.floor((y - min) / cellSize);
+              r2 = Math.floor((y + 1 - min) / cellSize);
+              for (x = 0; x < size; x += 1) {
+                p = "\u2588";
+                if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+                  p = " ";
+                }
+                if (min <= x && x < max && min <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+                  p += " ";
+                } else {
+                  p += "\u2588";
+                }
+                ascii += margin < 1 && y + 1 >= max ? blocksLastLineNoMargin[p] : blocks[p];
+              }
+              ascii += "\n";
+            }
+            if (size % 2 && margin > 0) {
+              return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
+            }
+            return ascii.substring(0, ascii.length - 1);
+          };
+          _this.createASCII = function(cellSize, margin) {
+            cellSize = cellSize || 1;
+            if (cellSize < 2) {
+              return _createHalfASCII(margin);
+            }
+            cellSize -= 1;
+            margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+            var size = _this.getModuleCount() * cellSize + margin * 2;
+            var min = margin;
+            var max = size - margin;
+            var y, x, r, p;
+            var white = Array(cellSize + 1).join("\u2588\u2588");
+            var black = Array(cellSize + 1).join("  ");
+            var ascii = "";
+            var line = "";
+            for (y = 0; y < size; y += 1) {
+              r = Math.floor((y - min) / cellSize);
+              line = "";
+              for (x = 0; x < size; x += 1) {
+                p = 1;
+                if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+                  p = 0;
+                }
+                line += p ? white : black;
+              }
+              for (r = 0; r < cellSize; r += 1) {
+                ascii += line + "\n";
+              }
+            }
+            return ascii.substring(0, ascii.length - 1);
+          };
+          _this.renderTo2dContext = function(context, cellSize) {
+            cellSize = cellSize || 2;
+            var length = _this.getModuleCount();
+            for (var row = 0; row < length; row++) {
+              for (var col = 0; col < length; col++) {
+                context.fillStyle = _this.isDark(row, col) ? "black" : "white";
+                context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+              }
+            }
+          };
+          return _this;
+        };
+        qrcode3.stringToBytesFuncs = {
+          "default": function(s) {
+            var bytes = [];
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charCodeAt(i);
+              bytes.push(c & 255);
+            }
+            return bytes;
+          }
+        };
+        qrcode3.stringToBytes = qrcode3.stringToBytesFuncs["default"];
+        qrcode3.createStringToBytes = function(unicodeData, numChars) {
+          var unicodeMap = (function() {
+            var bin = base64DecodeInputStream(unicodeData);
+            var read = function() {
+              var b = bin.read();
+              if (b == -1) throw "eof";
+              return b;
+            };
+            var count = 0;
+            var unicodeMap2 = {};
+            while (true) {
+              var b0 = bin.read();
+              if (b0 == -1) break;
+              var b1 = read();
+              var b2 = read();
+              var b3 = read();
+              var k = String.fromCharCode(b0 << 8 | b1);
+              var v = b2 << 8 | b3;
+              unicodeMap2[k] = v;
+              count += 1;
+            }
+            if (count != numChars) {
+              throw count + " != " + numChars;
+            }
+            return unicodeMap2;
+          })();
+          var unknownChar = "?".charCodeAt(0);
+          return function(s) {
+            var bytes = [];
+            for (var i = 0; i < s.length; i += 1) {
+              var c = s.charCodeAt(i);
+              if (c < 128) {
+                bytes.push(c);
+              } else {
+                var b = unicodeMap[s.charAt(i)];
+                if (typeof b == "number") {
+                  if ((b & 255) == b) {
+                    bytes.push(b);
+                  } else {
+                    bytes.push(b >>> 8);
+                    bytes.push(b & 255);
+                  }
+                } else {
+                  bytes.push(unknownChar);
+                }
+              }
+            }
+            return bytes;
+          };
+        };
+        var QRMode = {
+          MODE_NUMBER: 1 << 0,
+          MODE_ALPHA_NUM: 1 << 1,
+          MODE_8BIT_BYTE: 1 << 2,
+          MODE_KANJI: 1 << 3
+        };
+        var QRErrorCorrectionLevel = {
+          L: 1,
+          M: 0,
+          Q: 3,
+          H: 2
+        };
+        var QRMaskPattern = {
+          PATTERN000: 0,
+          PATTERN001: 1,
+          PATTERN010: 2,
+          PATTERN011: 3,
+          PATTERN100: 4,
+          PATTERN101: 5,
+          PATTERN110: 6,
+          PATTERN111: 7
+        };
+        var QRUtil = (function() {
+          var PATTERN_POSITION_TABLE = [
+            [],
+            [6, 18],
+            [6, 22],
+            [6, 26],
+            [6, 30],
+            [6, 34],
+            [6, 22, 38],
+            [6, 24, 42],
+            [6, 26, 46],
+            [6, 28, 50],
+            [6, 30, 54],
+            [6, 32, 58],
+            [6, 34, 62],
+            [6, 26, 46, 66],
+            [6, 26, 48, 70],
+            [6, 26, 50, 74],
+            [6, 30, 54, 78],
+            [6, 30, 56, 82],
+            [6, 30, 58, 86],
+            [6, 34, 62, 90],
+            [6, 28, 50, 72, 94],
+            [6, 26, 50, 74, 98],
+            [6, 30, 54, 78, 102],
+            [6, 28, 54, 80, 106],
+            [6, 32, 58, 84, 110],
+            [6, 30, 58, 86, 114],
+            [6, 34, 62, 90, 118],
+            [6, 26, 50, 74, 98, 122],
+            [6, 30, 54, 78, 102, 126],
+            [6, 26, 52, 78, 104, 130],
+            [6, 30, 56, 82, 108, 134],
+            [6, 34, 60, 86, 112, 138],
+            [6, 30, 58, 86, 114, 142],
+            [6, 34, 62, 90, 118, 146],
+            [6, 30, 54, 78, 102, 126, 150],
+            [6, 24, 50, 76, 102, 128, 154],
+            [6, 28, 54, 80, 106, 132, 158],
+            [6, 32, 58, 84, 110, 136, 162],
+            [6, 26, 54, 82, 110, 138, 166],
+            [6, 30, 58, 86, 114, 142, 170]
+          ];
+          var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+          var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+          var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+          var _this = {};
+          var getBCHDigit = function(data) {
+            var digit = 0;
+            while (data != 0) {
+              digit += 1;
+              data >>>= 1;
+            }
+            return digit;
+          };
+          _this.getBCHTypeInfo = function(data) {
+            var d = data << 10;
+            while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+              d ^= G15 << getBCHDigit(d) - getBCHDigit(G15);
+            }
+            return (data << 10 | d) ^ G15_MASK;
+          };
+          _this.getBCHTypeNumber = function(data) {
+            var d = data << 12;
+            while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+              d ^= G18 << getBCHDigit(d) - getBCHDigit(G18);
+            }
+            return data << 12 | d;
+          };
+          _this.getPatternPosition = function(typeNumber) {
+            return PATTERN_POSITION_TABLE[typeNumber - 1];
+          };
+          _this.getMaskFunction = function(maskPattern) {
+            switch (maskPattern) {
+              case QRMaskPattern.PATTERN000:
+                return function(i, j) {
+                  return (i + j) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN001:
+                return function(i, j) {
+                  return i % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN010:
+                return function(i, j) {
+                  return j % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN011:
+                return function(i, j) {
+                  return (i + j) % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN100:
+                return function(i, j) {
+                  return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN101:
+                return function(i, j) {
+                  return i * j % 2 + i * j % 3 == 0;
+                };
+              case QRMaskPattern.PATTERN110:
+                return function(i, j) {
+                  return (i * j % 2 + i * j % 3) % 2 == 0;
+                };
+              case QRMaskPattern.PATTERN111:
+                return function(i, j) {
+                  return (i * j % 3 + (i + j) % 2) % 2 == 0;
+                };
+              default:
+                throw "bad maskPattern:" + maskPattern;
+            }
+          };
+          _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+            var a = qrPolynomial([1], 0);
+            for (var i = 0; i < errorCorrectLength; i += 1) {
+              a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0));
+            }
+            return a;
+          };
+          _this.getLengthInBits = function(mode, type) {
+            if (1 <= type && type < 10) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 10;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 9;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 8;
+                case QRMode.MODE_KANJI:
+                  return 8;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else if (type < 27) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 12;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 11;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 16;
+                case QRMode.MODE_KANJI:
+                  return 10;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else if (type < 41) {
+              switch (mode) {
+                case QRMode.MODE_NUMBER:
+                  return 14;
+                case QRMode.MODE_ALPHA_NUM:
+                  return 13;
+                case QRMode.MODE_8BIT_BYTE:
+                  return 16;
+                case QRMode.MODE_KANJI:
+                  return 12;
+                default:
+                  throw "mode:" + mode;
+              }
+            } else {
+              throw "type:" + type;
+            }
+          };
+          _this.getLostPoint = function(qrcode4) {
+            var moduleCount = qrcode4.getModuleCount();
+            var lostPoint = 0;
+            for (var row = 0; row < moduleCount; row += 1) {
+              for (var col = 0; col < moduleCount; col += 1) {
+                var sameCount = 0;
+                var dark = qrcode4.isDark(row, col);
+                for (var r = -1; r <= 1; r += 1) {
+                  if (row + r < 0 || moduleCount <= row + r) {
+                    continue;
+                  }
+                  for (var c = -1; c <= 1; c += 1) {
+                    if (col + c < 0 || moduleCount <= col + c) {
+                      continue;
+                    }
+                    if (r == 0 && c == 0) {
+                      continue;
+                    }
+                    if (dark == qrcode4.isDark(row + r, col + c)) {
+                      sameCount += 1;
+                    }
+                  }
+                }
+                if (sameCount > 5) {
+                  lostPoint += 3 + sameCount - 5;
+                }
+              }
+            }
+            ;
+            for (var row = 0; row < moduleCount - 1; row += 1) {
+              for (var col = 0; col < moduleCount - 1; col += 1) {
+                var count = 0;
+                if (qrcode4.isDark(row, col)) count += 1;
+                if (qrcode4.isDark(row + 1, col)) count += 1;
+                if (qrcode4.isDark(row, col + 1)) count += 1;
+                if (qrcode4.isDark(row + 1, col + 1)) count += 1;
+                if (count == 0 || count == 4) {
+                  lostPoint += 3;
+                }
+              }
+            }
+            for (var row = 0; row < moduleCount; row += 1) {
+              for (var col = 0; col < moduleCount - 6; col += 1) {
+                if (qrcode4.isDark(row, col) && !qrcode4.isDark(row, col + 1) && qrcode4.isDark(row, col + 2) && qrcode4.isDark(row, col + 3) && qrcode4.isDark(row, col + 4) && !qrcode4.isDark(row, col + 5) && qrcode4.isDark(row, col + 6)) {
+                  lostPoint += 40;
+                }
+              }
+            }
+            for (var col = 0; col < moduleCount; col += 1) {
+              for (var row = 0; row < moduleCount - 6; row += 1) {
+                if (qrcode4.isDark(row, col) && !qrcode4.isDark(row + 1, col) && qrcode4.isDark(row + 2, col) && qrcode4.isDark(row + 3, col) && qrcode4.isDark(row + 4, col) && !qrcode4.isDark(row + 5, col) && qrcode4.isDark(row + 6, col)) {
+                  lostPoint += 40;
+                }
+              }
+            }
+            var darkCount = 0;
+            for (var col = 0; col < moduleCount; col += 1) {
+              for (var row = 0; row < moduleCount; row += 1) {
+                if (qrcode4.isDark(row, col)) {
+                  darkCount += 1;
+                }
+              }
+            }
+            var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+            lostPoint += ratio * 10;
+            return lostPoint;
+          };
+          return _this;
+        })();
+        var QRMath = (function() {
+          var EXP_TABLE = new Array(256);
+          var LOG_TABLE = new Array(256);
+          for (var i = 0; i < 8; i += 1) {
+            EXP_TABLE[i] = 1 << i;
+          }
+          for (var i = 8; i < 256; i += 1) {
+            EXP_TABLE[i] = EXP_TABLE[i - 4] ^ EXP_TABLE[i - 5] ^ EXP_TABLE[i - 6] ^ EXP_TABLE[i - 8];
+          }
+          for (var i = 0; i < 255; i += 1) {
+            LOG_TABLE[EXP_TABLE[i]] = i;
+          }
+          var _this = {};
+          _this.glog = function(n) {
+            if (n < 1) {
+              throw "glog(" + n + ")";
+            }
+            return LOG_TABLE[n];
+          };
+          _this.gexp = function(n) {
+            while (n < 0) {
+              n += 255;
+            }
+            while (n >= 256) {
+              n -= 255;
+            }
+            return EXP_TABLE[n];
+          };
+          return _this;
+        })();
+        function qrPolynomial(num, shift) {
+          if (typeof num.length == "undefined") {
+            throw num.length + "/" + shift;
+          }
+          var _num = (function() {
+            var offset = 0;
+            while (offset < num.length && num[offset] == 0) {
+              offset += 1;
+            }
+            var _num2 = new Array(num.length - offset + shift);
+            for (var i = 0; i < num.length - offset; i += 1) {
+              _num2[i] = num[i + offset];
+            }
+            return _num2;
+          })();
+          var _this = {};
+          _this.getAt = function(index) {
+            return _num[index];
+          };
+          _this.getLength = function() {
+            return _num.length;
+          };
+          _this.multiply = function(e) {
+            var num2 = new Array(_this.getLength() + e.getLength() - 1);
+            for (var i = 0; i < _this.getLength(); i += 1) {
+              for (var j = 0; j < e.getLength(); j += 1) {
+                num2[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
+              }
+            }
+            return qrPolynomial(num2, 0);
+          };
+          _this.mod = function(e) {
+            if (_this.getLength() - e.getLength() < 0) {
+              return _this;
+            }
+            var ratio = QRMath.glog(_this.getAt(0)) - QRMath.glog(e.getAt(0));
+            var num2 = new Array(_this.getLength());
+            for (var i = 0; i < _this.getLength(); i += 1) {
+              num2[i] = _this.getAt(i);
+            }
+            for (var i = 0; i < e.getLength(); i += 1) {
+              num2[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
+            }
+            return qrPolynomial(num2, 0).mod(e);
+          };
+          return _this;
+        }
+        ;
+        var QRRSBlock = (function() {
+          var RS_BLOCK_TABLE = [
+            // L
+            // M
+            // Q
+            // H
+            // 1
+            [1, 26, 19],
+            [1, 26, 16],
+            [1, 26, 13],
+            [1, 26, 9],
+            // 2
+            [1, 44, 34],
+            [1, 44, 28],
+            [1, 44, 22],
+            [1, 44, 16],
+            // 3
+            [1, 70, 55],
+            [1, 70, 44],
+            [2, 35, 17],
+            [2, 35, 13],
+            // 4
+            [1, 100, 80],
+            [2, 50, 32],
+            [2, 50, 24],
+            [4, 25, 9],
+            // 5
+            [1, 134, 108],
+            [2, 67, 43],
+            [2, 33, 15, 2, 34, 16],
+            [2, 33, 11, 2, 34, 12],
+            // 6
+            [2, 86, 68],
+            [4, 43, 27],
+            [4, 43, 19],
+            [4, 43, 15],
+            // 7
+            [2, 98, 78],
+            [4, 49, 31],
+            [2, 32, 14, 4, 33, 15],
+            [4, 39, 13, 1, 40, 14],
+            // 8
+            [2, 121, 97],
+            [2, 60, 38, 2, 61, 39],
+            [4, 40, 18, 2, 41, 19],
+            [4, 40, 14, 2, 41, 15],
+            // 9
+            [2, 146, 116],
+            [3, 58, 36, 2, 59, 37],
+            [4, 36, 16, 4, 37, 17],
+            [4, 36, 12, 4, 37, 13],
+            // 10
+            [2, 86, 68, 2, 87, 69],
+            [4, 69, 43, 1, 70, 44],
+            [6, 43, 19, 2, 44, 20],
+            [6, 43, 15, 2, 44, 16],
+            // 11
+            [4, 101, 81],
+            [1, 80, 50, 4, 81, 51],
+            [4, 50, 22, 4, 51, 23],
+            [3, 36, 12, 8, 37, 13],
+            // 12
+            [2, 116, 92, 2, 117, 93],
+            [6, 58, 36, 2, 59, 37],
+            [4, 46, 20, 6, 47, 21],
+            [7, 42, 14, 4, 43, 15],
+            // 13
+            [4, 133, 107],
+            [8, 59, 37, 1, 60, 38],
+            [8, 44, 20, 4, 45, 21],
+            [12, 33, 11, 4, 34, 12],
+            // 14
+            [3, 145, 115, 1, 146, 116],
+            [4, 64, 40, 5, 65, 41],
+            [11, 36, 16, 5, 37, 17],
+            [11, 36, 12, 5, 37, 13],
+            // 15
+            [5, 109, 87, 1, 110, 88],
+            [5, 65, 41, 5, 66, 42],
+            [5, 54, 24, 7, 55, 25],
+            [11, 36, 12, 7, 37, 13],
+            // 16
+            [5, 122, 98, 1, 123, 99],
+            [7, 73, 45, 3, 74, 46],
+            [15, 43, 19, 2, 44, 20],
+            [3, 45, 15, 13, 46, 16],
+            // 17
+            [1, 135, 107, 5, 136, 108],
+            [10, 74, 46, 1, 75, 47],
+            [1, 50, 22, 15, 51, 23],
+            [2, 42, 14, 17, 43, 15],
+            // 18
+            [5, 150, 120, 1, 151, 121],
+            [9, 69, 43, 4, 70, 44],
+            [17, 50, 22, 1, 51, 23],
+            [2, 42, 14, 19, 43, 15],
+            // 19
+            [3, 141, 113, 4, 142, 114],
+            [3, 70, 44, 11, 71, 45],
+            [17, 47, 21, 4, 48, 22],
+            [9, 39, 13, 16, 40, 14],
+            // 20
+            [3, 135, 107, 5, 136, 108],
+            [3, 67, 41, 13, 68, 42],
+            [15, 54, 24, 5, 55, 25],
+            [15, 43, 15, 10, 44, 16],
+            // 21
+            [4, 144, 116, 4, 145, 117],
+            [17, 68, 42],
+            [17, 50, 22, 6, 51, 23],
+            [19, 46, 16, 6, 47, 17],
+            // 22
+            [2, 139, 111, 7, 140, 112],
+            [17, 74, 46],
+            [7, 54, 24, 16, 55, 25],
+            [34, 37, 13],
+            // 23
+            [4, 151, 121, 5, 152, 122],
+            [4, 75, 47, 14, 76, 48],
+            [11, 54, 24, 14, 55, 25],
+            [16, 45, 15, 14, 46, 16],
+            // 24
+            [6, 147, 117, 4, 148, 118],
+            [6, 73, 45, 14, 74, 46],
+            [11, 54, 24, 16, 55, 25],
+            [30, 46, 16, 2, 47, 17],
+            // 25
+            [8, 132, 106, 4, 133, 107],
+            [8, 75, 47, 13, 76, 48],
+            [7, 54, 24, 22, 55, 25],
+            [22, 45, 15, 13, 46, 16],
+            // 26
+            [10, 142, 114, 2, 143, 115],
+            [19, 74, 46, 4, 75, 47],
+            [28, 50, 22, 6, 51, 23],
+            [33, 46, 16, 4, 47, 17],
+            // 27
+            [8, 152, 122, 4, 153, 123],
+            [22, 73, 45, 3, 74, 46],
+            [8, 53, 23, 26, 54, 24],
+            [12, 45, 15, 28, 46, 16],
+            // 28
+            [3, 147, 117, 10, 148, 118],
+            [3, 73, 45, 23, 74, 46],
+            [4, 54, 24, 31, 55, 25],
+            [11, 45, 15, 31, 46, 16],
+            // 29
+            [7, 146, 116, 7, 147, 117],
+            [21, 73, 45, 7, 74, 46],
+            [1, 53, 23, 37, 54, 24],
+            [19, 45, 15, 26, 46, 16],
+            // 30
+            [5, 145, 115, 10, 146, 116],
+            [19, 75, 47, 10, 76, 48],
+            [15, 54, 24, 25, 55, 25],
+            [23, 45, 15, 25, 46, 16],
+            // 31
+            [13, 145, 115, 3, 146, 116],
+            [2, 74, 46, 29, 75, 47],
+            [42, 54, 24, 1, 55, 25],
+            [23, 45, 15, 28, 46, 16],
+            // 32
+            [17, 145, 115],
+            [10, 74, 46, 23, 75, 47],
+            [10, 54, 24, 35, 55, 25],
+            [19, 45, 15, 35, 46, 16],
+            // 33
+            [17, 145, 115, 1, 146, 116],
+            [14, 74, 46, 21, 75, 47],
+            [29, 54, 24, 19, 55, 25],
+            [11, 45, 15, 46, 46, 16],
+            // 34
+            [13, 145, 115, 6, 146, 116],
+            [14, 74, 46, 23, 75, 47],
+            [44, 54, 24, 7, 55, 25],
+            [59, 46, 16, 1, 47, 17],
+            // 35
+            [12, 151, 121, 7, 152, 122],
+            [12, 75, 47, 26, 76, 48],
+            [39, 54, 24, 14, 55, 25],
+            [22, 45, 15, 41, 46, 16],
+            // 36
+            [6, 151, 121, 14, 152, 122],
+            [6, 75, 47, 34, 76, 48],
+            [46, 54, 24, 10, 55, 25],
+            [2, 45, 15, 64, 46, 16],
+            // 37
+            [17, 152, 122, 4, 153, 123],
+            [29, 74, 46, 14, 75, 47],
+            [49, 54, 24, 10, 55, 25],
+            [24, 45, 15, 46, 46, 16],
+            // 38
+            [4, 152, 122, 18, 153, 123],
+            [13, 74, 46, 32, 75, 47],
+            [48, 54, 24, 14, 55, 25],
+            [42, 45, 15, 32, 46, 16],
+            // 39
+            [20, 147, 117, 4, 148, 118],
+            [40, 75, 47, 7, 76, 48],
+            [43, 54, 24, 22, 55, 25],
+            [10, 45, 15, 67, 46, 16],
+            // 40
+            [19, 148, 118, 6, 149, 119],
+            [18, 75, 47, 31, 76, 48],
+            [34, 54, 24, 34, 55, 25],
+            [20, 45, 15, 61, 46, 16]
+          ];
+          var qrRSBlock = function(totalCount, dataCount) {
+            var _this2 = {};
+            _this2.totalCount = totalCount;
+            _this2.dataCount = dataCount;
+            return _this2;
+          };
+          var _this = {};
+          var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+            switch (errorCorrectionLevel) {
+              case QRErrorCorrectionLevel.L:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+              case QRErrorCorrectionLevel.M:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+              case QRErrorCorrectionLevel.Q:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+              case QRErrorCorrectionLevel.H:
+                return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+              default:
+                return void 0;
+            }
+          };
+          _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+            var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+            if (typeof rsBlock == "undefined") {
+              throw "bad rs block @ typeNumber:" + typeNumber + "/errorCorrectionLevel:" + errorCorrectionLevel;
+            }
+            var length = rsBlock.length / 3;
+            var list = [];
+            for (var i = 0; i < length; i += 1) {
+              var count = rsBlock[i * 3 + 0];
+              var totalCount = rsBlock[i * 3 + 1];
+              var dataCount = rsBlock[i * 3 + 2];
+              for (var j = 0; j < count; j += 1) {
+                list.push(qrRSBlock(totalCount, dataCount));
+              }
+            }
+            return list;
+          };
+          return _this;
+        })();
+        var qrBitBuffer = function() {
+          var _buffer = [];
+          var _length = 0;
+          var _this = {};
+          _this.getBuffer = function() {
+            return _buffer;
+          };
+          _this.getAt = function(index) {
+            var bufIndex = Math.floor(index / 8);
+            return (_buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+          };
+          _this.put = function(num, length) {
+            for (var i = 0; i < length; i += 1) {
+              _this.putBit((num >>> length - i - 1 & 1) == 1);
+            }
+          };
+          _this.getLengthInBits = function() {
+            return _length;
+          };
+          _this.putBit = function(bit) {
+            var bufIndex = Math.floor(_length / 8);
+            if (_buffer.length <= bufIndex) {
+              _buffer.push(0);
+            }
+            if (bit) {
+              _buffer[bufIndex] |= 128 >>> _length % 8;
+            }
+            _length += 1;
+          };
+          return _this;
+        };
+        var qrNumber = function(data) {
+          var _mode = QRMode.MODE_NUMBER;
+          var _data = data;
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _data.length;
+          };
+          _this.write = function(buffer) {
+            var data2 = _data;
+            var i = 0;
+            while (i + 2 < data2.length) {
+              buffer.put(strToNum(data2.substring(i, i + 3)), 10);
+              i += 3;
+            }
+            if (i < data2.length) {
+              if (data2.length - i == 1) {
+                buffer.put(strToNum(data2.substring(i, i + 1)), 4);
+              } else if (data2.length - i == 2) {
+                buffer.put(strToNum(data2.substring(i, i + 2)), 7);
+              }
+            }
+          };
+          var strToNum = function(s) {
+            var num = 0;
+            for (var i = 0; i < s.length; i += 1) {
+              num = num * 10 + chatToNum(s.charAt(i));
+            }
+            return num;
+          };
+          var chatToNum = function(c) {
+            if ("0" <= c && c <= "9") {
+              return c.charCodeAt(0) - "0".charCodeAt(0);
+            }
+            throw "illegal char :" + c;
+          };
+          return _this;
+        };
+        var qrAlphaNum = function(data) {
+          var _mode = QRMode.MODE_ALPHA_NUM;
+          var _data = data;
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _data.length;
+          };
+          _this.write = function(buffer) {
+            var s = _data;
+            var i = 0;
+            while (i + 1 < s.length) {
+              buffer.put(
+                getCode(s.charAt(i)) * 45 + getCode(s.charAt(i + 1)),
+                11
+              );
+              i += 2;
+            }
+            if (i < s.length) {
+              buffer.put(getCode(s.charAt(i)), 6);
+            }
+          };
+          var getCode = function(c) {
+            if ("0" <= c && c <= "9") {
+              return c.charCodeAt(0) - "0".charCodeAt(0);
+            } else if ("A" <= c && c <= "Z") {
+              return c.charCodeAt(0) - "A".charCodeAt(0) + 10;
+            } else {
+              switch (c) {
+                case " ":
+                  return 36;
+                case "$":
+                  return 37;
+                case "%":
+                  return 38;
+                case "*":
+                  return 39;
+                case "+":
+                  return 40;
+                case "-":
+                  return 41;
+                case ".":
+                  return 42;
+                case "/":
+                  return 43;
+                case ":":
+                  return 44;
+                default:
+                  throw "illegal char :" + c;
+              }
+            }
+          };
+          return _this;
+        };
+        var qr8BitByte = function(data) {
+          var _mode = QRMode.MODE_8BIT_BYTE;
+          var _data = data;
+          var _bytes = qrcode3.stringToBytes(data);
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return _bytes.length;
+          };
+          _this.write = function(buffer) {
+            for (var i = 0; i < _bytes.length; i += 1) {
+              buffer.put(_bytes[i], 8);
+            }
+          };
+          return _this;
+        };
+        var qrKanji = function(data) {
+          var _mode = QRMode.MODE_KANJI;
+          var _data = data;
+          var stringToBytes = qrcode3.stringToBytesFuncs["SJIS"];
+          if (!stringToBytes) {
+            throw "sjis not supported.";
+          }
+          !(function(c, code) {
+            var test = stringToBytes(c);
+            if (test.length != 2 || (test[0] << 8 | test[1]) != code) {
+              throw "sjis not supported.";
+            }
+          })("\u53CB", 38726);
+          var _bytes = stringToBytes(data);
+          var _this = {};
+          _this.getMode = function() {
+            return _mode;
+          };
+          _this.getLength = function(buffer) {
+            return ~~(_bytes.length / 2);
+          };
+          _this.write = function(buffer) {
+            var data2 = _bytes;
+            var i = 0;
+            while (i + 1 < data2.length) {
+              var c = (255 & data2[i]) << 8 | 255 & data2[i + 1];
+              if (33088 <= c && c <= 40956) {
+                c -= 33088;
+              } else if (57408 <= c && c <= 60351) {
+                c -= 49472;
+              } else {
+                throw "illegal char at " + (i + 1) + "/" + c;
+              }
+              c = (c >>> 8 & 255) * 192 + (c & 255);
+              buffer.put(c, 13);
+              i += 2;
+            }
+            if (i < data2.length) {
+              throw "illegal char at " + (i + 1);
+            }
+          };
+          return _this;
+        };
+        var byteArrayOutputStream = function() {
+          var _bytes = [];
+          var _this = {};
+          _this.writeByte = function(b) {
+            _bytes.push(b & 255);
+          };
+          _this.writeShort = function(i) {
+            _this.writeByte(i);
+            _this.writeByte(i >>> 8);
+          };
+          _this.writeBytes = function(b, off, len) {
+            off = off || 0;
+            len = len || b.length;
+            for (var i = 0; i < len; i += 1) {
+              _this.writeByte(b[i + off]);
+            }
+          };
+          _this.writeString = function(s) {
+            for (var i = 0; i < s.length; i += 1) {
+              _this.writeByte(s.charCodeAt(i));
+            }
+          };
+          _this.toByteArray = function() {
+            return _bytes;
+          };
+          _this.toString = function() {
+            var s = "";
+            s += "[";
+            for (var i = 0; i < _bytes.length; i += 1) {
+              if (i > 0) {
+                s += ",";
+              }
+              s += _bytes[i];
+            }
+            s += "]";
+            return s;
+          };
+          return _this;
+        };
+        var base64EncodeOutputStream = function() {
+          var _buffer = 0;
+          var _buflen = 0;
+          var _length = 0;
+          var _base64 = "";
+          var _this = {};
+          var writeEncoded = function(b) {
+            _base64 += String.fromCharCode(encode(b & 63));
+          };
+          var encode = function(n) {
+            if (n < 0) {
+            } else if (n < 26) {
+              return 65 + n;
+            } else if (n < 52) {
+              return 97 + (n - 26);
+            } else if (n < 62) {
+              return 48 + (n - 52);
+            } else if (n == 62) {
+              return 43;
+            } else if (n == 63) {
+              return 47;
+            }
+            throw "n:" + n;
+          };
+          _this.writeByte = function(n) {
+            _buffer = _buffer << 8 | n & 255;
+            _buflen += 8;
+            _length += 1;
+            while (_buflen >= 6) {
+              writeEncoded(_buffer >>> _buflen - 6);
+              _buflen -= 6;
+            }
+          };
+          _this.flush = function() {
+            if (_buflen > 0) {
+              writeEncoded(_buffer << 6 - _buflen);
+              _buffer = 0;
+              _buflen = 0;
+            }
+            if (_length % 3 != 0) {
+              var padlen = 3 - _length % 3;
+              for (var i = 0; i < padlen; i += 1) {
+                _base64 += "=";
+              }
+            }
+          };
+          _this.toString = function() {
+            return _base64;
+          };
+          return _this;
+        };
+        var base64DecodeInputStream = function(str) {
+          var _str = str;
+          var _pos = 0;
+          var _buffer = 0;
+          var _buflen = 0;
+          var _this = {};
+          _this.read = function() {
+            while (_buflen < 8) {
+              if (_pos >= _str.length) {
+                if (_buflen == 0) {
+                  return -1;
+                }
+                throw "unexpected end of file./" + _buflen;
+              }
+              var c = _str.charAt(_pos);
+              _pos += 1;
+              if (c == "=") {
+                _buflen = 0;
+                return -1;
+              } else if (c.match(/^\s$/)) {
+                continue;
+              }
+              _buffer = _buffer << 6 | decode(c.charCodeAt(0));
+              _buflen += 6;
+            }
+            var n = _buffer >>> _buflen - 8 & 255;
+            _buflen -= 8;
+            return n;
+          };
+          var decode = function(c) {
+            if (65 <= c && c <= 90) {
+              return c - 65;
+            } else if (97 <= c && c <= 122) {
+              return c - 97 + 26;
+            } else if (48 <= c && c <= 57) {
+              return c - 48 + 52;
+            } else if (c == 43) {
+              return 62;
+            } else if (c == 47) {
+              return 63;
+            } else {
+              throw "c:" + c;
+            }
+          };
+          return _this;
+        };
+        var gifImage = function(width, height) {
+          var _width = width;
+          var _height = height;
+          var _data = new Array(width * height);
+          var _this = {};
+          _this.setPixel = function(x, y, pixel) {
+            _data[y * _width + x] = pixel;
+          };
+          _this.write = function(out) {
+            out.writeString("GIF87a");
+            out.writeShort(_width);
+            out.writeShort(_height);
+            out.writeByte(128);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(0);
+            out.writeByte(255);
+            out.writeByte(255);
+            out.writeByte(255);
+            out.writeString(",");
+            out.writeShort(0);
+            out.writeShort(0);
+            out.writeShort(_width);
+            out.writeShort(_height);
+            out.writeByte(0);
+            var lzwMinCodeSize = 2;
+            var raster = getLZWRaster(lzwMinCodeSize);
+            out.writeByte(lzwMinCodeSize);
+            var offset = 0;
+            while (raster.length - offset > 255) {
+              out.writeByte(255);
+              out.writeBytes(raster, offset, 255);
+              offset += 255;
+            }
+            out.writeByte(raster.length - offset);
+            out.writeBytes(raster, offset, raster.length - offset);
+            out.writeByte(0);
+            out.writeString(";");
+          };
+          var bitOutputStream = function(out) {
+            var _out = out;
+            var _bitLength = 0;
+            var _bitBuffer = 0;
+            var _this2 = {};
+            _this2.write = function(data, length) {
+              if (data >>> length != 0) {
+                throw "length over";
+              }
+              while (_bitLength + length >= 8) {
+                _out.writeByte(255 & (data << _bitLength | _bitBuffer));
+                length -= 8 - _bitLength;
+                data >>>= 8 - _bitLength;
+                _bitBuffer = 0;
+                _bitLength = 0;
+              }
+              _bitBuffer = data << _bitLength | _bitBuffer;
+              _bitLength = _bitLength + length;
+            };
+            _this2.flush = function() {
+              if (_bitLength > 0) {
+                _out.writeByte(_bitBuffer);
+              }
+            };
+            return _this2;
+          };
+          var getLZWRaster = function(lzwMinCodeSize) {
+            var clearCode = 1 << lzwMinCodeSize;
+            var endCode = (1 << lzwMinCodeSize) + 1;
+            var bitLength = lzwMinCodeSize + 1;
+            var table = lzwTable();
+            for (var i = 0; i < clearCode; i += 1) {
+              table.add(String.fromCharCode(i));
+            }
+            table.add(String.fromCharCode(clearCode));
+            table.add(String.fromCharCode(endCode));
+            var byteOut = byteArrayOutputStream();
+            var bitOut = bitOutputStream(byteOut);
+            bitOut.write(clearCode, bitLength);
+            var dataIndex = 0;
+            var s = String.fromCharCode(_data[dataIndex]);
+            dataIndex += 1;
+            while (dataIndex < _data.length) {
+              var c = String.fromCharCode(_data[dataIndex]);
+              dataIndex += 1;
+              if (table.contains(s + c)) {
+                s = s + c;
+              } else {
+                bitOut.write(table.indexOf(s), bitLength);
+                if (table.size() < 4095) {
+                  if (table.size() == 1 << bitLength) {
+                    bitLength += 1;
+                  }
+                  table.add(s + c);
+                }
+                s = c;
+              }
+            }
+            bitOut.write(table.indexOf(s), bitLength);
+            bitOut.write(endCode, bitLength);
+            bitOut.flush();
+            return byteOut.toByteArray();
+          };
+          var lzwTable = function() {
+            var _map = {};
+            var _size = 0;
+            var _this2 = {};
+            _this2.add = function(key) {
+              if (_this2.contains(key)) {
+                throw "dup key:" + key;
+              }
+              _map[key] = _size;
+              _size += 1;
+            };
+            _this2.size = function() {
+              return _size;
+            };
+            _this2.indexOf = function(key) {
+              return _map[key];
+            };
+            _this2.contains = function(key) {
+              return typeof _map[key] != "undefined";
+            };
+            return _this2;
+          };
+          return _this;
+        };
+        var createDataURL = function(width, height, getPixel) {
+          var gif = gifImage(width, height);
+          for (var y = 0; y < height; y += 1) {
+            for (var x = 0; x < width; x += 1) {
+              gif.setPixel(x, y, getPixel(x, y));
+            }
+          }
+          var b = byteArrayOutputStream();
+          gif.write(b);
+          var base64 = base64EncodeOutputStream();
+          var bytes = b.toByteArray();
+          for (var i = 0; i < bytes.length; i += 1) {
+            base64.writeByte(bytes[i]);
+          }
+          base64.flush();
+          return "data:image/gif;base64," + base64;
+        };
+        return qrcode3;
+      })();
+      !(function() {
+        qrcode2.stringToBytesFuncs["UTF-8"] = function(s) {
+          function toUTF8Array(str) {
+            var utf8 = [];
+            for (var i = 0; i < str.length; i++) {
+              var charcode = str.charCodeAt(i);
+              if (charcode < 128) utf8.push(charcode);
+              else if (charcode < 2048) {
+                utf8.push(
+                  192 | charcode >> 6,
+                  128 | charcode & 63
+                );
+              } else if (charcode < 55296 || charcode >= 57344) {
+                utf8.push(
+                  224 | charcode >> 12,
+                  128 | charcode >> 6 & 63,
+                  128 | charcode & 63
+                );
+              } else {
+                i++;
+                charcode = 65536 + ((charcode & 1023) << 10 | str.charCodeAt(i) & 1023);
+                utf8.push(
+                  240 | charcode >> 18,
+                  128 | charcode >> 12 & 63,
+                  128 | charcode >> 6 & 63,
+                  128 | charcode & 63
+                );
+              }
+            }
+            return utf8;
+          }
+          return toUTF8Array(s);
+        };
+      })();
+      (function(factory) {
+        if (typeof define === "function" && define.amd) {
+          define([], factory);
+        } else if (typeof exports === "object") {
+          module.exports = factory();
+        }
+      })(function() {
+        return qrcode2;
+      });
+    }
+  });
 
   // node_modules/@noble/ed25519/index.js
   /*! noble-ed25519 - MIT License (c) 2019 Paul Miller (paulmillr.com) */
@@ -10940,6 +12724,165 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     return { colors };
   }
 
+  // src/pass-core.js
+  var enc5 = new TextEncoder();
+  var dec2 = new TextDecoder("utf-8", { fatal: true });
+  var VERSION = 1;
+  var LOG_N = 17;
+  var SALT = 16;
+  var NONCE = 24;
+  var PAD2 = 64;
+  var HEAD2 = 2 + SALT + NONCE;
+  var WORDS = 5;
+  var WORDS_BEGIN = "-----BEGIN BRC WORDS LETTER-----";
+  var WORDS_END = "-----END BRC WORDS LETTER-----";
+  var SITE = "https://brc-post.github.io/";
+  var SEALED_BEGIN2 = "-----BEGIN BRC SEALED NOTE-----";
+  var SEALED_END2 = "-----END BRC SEALED NOTE-----";
+  var KNOWN = new Set(wordlist);
+  function toBase64Url(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function fromBase64Url(text) {
+    const t = String(text).replace(/\s+/g, "");
+    if (!t || !/^[A-Za-z0-9_-]+$/.test(t) || t.length % 4 === 1) throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    let bin;
+    try {
+      bin = atob(t.replace(/-/g, "+").replace(/_/g, "/"));
+    } catch {
+      throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    }
+    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  }
+  function makeWords(n = WORDS) {
+    const r = new Uint16Array(n);
+    crypto.getRandomValues(r);
+    const out = [...r].map((x) => wordlist[x % 2048]);
+    r.fill(0);
+    return out;
+  }
+  function readWords(text) {
+    return String(text).normalize("NFKC").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  }
+  function wordsProblem(words) {
+    if (words.length !== WORDS) return `There should be ${WORDS} words. You typed ${words.length}.`;
+    const i = words.findIndex((w) => !KNOWN.has(w));
+    return i < 0 ? "" : `Word ${i + 1} isn't one BRC Post uses. Check its spelling.`;
+  }
+  async function wordsKey(words, salt, logN, onProgress) {
+    const pw = enc5.encode(words.join(" "));
+    try {
+      return await scryptAsync(pw, salt, { N: 2 ** logN, r: 8, p: 1, dkLen: 32, onProgress });
+    } finally {
+      pw.fill(0);
+    }
+  }
+  var aadFor = (head) => {
+    const tag = enc5.encode("BRCWORDS1");
+    const a = new Uint8Array(tag.length + 2 + SALT);
+    a.set(tag, 0);
+    a.set(head.subarray(0, 2 + SALT), tag.length);
+    return a;
+  };
+  async function lockWithWords(text, words, { onProgress } = {}) {
+    const message = String(text).replace(/\r\n?/g, "\n");
+    if (!message.trim()) throw new Error("Write a letter first.");
+    if (wordsProblem(words)) throw new Error(wordsProblem(words));
+    const bytes = enc5.encode(message);
+    if (bytes.length > MAX_SEALED_BYTES) throw new Error(`A letter holds up to ${MAX_SEALED_BYTES.toLocaleString("en-US")} bytes of text. This one has ${bytes.length.toLocaleString("en-US")}.`);
+    const head = new Uint8Array(HEAD2);
+    crypto.getRandomValues(head);
+    head[0] = VERSION;
+    head[1] = LOG_N;
+    const body = new Uint8Array(Math.ceil((2 + bytes.length) / PAD2) * PAD2);
+    body[0] = bytes.length >> 8;
+    body[1] = bytes.length & 255;
+    body.set(bytes, 2);
+    const key = await wordsKey(words, head.subarray(2, 2 + SALT), LOG_N, onProgress);
+    const ct = xchacha20poly1305(key, head.subarray(2 + SALT), aadFor(head)).encrypt(body);
+    key.fill(0);
+    body.fill(0);
+    bytes.fill(0);
+    const payload = new Uint8Array(HEAD2 + ct.length);
+    payload.set(head, 0);
+    payload.set(ct, HEAD2);
+    return { payload, link: `${SITE}#words=${toBase64Url(payload)}`, armored: [WORDS_BEGIN, ...toBase64Url(payload).match(/.{1,64}/g), WORDS_END].join("\n") };
+  }
+  function checkWordsPayload(p) {
+    if (p[0] !== VERSION) throw new Error("This letter was made by a newer version of BRC Post, or its link is damaged.");
+    if (p[1] !== LOG_N) throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    const ct = p.length - HEAD2 - 16;
+    if (ct < PAD2 || ct % PAD2 || ct > MAX_SEALED_BYTES + PAD2 * 2) throw new Error("Part of this link is missing. Ask for it again, and copy all of it.");
+    return p;
+  }
+  function parseWordsLetter(text) {
+    const t = String(text).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").split("\n").map((l) => l.replace(/^\s*>\s?/, "")).join("\n");
+    const a = t.indexOf(WORDS_BEGIN), b = t.indexOf(WORDS_END);
+    if (a < 0) throw new Error("This is not a letter locked with secret words.");
+    if (b < a) throw new Error("The last line of the letter is missing. Copy the whole block.");
+    return checkWordsPayload(fromBase64Url(t.slice(a + WORDS_BEGIN.length, b)));
+  }
+  async function openWithWords(payload, words, { onProgress } = {}) {
+    checkWordsPayload(payload);
+    if (wordsProblem(words)) throw new Error(wordsProblem(words));
+    const head = payload.slice(0, HEAD2);
+    const key = await wordsKey(words, head.subarray(2, 2 + SALT), head[1], onProgress);
+    let body;
+    try {
+      body = xchacha20poly1305(key, head.subarray(2 + SALT), aadFor(head)).decrypt(payload.slice(HEAD2));
+    } catch {
+      throw new Error("Those words don't open this letter. Check each one and their order.");
+    } finally {
+      key.fill(0);
+    }
+    const n = body[0] << 8 | body[1];
+    if (2 + n > body.length || body.subarray(2 + n).some((x) => x)) throw new Error("This letter is damaged inside.");
+    let message;
+    try {
+      message = dec2.decode(body.subarray(2, 2 + n));
+    } catch {
+      throw new Error("This letter is damaged inside.");
+    } finally {
+      body.fill(0);
+    }
+    return { message, hidden: hasHiddenCharacters(message) };
+  }
+  function sealedToLink(armored) {
+    const { to, payload } = parseSealed(armored);
+    const all = new Uint8Array(32 + payload.length);
+    all.set(hexToBytes3(to, 32), 0);
+    all.set(payload, 32);
+    return `${SITE}#letter=${toBase64Url(all)}`;
+  }
+  function linkToSealed(code) {
+    const all = fromBase64Url(code);
+    if (all.length < 32 + 100) throw new Error("Part of this link is missing. Ask for it again, and copy all of it.");
+    const b64 = toBase64Url(all.subarray(32)).replace(/-/g, "+").replace(/_/g, "/");
+    const text = [SEALED_BEGIN2, `To: ${bytesToHex3(all.subarray(0, 32))}`, "", ...b64.padEnd(Math.ceil(b64.length / 4) * 4, "=").match(/.{1,64}/g), SEALED_END2].join("\n");
+    parseSealed(text);
+    return text;
+  }
+  var signedToLink = (armored) => `${SITE}#signed=${toBase64Url(enc5.encode(armored))}`;
+  function linkToSigned(code) {
+    let t;
+    try {
+      t = dec2.decode(fromBase64Url(code));
+    } catch {
+      throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    }
+    if (!/^-----BEGIN BRC SIGNED MESSAGE-----\n[\s\S]+-----END BRC SIGNATURE-----$/.test(t)) throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    return t;
+  }
+  function readCarryLink(text) {
+    const m = String(text).trim().match(/^(?:<)?(?:https?:\/\/)?brc-post\.github\.io\/?(?:\?[^#\s]*)?#(letter|words|signed)=([A-Za-z0-9_\-\s]+?)>?$/);
+    return m ? { kind: m[1], code: m[2].replace(/\s+/g, "") } : null;
+  }
+
+  // src/app.js
+  var import_qrcode_generator = __toESM(require_qrcode());
+
   // src/i18n.js
   var SKIP_TAGS = /* @__PURE__ */ new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT", "CODE", "PRE", "KBD", "SAMP", "NOSCRIPT", "TEMPLATE"]);
   var INLINE = /* @__PURE__ */ new Set(["BUTTON", "A", "B", "STRONG", "EM", "I", "SPAN", "CODE", "KBD", "BR", "SMALL", "ABBR", "MARK", "U", "S", "SUB", "SUP", "TIME", "Q", "CITE", "DFN", "VAR", "SAMP", "WBR", "BDI", "BDO"]);
@@ -11608,7 +13551,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "Recipient address:": "\u6536\u4EF6\u4EBA\u5730\u5740\uFF1A",
       "Redeem a hash-locked payment": "\u8D4E\u56DE\u4E00\u7B14\u54C8\u5E0C\u9501\u5B9A\u7684\u4ED8\u6B3E",
       "Remember my mailbox on this device, so next time I only type my password. Not on a shared or public computer.": "\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u8BB0\u4F4F\u6211\u7684\u4FE1\u7BB1\uFF0C\u4E0B\u6B21\u53EA\u9700\u8F93\u5165\u5BC6\u7801\u3002\u8BF7\u52FF\u5728\u5171\u7528\u6216\u516C\u5171\u7535\u8111\u4E0A\u4F7F\u7528\u3002",
-      "Remove from this device": "\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664",
+      "Remove from this device": "\u4ECE\u8FD9\u53F0\u8BBE\u5907\u79FB\u9664",
       "Save backup file": "\u4FDD\u5B58\u5907\u4EFD\u6587\u4EF6",
       "Save the entry list": "\u4FDD\u5B58\u53C2\u4E0E\u540D\u5355",
       "Save the receipt": "\u4FDD\u5B58\u56DE\u6267",
@@ -11954,261 +13897,138 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       "Round number and signature": "\u8F6E\u6B21\u7F16\u53F7\u548C\u7B7E\u540D",
       "The address of the person checking it": "\u9A8C\u8BC1\u8005\u7684\u5730\u5740",
       "The address the official app shows for your wallet": "\u5B98\u65B9\u5E94\u7528\u4E3A\u4F60\u7684\u94B1\u5305\u663E\u793A\u7684\u5730\u5740",
-      ", anonymous": "\uFF0C\u533F\u540D"
+      ", anonymous": "\uFF0C\u533F\u540D",
+      "QR code": "\u4E8C\u7EF4\u7801",
+      "BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.": "BRC Post \u6C38\u8FDC\u4E0D\u4F1A\u5411\u4F60\u8981\u94B1\u5305\u7684\u52A9\u8BB0\u8BCD\u6216\u79C1\u94A5\u3002\u5982\u679C\u4FE1\u91CC\u8981\u8FD9\u4E9B\uFF0C\u4E0D\u8981\u7406\u4F1A\u3002",
+      "The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.": "\u5BC6\u8BED\u4F1A\u7528 scrypt \u8F6C\u6362\u6210\u5BC6\u94A5\uFF0C\u8BA9\u6BCF\u6B21\u731C\u6D4B\u90FD\u5F88\u6162\uFF1B\u4FE1\u4EF6\u7528 XChaCha20-Poly1305 \u52A0\u5BC6\u3002",
+      "The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which browsers never send to a server, so nobody in between has a copy, and neither does BRC Post.": "\u4FE1\u4EF6\u5728\u5BC4\u4FE1\u4EBA\u7684\u8BBE\u5907\u4E0A\u9501\u597D\uFF0C\u5728\u4F60\u7684\u8BBE\u5907\u4E0A\u6253\u5F00\u3002\u5B83\u653E\u5728\u94FE\u63A5 # \u540E\u9762\u7684\u90E8\u5206\uFF0C\u6D4F\u89C8\u5668\u4ECE\u4E0D\u628A\u8FD9\u90E8\u5206\u53D1\u7ED9\u670D\u52A1\u5668\uFF0C\u6240\u4EE5\u4E2D\u95F4\u6CA1\u6709\u4EFB\u4F55\u4EBA\u6709\u526F\u672C\uFF0CBRC Post \u4E5F\u6CA1\u6709\u3002",
+      "Is this safe?": "\u8FD9\u6837\u5B89\u5168\u5417\uFF1F",
+      "Hide it": "\u9690\u85CF",
+      "Only someone with the link and the words can read this. BRC Post can't tell you who wrote it.": "\u53EA\u6709\u540C\u65F6\u62FF\u5230\u94FE\u63A5\u548C\u5BC6\u8BED\u7684\u4EBA\u624D\u80FD\u8BFB\u5230\u8FD9\u5C01\u4FE1\u3002BRC Post \u65E0\u6CD5\u544A\u8BC9\u4F60\u662F\u8C01\u5199\u7684\u3002",
+      "five words, with spaces": "\u4E94\u4E2A\u82F1\u6587\u5355\u8BCD\uFF0C\u7528\u7A7A\u683C\u9694\u5F00",
+      "Secret words": "\u5BC6\u8BED",
+      "Type the five secret words they told you. If you don't have them, ask the person who sent the link.": "\u8F93\u5165\u5BF9\u65B9\u544A\u8BC9\u4F60\u7684\u4E94\u4E2A\u5BC6\u8BED\u5355\u8BCD\u3002\u5982\u679C\u6CA1\u6709\uFF0C\u8BF7\u95EE\u53D1\u94FE\u63A5\u7ED9\u4F60\u7684\u4EBA\u3002",
+      "Someone sent you a private letter": "\u6709\u4EBA\u7ED9\u4F60\u5BC4\u4E86\u4E00\u5C01\u79C1\u5BC6\u4FE1\u4EF6",
+      "Someone sent you a private letter \xB7 BRC Post": "\u6709\u4EBA\u7ED9\u4F60\u5BC4\u4E86\u4E00\u5C01\u79C1\u5BC6\u4FE1\u4EF6 \xB7 BRC Post",
+      "Write another": "\u518D\u5199\u4E00\u5C01",
+      "BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.": "\u8FD9\u4E24\u6837 BRC Post \u90FD\u4E0D\u4FDD\u5B58\u3002\u5982\u679C\u5BC6\u8BED\u4E22\u4E86\uFF0C\u8C01\u4E5F\u6253\u4E0D\u5F00\u8FD9\u5C01\u4FE1\uFF0C\u53EA\u80FD\u91CD\u5199\u4E00\u5C01\u3002\u53EA\u8981\u6709\u4EBA\u7559\u7740\u94FE\u63A5\uFF0C\u5B83\u5C31\u4E00\u76F4\u6709\u6548\u3002",
+      "Copy the words": "\u590D\u5236\u5BC6\u8BED",
+      "Say them on the phone or in person, in this order.": "\u6253\u7535\u8BDD\u6216\u5F53\u9762\u8BF4\uFF0C\u6309\u8FD9\u4E2A\u987A\u5E8F\u3002",
+      "Tell them these five words": "\u544A\u8BC9\u5BF9\u65B9\u8FD9\u4E94\u4E2A\u5355\u8BCD",
+      "Copy the link": "\u590D\u5236\u94FE\u63A5",
+      "In a text, email or chat. On its own it opens nothing.": "\u7528\u77ED\u4FE1\u3001\u90AE\u4EF6\u6216\u804A\u5929\u53D1\u9001\u3002\u5355\u51ED\u94FE\u63A5\u4EC0\u4E48\u4E5F\u6253\u4E0D\u5F00\u3002",
+      "Send this link": "\u53D1\u9001\u8FD9\u4E2A\u94FE\u63A5",
+      "Send them separately, so nobody who sees one has the other.": "\u5206\u5F00\u53D1\u9001\uFF0C\u8FD9\u6837\u770B\u5230\u5176\u4E2D\u4E00\u4E2A\u7684\u4EBA\u62FF\u4E0D\u5230\u53E6\u4E00\u4E2A\u3002",
+      "Locked. Two things to send.": "\u5DF2\u9501\u597D\u3002\u6709\u4E24\u6837\u4E1C\u897F\u8981\u53D1\u9001\u3002",
+      "Or copy it as a block of text": "\u6216\u8005\u590D\u5236\u6210\u4E00\u6BB5\u6587\u5B57",
+      "The link opens BRC Post with the letter already in it. Everything after the # stays in their browser: no server ever receives it.": "\u6253\u5F00\u94FE\u63A5\u5C31\u4F1A\u8FDB\u5165 BRC Post\uFF0C\u4FE1\u4EF6\u5DF2\u7ECF\u5728\u91CC\u9762\u3002# \u540E\u9762\u7684\u5185\u5BB9\u53EA\u7559\u5728\u5BF9\u65B9\u7684\u6D4F\u89C8\u5668\u91CC\uFF0C\u4EFB\u4F55\u670D\u52A1\u5668\u90FD\u6536\u4E0D\u5230\u3002",
+      "Copy as a link": "\u590D\u5236\u6210\u94FE\u63A5",
+      "Send it any way you like. Only they can open it.": "\u7528\u4EC0\u4E48\u65B9\u5F0F\u53D1\u9001\u90FD\u884C\u3002\u53EA\u6709\u5BF9\u65B9\u80FD\u6253\u5F00\u3002",
+      "Their name": "\u5BF9\u65B9\u7684\u540D\u5B57",
+      "On this device only.": "\u53EA\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002",
+      "Remember them": "\u8BB0\u4F4F\u8FD9\u4E2A\u4EBA",
+      "People you know": "\u4F60\u8BA4\u8BC6\u7684\u4EBA",
+      "People you know {0}": "\u4F60\u8BA4\u8BC6\u7684\u4EBA {0}",
+      Edit: "\u7F16\u8F91",
+      "They don't need a mailbox, an app or an account. You send a link, and tell them five secret words another way, like on the phone.": "\u5BF9\u65B9\u4E0D\u9700\u8981\u4FE1\u7BB1\u3001\u5E94\u7528\u6216\u8D26\u53F7\u3002\u4F60\u53D1\u4E00\u4E2A\u94FE\u63A5\uFF0C\u518D\u7528\u53E6\u4E00\u79CD\u65B9\u5F0F\uFF08\u6BD4\u5982\u6253\u7535\u8BDD\uFF09\u544A\u8BC9\u5BF9\u65B9\u4E94\u4E2A\u5BC6\u8BED\u5355\u8BCD\u3002",
+      "Who is it for?": "\u5199\u7ED9\u8C01\uFF1F",
+      "To anyone, with secret words": "\u5199\u7ED9\u4EFB\u4F55\u4EBA\uFF0C\u7528\u5BC6\u8BED",
+      "To a mailbox": "\u5199\u7ED9\u4FE1\u7BB1",
+      "You can send a sealed letter any way you like, even in a public channel.": "\u5C01\u597D\u7684\u4FE1\u7528\u4EC0\u4E48\u65B9\u5F0F\u53D1\u9001\u90FD\u884C\uFF0C\u53D1\u5728\u516C\u5F00\u9891\u9053\u4E5F\u53EF\u4EE5\u3002",
+      "{0} You can send a sealed letter any way you like, even in a public channel.": "{0}\u5C01\u597D\u7684\u4FE1\u7528\u4EC0\u4E48\u65B9\u5F0F\u53D1\u9001\u90FD\u884C\uFF0C\u53D1\u5728\u516C\u5F00\u9891\u9053\u4E5F\u53EF\u4EE5\u3002",
+      "Theme: same as your device": "\u4E3B\u9898\uFF1A\u8DDF\u968F\u8BBE\u5907",
+      "Theme: light": "\u4E3B\u9898\uFF1A\u6D45\u8272",
+      "Theme: dark": "\u4E3B\u9898\uFF1A\u6DF1\u8272",
+      Theme: "\u4E3B\u9898",
+      "QR code of your mailbox link": "\u4F60\u7684\u4FE1\u7BB1\u94FE\u63A5\u4E8C\u7EF4\u7801",
+      "Lock the letter": "\u9501\u597D\u8FD9\u5C01\u4FE1",
+      "Locking\u2026": "\u6B63\u5728\u9501\u5B9A\u2026",
+      "Opening\u2026": "\u6B63\u5728\u6253\u5F00\u2026",
+      "Write a letter first.": "\u8BF7\u5148\u5199\u4FE1\u3002",
+      "Write back": "\u56DE\u4FE1",
+      "Writing back to the mailbox that signed the letter.": "\u6B63\u5728\u7ED9\u7B7E\u7F72\u8FD9\u5C01\u4FE1\u7684\u4FE1\u7BB1\u56DE\u4FE1\u3002",
+      "You're already writing to someone else. Finish or clear that letter first.": "\u4F60\u6B63\u5728\u7ED9\u522B\u4EBA\u5199\u4FE1\u3002\u8BF7\u5148\u5199\u5B8C\u6216\u6E05\u7A7A\u90A3\u5C01\u4FE1\u3002",
+      "Couldn't copy": "\u65E0\u6CD5\u590D\u5236",
+      "This browser doesn't let the page remember things, so the name lasts until you close it.": "\u8FD9\u4E2A\u6D4F\u89C8\u5668\u4E0D\u5141\u8BB8\u7F51\u9875\u4FDD\u5B58\u5185\u5BB9\uFF0C\u6240\u4EE5\u540D\u5B57\u53EA\u4FDD\u7559\u5230\u4F60\u5173\u95ED\u9875\u9762\u4E3A\u6B62\u3002",
+      "Hidden. Type the words again to read it.": "\u5DF2\u9690\u85CF\u3002\u518D\u6B21\u8F93\u5165\u5BC6\u8BED\u5373\u53EF\u9605\u8BFB\u3002",
+      "Hidden after 10 minutes without use. Type the words again to read it.": "10 \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u9690\u85CF\u3002\u518D\u6B21\u8F93\u5165\u5BC6\u8BED\u5373\u53EF\u9605\u8BFB\u3002",
+      "There is no letter here. Open the link you were sent, or paste it on the first page.": "\u8FD9\u91CC\u6CA1\u6709\u4FE1\u4EF6\u3002\u8BF7\u6253\u5F00\u522B\u4EBA\u53D1\u7ED9\u4F60\u7684\u94FE\u63A5\uFF0C\u6216\u628A\u5B83\u7C98\u8D34\u5230\u9996\u9875\u3002",
+      "BRC Post is open inside another page, so letters are turned off here. Open the link in its own tab.": "BRC Post \u6B63\u5D4C\u5728\u522B\u7684\u7F51\u9875\u91CC\uFF0C\u6240\u4EE5\u8FD9\u91CC\u4E0D\u80FD\u6253\u5F00\u4FE1\u4EF6\u3002\u8BF7\u5728\u5355\u72EC\u7684\u6807\u7B7E\u9875\u4E2D\u6253\u5F00\u94FE\u63A5\u3002",
+      "This letter contains invisible or direction-changing characters, so it may not read the way it looks.": "\u8FD9\u5C01\u4FE1\u542B\u6709\u4E0D\u53EF\u89C1\u6216\u6539\u53D8\u6587\u5B57\u65B9\u5411\u7684\u5B57\u7B26\uFF0C\u770B\u5230\u7684\u5185\u5BB9\u53EF\u80FD\u548C\u5B9E\u9645\u4E0D\u540C\u3002",
+      "Those words don't open this letter. Check each one and their order.": "\u8FD9\u4E9B\u5BC6\u8BED\u6253\u4E0D\u5F00\u8FD9\u5C01\u4FE1\u3002\u8BF7\u68C0\u67E5\u6BCF\u4E2A\u5355\u8BCD\u548C\u5B83\u4EEC\u7684\u987A\u5E8F\u3002",
+      "This link is damaged. Ask for it again, and copy all of it.": "\u8FD9\u4E2A\u94FE\u63A5\u5DF2\u635F\u574F\u3002\u8BF7\u8BA9\u5BF9\u65B9\u91CD\u65B0\u53D1\u9001\uFF0C\u5E76\u5B8C\u6574\u590D\u5236\u3002",
+      "Part of this link is missing. Ask for it again, and copy all of it.": "\u8FD9\u4E2A\u94FE\u63A5\u4E0D\u5B8C\u6574\u3002\u8BF7\u8BA9\u5BF9\u65B9\u91CD\u65B0\u53D1\u9001\uFF0C\u5E76\u5B8C\u6574\u590D\u5236\u3002",
+      "This letter was made by a newer version of BRC Post, or its link is damaged.": "\u8FD9\u5C01\u4FE1\u7531\u66F4\u65B0\u7248\u672C\u7684 BRC Post \u5236\u4F5C\uFF0C\u6216\u8005\u94FE\u63A5\u5DF2\u635F\u574F\u3002",
+      "This letter is damaged inside.": "\u8FD9\u5C01\u4FE1\u7684\u5185\u5BB9\u5DF2\u635F\u574F\u3002",
+      "The last line of the letter is missing. Copy the whole block.": "\u4FE1\u4EF6\u7F3A\u5C11\u6700\u540E\u4E00\u884C\u3002\u8BF7\u590D\u5236\u6574\u6BB5\u6587\u5B57\u3002"
     },
     p: [
-      [
-        "Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.",
-        "\u8981\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u8FD9\u4E2A\u4FE1\u7BB1\u5417\uFF1F\u8BF7\u5148\u5728\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u627E\u5230 %R1\uFF1A\u8FD9\u662F\u52A0\u5BC6\u5907\u4EFD\uFF0C\u4EE5\u540E\u8981\u7528\u5B83\u548C\u5BC6\u7801\u624D\u80FD\u518D\u6B21\u6253\u5F00\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u7136\u540E\u518D\u70B9\u4E00\u6B21\u300C\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u300D\u3002"
-      ],
-      [
-        "Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.",
-        "\u65B0\u4FE1\u7BB1\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u53D6\u4EE3 %1\u3002\u539F\u6765\u90A3\u4E2A\u5E76\u6CA1\u6709\u88AB\u5220\u9664\uFF1A\u70B9\u300C\u521B\u5EFA\u300D\u65F6\uFF0C\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u4E5F\u4F1A\u4FDD\u5B58\u5230\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u4EE5\u540E\u60F3\u8D77\u5BC6\u7801\u65F6\uFF0C\u7528\u300C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u4E86\u300D\u6253\u5F00\u5B83\u3002"
-      ],
-      [
-        "This device keeps remembering %1.",
-        "\u8FD9\u53F0\u8BBE\u5907\u4F1A\u7EE7\u7EED\u8BB0\u4F4F %1\u3002"
-      ],
-      [
-        "A link to the mailbox of coin address %1\u2026%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse \u2192 Check it first: anyone can write a link that names someone else's coin address.",
-        "\u8FD9\u662F\u6307\u5411\u5E01\u5730\u5740 %1\u2026%2 \u7684\u4FE1\u7BB1\u7684\u94FE\u63A5\u3002\u8FD9\u91CC\u53EA\u80FD\u68C0\u67E5\u4FE1\u7BB1\u8FD9\u4E00\u4FA7\u3002\u8BF7\u5148\u5728 BRC Pulse \u2192\u300C\u9A8C\u8BC1\u4E00\u4E0B\u300D\u4E0A\u68C0\u67E5\u8FD9\u4E2A\u94FE\u63A5\uFF1A\u4EFB\u4F55\u4EBA\u90FD\u80FD\u5199\u51FA\u4E00\u4E2A\u5192\u7528\u522B\u4EBA\u5E01\u5730\u5740\u7684\u94FE\u63A5\u3002"
-      ],
-      [
-        "It was sealed to %1\u2026%2, not to your mailbox (%3\u2026%4). Only that mailbox can open it. If that's a coin address, nobody can: ask the sender to seal it to your mailbox link instead.",
-        "\u8FD9\u5C01\u4FE1\u662F\u5BC6\u5C01\u7ED9 %1\u2026%2 \u7684\uFF0C\u4E0D\u662F\u7ED9\u4F60\u7684\u4FE1\u7BB1\uFF08%3\u2026%4\uFF09\u3002\u53EA\u6709\u90A3\u4E2A\u4FE1\u7BB1\u80FD\u6253\u5F00\u5B83\u3002\u5982\u679C\u90A3\u662F\u4E00\u4E2A\u5E01\u5730\u5740\uFF0C\u5C31\u6CA1\u6709\u4EBA\u80FD\u6253\u5F00\uFF1A\u8BF7\u8BA9\u53D1\u4EF6\u4EBA\u6539\u4E3A\u5BC6\u5C01\u7ED9\u4F60\u7684\u4FE1\u7BB1\u94FE\u63A5\u3002"
-      ],
-      [
-        "That link is for mailbox %1\u2026%2, but you're already writing to someone else. To write to the link's mailbox, clear the Seal to box and paste the link again.",
-        "\u8FD9\u4E2A\u94FE\u63A5\u5BF9\u5E94\u4FE1\u7BB1 %1\u2026%2\uFF0C\u4F46\u4F60\u6B63\u5728\u7ED9\u522B\u4EBA\u5199\u4FE1\u3002\u8981\u5199\u7ED9\u8FD9\u4E2A\u94FE\u63A5\u7684\u4FE1\u7BB1\uFF0C\u8BF7\u6E05\u7A7A\u300C\u5BC4\u7ED9\u300D\u4E00\u680F\uFF0C\u518D\u7C98\u8D34\u4E00\u6B21\u94FE\u63A5\u3002"
-      ],
-      [
-        "Line %1 of the code has a typo: it doesn't match its check [%2]. Compare that line with the paper, watching for 0/D and 8/B.",
-        "\u4EE3\u7801\u7B2C %1 \u884C\u6709\u8F93\u5165\u9519\u8BEF\uFF1A\u4E0E\u5B83\u7684\u6821\u9A8C [%2] \u4E0D\u7B26\u3002\u8BF7\u628A\u8FD9\u4E00\u884C\u548C\u7EB8\u4E0A\u7684\u5185\u5BB9\u5BF9\u7167\uFF0C\u7559\u610F 0/D \u548C 8/B\u3002"
-      ],
-      [
-        "%1 characters: too long for one Discord message (limit 2,000). Shorten the letter, or send the block as a .txt file.",
-        "%1 \u4E2A\u5B57\u7B26\uFF1A\u4E00\u6761 Discord \u6D88\u606F\u653E\u4E0D\u4E0B\uFF08\u4E0A\u9650 2,000\uFF09\u3002\u8BF7\u7F29\u77ED\u4FE1\u4EF6\uFF0C\u6216\u8005\u628A\u8FD9\u6BB5\u5185\u5BB9\u5B58\u6210 .txt \u6587\u4EF6\u53D1\u9001\u3002"
-      ],
-      [
-        "Your mailbox is ready. Its backup file, %1, should be in your downloads. Don't see it? Press Save backup file now. %2",
-        "\u4F60\u7684\u4FE1\u7BB1\u5DF2\u51C6\u5907\u597D\u3002\u5B83\u7684\u5907\u4EFD\u6587\u4EF6 %1 \u5E94\u8BE5\u5728\u4F60\u7684\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u3002\u6CA1\u770B\u5230\uFF1F\u73B0\u5728\u70B9\u300C\u4FDD\u5B58\u5907\u4EFD\u6587\u4EF6\u300D\u3002%2"
-      ],
-      [
-        "Careful: this address looks like the %1 (%2\u2026%3), but it isn't. Someone may be imitating it. Compare every character.",
-        "\u5F53\u5FC3\uFF1A\u8FD9\u4E2A\u5730\u5740\u770B\u8D77\u6765\u50CF%1\uFF08%2\u2026%3\uFF09\uFF0C\u4F46\u5176\u5B9E\u4E0D\u662F\u3002\u53EF\u80FD\u6709\u4EBA\u5728\u5192\u5145\u3002\u8BF7\u9010\u4E2A\u5B57\u7B26\u6838\u5BF9\u3002"
-      ],
-      [
-        "The lock holding this message was made by a different address (%1\u2026), so it doesn't show that %2\u2026 signed it.",
-        "\u4FDD\u5B58\u8FD9\u6761\u6D88\u606F\u7684\u9501\u5B9A\u662F\u7531\u53E6\u4E00\u4E2A\u5730\u5740\uFF08%1\u2026\uFF09\u521B\u5EFA\u7684\uFF0C\u6240\u4EE5\u4E0D\u80FD\u8BC1\u660E\u662F %2\u2026 \u7B7E\u540D\u7684\u3002"
-      ],
-      [
-        "The signature should be 128 characters long. This one has %1, so part of it was lost when it was copied.",
-        "\u7B7E\u540D\u5E94\u4E3A 128 \u4E2A\u5B57\u7B26\u3002\u8FD9\u4E2A\u7B7E\u540D\u53EA\u6709 %1 \u4E2A\u5B57\u7B26\uFF0C\u590D\u5236\u65F6\u4E22\u5931\u4E86\u4E00\u90E8\u5206\u3002"
-      ],
-      [
-        "This device remembers mailbox %1. Tick to remember this one instead (that one's locked backup file downloads first: keep it).",
-        "\u8FD9\u53F0\u8BBE\u5907\u8BB0\u4F4F\u7684\u662F\u4FE1\u7BB1 %1\u3002\u52FE\u9009\u540E\u6539\u4E3A\u8BB0\u4F4F\u8FD9\u4E2A\u4FE1\u7BB1\uFF08\u539F\u6765\u90A3\u4E2A\u7684\u52A0\u5BC6\u5907\u4EFD\u6587\u4EF6\u4F1A\u5148\u4E0B\u8F7D\uFF0C\u8BF7\u4FDD\u7559\uFF09\u3002"
-      ],
-      [
-        "A mailbox link for %1\u2026%2 was opened, but you're already writing to someone else. Nothing was changed.",
-        "\u6253\u5F00\u4E86 %1\u2026%2 \u7684\u4FE1\u7BB1\u94FE\u63A5\uFF0C\u4F46\u4F60\u6B63\u5728\u7ED9\u522B\u4EBA\u5199\u4FE1\u3002\u6CA1\u6709\u505A\u4EFB\u4F55\u66F4\u6539\u3002"
-      ],
-      [
-        "That's the %1, a coin address, not a mailbox. Nobody could ever open a letter sealed to it.",
-        "\u8FD9\u662F%1\uFF0C\u4E00\u4E2A\u94B1\u5E01\u5730\u5740\uFF0C\u4E0D\u662F\u4FE1\u7BB1\u3002\u5BC4\u7ED9\u5B83\u7684\u5BC6\u5C01\u4FE1\u6C38\u8FDC\u6CA1\u6709\u4EBA\u80FD\u6253\u5F00\u3002"
-      ],
-      [
-        "Saved %1 to your downloads. It is locked with your password; keep a copy somewhere safe.",
-        "\u5DF2\u5C06 %1 \u4FDD\u5B58\u5230\u4F60\u7684\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u5B83\u5DF2\u7528\u4F60\u7684\u5BC6\u7801\u52A0\u5BC6\uFF1B\u8BF7\u5728\u5B89\u5168\u7684\u5730\u65B9\u53E6\u5B58\u4E00\u4EFD\u3002"
-      ],
-      [
-        "This BRC Wallet file has a version (%1) BRC Vault doesn't know; it reads version 2.",
-        "\u8FD9\u4E2A BRC Wallet \u6587\u4EF6\u7684\u7248\u672C\uFF08%1\uFF09BRC Vault \u65E0\u6CD5\u8BC6\u522B\uFF1B\u5B83\u53EA\u80FD\u8BFB\u53D6\u7248\u672C 2\u3002"
-      ],
-      [
-        "These letters are for mailbox %1\u2026, not the key you opened. Open that mailbox's key.",
-        "\u8FD9\u4E9B\u4FE1\u4EF6\u662F\u53D1\u7ED9\u4FE1\u7BB1 %1\u2026 \u7684\uFF0C\u4E0D\u662F\u4F60\u6253\u5F00\u7684\u8FD9\u4E2A\u5BC6\u94A5\u3002\u8BF7\u6253\u5F00\u90A3\u4E2A\u4FE1\u7BB1\u7684\u5BC6\u94A5\u3002"
-      ],
-      [
-        "Word %1 isn't on the recovery word list. Check its spelling against the paper.",
-        "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"
-      ],
-      [
-        "This note is sealed to a different address (%1\u2026%2). Load that wallet to open it.",
-        "\u8FD9\u5F20\u4FBF\u6761\u662F\u5BC6\u5C01\u7ED9\u53E6\u4E00\u4E2A\u5730\u5740\u7684\uFF08%1\u2026%2\uFF09\u3002\u8BF7\u52A0\u8F7D\u90A3\u4E2A\u94B1\u5305\u6765\u6253\u5F00\u5B83\u3002"
-      ],
-      [
-        "The drand signature should be 96 characters, 0\u20139 and a\u2013f. This one has %1.",
-        "drand \u7B7E\u540D\u5E94\u4E3A 96 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u542B 0\u20139 \u548C a\u2013f\u3002\u8FD9\u4E2A\u7B7E\u540D\u6709 %1 \u4E2A\u5B57\u7B26\u3002"
-      ],
-      [
-        "At least %1 characters. A short sentence you'll remember works well.",
-        "\u81F3\u5C11 %1 \u4E2A\u5B57\u7B26\u3002\u7528\u4E00\u53E5\u4F60\u8BB0\u5F97\u4F4F\u7684\u77ED\u53E5\u5C31\u5F88\u597D\u3002"
-      ],
-      [
-        "This backup is version %1; this copy of BRC Vault reads version %2.",
-        "\u8FD9\u4E2A\u5907\u4EFD\u662F\u7248\u672C %1\uFF1B\u5F53\u524D\u8FD9\u4EFD BRC Vault \u8BFB\u53D6\u7684\u662F\u7248\u672C %2\u3002"
-      ],
-      [
-        "That is %1 words. BrowserCoin recovery words are a list of 24.",
-        "\u8FD9\u662F %1 \u4E2A\u8BCD\u3002BrowserCoin \u52A9\u8BB0\u8BCD\u4E00\u5171\u662F 24 \u4E2A\u3002"
-      ],
-      [
-        "A BrowserCoin address is 64 characters long. This one has %1.",
-        "BrowserCoin \u5730\u5740\u957F 64 \u4E2A\u5B57\u7B26\uFF0C\u8FD9\u4E2A\u6709 %1 \u4E2A\u3002"
-      ],
-      [
-        "The %1 in this backup is damaged (expected %2 hex characters).",
-        "\u6B64\u5907\u4EFD\u4E2D\u7684%1\u5DF2\u635F\u574F\uFF08\u5E94\u4E3A %2 \u4E2A\u5341\u516D\u8FDB\u5236\u5B57\u7B26\uFF09\u3002"
-      ],
-      [
-        "A sealed note holds up to %1 bytes of text. This one has %2.",
-        "\u5BC6\u5C01\u4FBF\u6761\u6700\u591A\u53EF\u5BB9\u7EB3 %1 \u5B57\u8282\u7684\u6587\u5B57\uFF0C\u8FD9\u6761\u6709 %2 \u5B57\u8282\u3002"
-      ],
-      [
-        "Keep a signed message under %1 characters. This one has %2.",
-        "\u7B7E\u540D\u6D88\u606F\u8BF7\u63A7\u5236\u5728 %1 \u4E2A\u5B57\u7B26\u4EE5\u5185\u3002\u8FD9\u6761\u6709 %2 \u4E2A\u5B57\u7B26\u3002"
-      ],
-      [
-        "Sign it with my mailbox so they know it's from me (%1\u2026%2).",
-        "\u7528\u6211\u7684\u4FE1\u7BB1\u7B7E\u540D\uFF0C\u8BA9\u5BF9\u65B9\u77E5\u9053\u8FD9\u662F\u6211\u53D1\u7684\uFF08%1\u2026%2\uFF09\u3002"
-      ],
-      [
-        "Mailbox %1 found. Type its password, then press Unlock.",
-        "\u5DF2\u627E\u5230\u4FE1\u7BB1 %1\u3002\u8F93\u5165\u5B83\u7684\u5BC6\u7801\uFF0C\u7136\u540E\u6309\u300C\u89E3\u9501\u300D\u3002"
-      ],
-      [
-        ": %1 minutes old, copy a fresh one for a tighter proof",
-        "\uFF1A\u5DF2\u8FC7\u53BB %1 \u5206\u949F\uFF0C\u590D\u5236\u4E00\u4E2A\u65B0\u7684\uFF0C\u8BC1\u660E\u4F1A\u66F4\u7CBE\u786E"
-      ],
-      [
-        "It's for %1: switch to %2 in your mailbox (top right).",
-        "\u8FD9\u662F\u7ED9 %1 \u7684\uFF1A\u5728\u4F60\u7684\u4FE1\u7BB1\u4E2D\uFF08\u53F3\u4E0A\u89D2\uFF09\u5207\u6362\u5230 %2\u3002"
-      ],
-      [
-        "Time added: made after %1 (drand round %2, checked).",
-        "\u5DF2\u6DFB\u52A0\u65F6\u95F4\uFF1A\u5236\u4F5C\u4E8E %1 \u4E4B\u540E\uFF08drand \u8F6E\u6B21 %2\uFF0C\u5DF2\u9A8C\u8BC1\uFF09\u3002"
-      ],
-      [
-        "No lock by %1\u2026 holding this message is in block %2.",
-        "\u533A\u5757 %2 \u4E2D\u6CA1\u6709\u7531 %1\u2026 \u521B\u5EFA\u3001\u5305\u542B\u8FD9\u6761\u6D88\u606F\u7684\u9501\u5B9A\u3002"
-      ],
-      [
-        'The "%1:" line is missing from the signature.',
-        "\u7B7E\u540D\u4E2D\u7F3A\u5C11\u300C%1:\u300D\u8FD9\u4E00\u884C\u3002"
-      ],
-      [
-        "The %1 should be 64 characters, 0\u20139 and a\u2013f.",
-        "%1\u5E94\u4E3A 64 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u542B 0\u20139 \u548C a\u2013f\u3002"
-      ],
-      [
-        "%1 characters. Fits in one Discord message.",
-        "%1 \u4E2A\u5B57\u7B26\uFF0C\u4E00\u6761 Discord \u6D88\u606F\u5C31\u80FD\u53D1\u5B8C\u3002"
-      ],
-      [
-        "Expected %1 bytes (%2 hex characters), got %3.",
-        "\u5E94\u4E3A %1 \u5B57\u8282\uFF08%2 \u4E2A\u5341\u516D\u8FDB\u5236\u5B57\u7B26\uFF09\uFF0C\u5B9E\u9645\u4E3A %3\u3002"
-      ],
-      [
-        "No lock holding this stamp is in block %1.",
-        "\u533A\u5757 %1 \u4E2D\u6CA1\u6709\u5305\u542B\u8FD9\u4E2A\u6233\u8BB0\u7684\u9501\u5B9A\u3002"
-      ],
-      [
-        "The %1 in this backup code are damaged.",
-        "\u6B64\u5907\u4EFD\u7801\u4E2D\u7684%1\u5DF2\u635F\u574F\u3002"
-      ],
-      [
-        "%1 should be %2 characters, 0\u20139 and a\u2013f.",
-        "%1 \u5E94\u4E3A %2 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u80FD\u7528 0\u20139 \u548C a\u2013f\u3002"
-      ],
-      [
-        `The receipt's "%1:" line is missing.`,
-        '\u56DE\u6267\u4E2D\u7F3A\u5C11 "%1:" \u8FD9\u4E00\u884C\u3002'
-      ],
-      [
-        "%1 of 64 characters, part is missing",
-        "\u53EA\u6709 %1/64 \u4E2A\u5B57\u7B26\uFF0C\u7F3A\u4E86\u4E00\u90E8\u5206"
-      ],
-      [
-        "That mailbox link isn't valid. %1",
-        "\u8FD9\u4E2A\u4FE1\u7BB1\u94FE\u63A5\u65E0\u6548\u3002%1"
-      ],
-      [
-        "%1 addresses \xB7 fingerprint %2\u2026",
-        "%1 \u4E2A\u5730\u5740 \xB7 \u6307\u7EB9 %2\u2026"
-      ],
-      [
-        "Use at least %1 characters.",
-        "\u8BF7\u81F3\u5C11\u4F7F\u7528 %1 \u4E2A\u5B57\u7B26\u3002"
-      ],
-      [
-        "%1 \xB7 stayed on your device",
-        "%1 \xB7 \u4E00\u76F4\u7559\u5728\u4F60\u7684\u8BBE\u5907\u4E0A"
-      ],
-      [
-        "Lock %1\u2026 is not in block %2.",
-        "\u9501\u5B9A %1\u2026 \u4E0D\u5728\u533A\u5757 %2 \u4E2D\u3002"
-      ],
-      [
-        "Tool should be one of: %1.",
-        "\u5DE5\u5177\u5E94\u4E3A\u4EE5\u4E0B\u4E4B\u4E00\uFF1A%1\u3002"
-      ],
-      [
-        "%1, to the second (drand)",
-        "%1\uFF0C\u7CBE\u786E\u5230\u79D2\uFF08drand\uFF09"
-      ],
-      [
-        "Acting as test mailbox %1",
-        "\u5F53\u524D\u8EAB\u4EFD\uFF1A\u6D4B\u8BD5\u4FE1\u7BB1 %1"
-      ],
-      [
-        "Signed and sealed for %1",
-        "\u5DF2\u7B7E\u540D\u5E76\u5BC6\u5C01\u7ED9 %1"
-      ],
-      [
-        ", to within %N1 seconds",
-        "\uFF0C\u8BEF\u5DEE\u5728 %N1 \u79D2\u4EE5\u5185"
-      ],
-      [
-        "Write to %1\u2026%2 instead",
-        "\u6539\u4E3A\u5199\u4FE1\u7ED9 %1\u2026%2"
-      ],
-      [
-        "checked: round %1, %2",
-        "\u5DF2\u9A8C\u8BC1\uFF1A\u8F6E\u6B21 %1\uFF0C%2"
-      ],
-      [
-        "Sealing to the %1.",
-        "\u6B63\u5728\u5BC6\u5C01\u5BC4\u7ED9%1\u3002"
-      ],
-      [
-        "Send them this: %1",
-        "\u628A\u8FD9\u4E2A\u53D1\u7ED9\u5BF9\u65B9\uFF1A%1"
-      ],
-      [
-        "%1 letters for %2",
-        "%1 \u5C01\u7ED9 %2 \u7684\u4FE1"
-      ],
-      [
-        "Test mailbox %1",
-        "\u6D4B\u8BD5\u4FE1\u7BB1 %1"
-      ],
-      [
-        "Not valid. %1",
-        "\u65E0\u6548\u3002%1"
-      ],
-      [
-        "Sealed to %1%2",
-        "\u5DF2\u5BC6\u5C01\u5BC4\u7ED9 %1%2"
-      ],
-      [
-        "%R1: reading\u2026",
-        "%R1\uFF1A\u8BFB\u53D6\u4E2D\u2026"
-      ],
-      [
-        "%N1 / %N2 bytes",
-        "%N1 / %N2 \u5B57\u8282"
-      ]
+      ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],
+      ["Word %N1 isn't one BRC Post uses. Check its spelling.", "\u7B2C %N1 \u4E2A\u5355\u8BCD\u4E0D\u5728 BRC Post \u7684\u8BCD\u8868\u91CC\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u3002"],
+      ["A letter holds up to %N1 bytes of text. This one has %N2.", "\u4E00\u5C01\u4FE1\u6700\u591A %N1 \u5B57\u8282\u6587\u5B57\u3002\u8FD9\u5C01\u6709 %N2 \u5B57\u8282\u3002"],
+      ["Remove this mailbox from this device? First, check your downloads for %R1: it's the locked backup, and you'll need it with the password to open this mailbox again. Then press Remove from this device again.", "\u8981\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u8FD9\u4E2A\u4FE1\u7BB1\u5417\uFF1F\u8BF7\u5148\u5728\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u627E\u5230 %R1\uFF1A\u8FD9\u662F\u52A0\u5BC6\u5907\u4EFD\uFF0C\u4EE5\u540E\u8981\u7528\u5B83\u548C\u5BC6\u7801\u624D\u80FD\u518D\u6B21\u6253\u5F00\u8FD9\u4E2A\u4FE1\u7BB1\u3002\u7136\u540E\u518D\u70B9\u4E00\u6B21\u300C\u4ECE\u8FD9\u53F0\u8BBE\u5907\u4E0A\u79FB\u9664\u300D\u3002"],
+      ["Your new mailbox takes the place of %1 on this device. That one isn't deleted: when you press Create, its locked backup, %R2, is saved to your downloads too. If you remember its password later, open it with I already have a mailbox.", "\u65B0\u4FE1\u7BB1\u4F1A\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u53D6\u4EE3 %1\u3002\u539F\u6765\u90A3\u4E2A\u5E76\u6CA1\u6709\u88AB\u5220\u9664\uFF1A\u70B9\u300C\u521B\u5EFA\u300D\u65F6\uFF0C\u5B83\u7684\u52A0\u5BC6\u5907\u4EFD %R2 \u4E5F\u4F1A\u4FDD\u5B58\u5230\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u4EE5\u540E\u60F3\u8D77\u5BC6\u7801\u65F6\uFF0C\u7528\u300C\u6211\u5DF2\u7ECF\u6709\u4FE1\u7BB1\u4E86\u300D\u6253\u5F00\u5B83\u3002"],
+      ["This device keeps remembering %1.", "\u8FD9\u53F0\u8BBE\u5907\u4F1A\u7EE7\u7EED\u8BB0\u4F4F %1\u3002"],
+      ["A link to the mailbox of coin address %1\u2026%2. Only the mailbox's side can be checked here. Check the link on BRC Pulse \u2192 Check it first: anyone can write a link that names someone else's coin address.", "\u8FD9\u662F\u6307\u5411\u5E01\u5730\u5740 %1\u2026%2 \u7684\u4FE1\u7BB1\u7684\u94FE\u63A5\u3002\u8FD9\u91CC\u53EA\u80FD\u68C0\u67E5\u4FE1\u7BB1\u8FD9\u4E00\u4FA7\u3002\u8BF7\u5148\u5728 BRC Pulse \u2192\u300C\u9A8C\u8BC1\u4E00\u4E0B\u300D\u4E0A\u68C0\u67E5\u8FD9\u4E2A\u94FE\u63A5\uFF1A\u4EFB\u4F55\u4EBA\u90FD\u80FD\u5199\u51FA\u4E00\u4E2A\u5192\u7528\u522B\u4EBA\u5E01\u5730\u5740\u7684\u94FE\u63A5\u3002"],
+      ["It was sealed to %1\u2026%2, not to your mailbox (%3\u2026%4). Only that mailbox can open it. If that's a coin address, nobody can: ask the sender to seal it to your mailbox link instead.", "\u8FD9\u5C01\u4FE1\u662F\u5BC6\u5C01\u7ED9 %1\u2026%2 \u7684\uFF0C\u4E0D\u662F\u7ED9\u4F60\u7684\u4FE1\u7BB1\uFF08%3\u2026%4\uFF09\u3002\u53EA\u6709\u90A3\u4E2A\u4FE1\u7BB1\u80FD\u6253\u5F00\u5B83\u3002\u5982\u679C\u90A3\u662F\u4E00\u4E2A\u5E01\u5730\u5740\uFF0C\u5C31\u6CA1\u6709\u4EBA\u80FD\u6253\u5F00\uFF1A\u8BF7\u8BA9\u53D1\u4EF6\u4EBA\u6539\u4E3A\u5BC6\u5C01\u7ED9\u4F60\u7684\u4FE1\u7BB1\u94FE\u63A5\u3002"],
+      ["That link is for mailbox %1\u2026%2, but you're already writing to someone else. To write to the link's mailbox, clear the Seal to box and paste the link again.", "\u8FD9\u4E2A\u94FE\u63A5\u5BF9\u5E94\u4FE1\u7BB1 %1\u2026%2\uFF0C\u4F46\u4F60\u6B63\u5728\u7ED9\u522B\u4EBA\u5199\u4FE1\u3002\u8981\u5199\u7ED9\u8FD9\u4E2A\u94FE\u63A5\u7684\u4FE1\u7BB1\uFF0C\u8BF7\u6E05\u7A7A\u300C\u5BC4\u7ED9\u300D\u4E00\u680F\uFF0C\u518D\u7C98\u8D34\u4E00\u6B21\u94FE\u63A5\u3002"],
+      ["Line %1 of the code has a typo: it doesn't match its check [%2]. Compare that line with the paper, watching for 0/D and 8/B.", "\u4EE3\u7801\u7B2C %1 \u884C\u6709\u8F93\u5165\u9519\u8BEF\uFF1A\u4E0E\u5B83\u7684\u6821\u9A8C [%2] \u4E0D\u7B26\u3002\u8BF7\u628A\u8FD9\u4E00\u884C\u548C\u7EB8\u4E0A\u7684\u5185\u5BB9\u5BF9\u7167\uFF0C\u7559\u610F 0/D \u548C 8/B\u3002"],
+      ["%1 characters: too long for one Discord message (limit 2,000). Shorten the letter, or send the block as a .txt file.", "%1 \u4E2A\u5B57\u7B26\uFF1A\u4E00\u6761 Discord \u6D88\u606F\u653E\u4E0D\u4E0B\uFF08\u4E0A\u9650 2,000\uFF09\u3002\u8BF7\u7F29\u77ED\u4FE1\u4EF6\uFF0C\u6216\u8005\u628A\u8FD9\u6BB5\u5185\u5BB9\u5B58\u6210 .txt \u6587\u4EF6\u53D1\u9001\u3002"],
+      ["Your mailbox is ready. Its backup file, %1, should be in your downloads. Don't see it? Press Save backup file now. %2", "\u4F60\u7684\u4FE1\u7BB1\u5DF2\u51C6\u5907\u597D\u3002\u5B83\u7684\u5907\u4EFD\u6587\u4EF6 %1 \u5E94\u8BE5\u5728\u4F60\u7684\u4E0B\u8F7D\u6587\u4EF6\u5939\u91CC\u3002\u6CA1\u770B\u5230\uFF1F\u73B0\u5728\u70B9\u300C\u4FDD\u5B58\u5907\u4EFD\u6587\u4EF6\u300D\u3002%2"],
+      ["Careful: this address looks like the %1 (%2\u2026%3), but it isn't. Someone may be imitating it. Compare every character.", "\u5F53\u5FC3\uFF1A\u8FD9\u4E2A\u5730\u5740\u770B\u8D77\u6765\u50CF%1\uFF08%2\u2026%3\uFF09\uFF0C\u4F46\u5176\u5B9E\u4E0D\u662F\u3002\u53EF\u80FD\u6709\u4EBA\u5728\u5192\u5145\u3002\u8BF7\u9010\u4E2A\u5B57\u7B26\u6838\u5BF9\u3002"],
+      ["The lock holding this message was made by a different address (%1\u2026), so it doesn't show that %2\u2026 signed it.", "\u4FDD\u5B58\u8FD9\u6761\u6D88\u606F\u7684\u9501\u5B9A\u662F\u7531\u53E6\u4E00\u4E2A\u5730\u5740\uFF08%1\u2026\uFF09\u521B\u5EFA\u7684\uFF0C\u6240\u4EE5\u4E0D\u80FD\u8BC1\u660E\u662F %2\u2026 \u7B7E\u540D\u7684\u3002"],
+      ["The signature should be 128 characters long. This one has %1, so part of it was lost when it was copied.", "\u7B7E\u540D\u5E94\u4E3A 128 \u4E2A\u5B57\u7B26\u3002\u8FD9\u4E2A\u7B7E\u540D\u53EA\u6709 %1 \u4E2A\u5B57\u7B26\uFF0C\u590D\u5236\u65F6\u4E22\u5931\u4E86\u4E00\u90E8\u5206\u3002"],
+      ["This device remembers mailbox %1. Tick to remember this one instead (that one's locked backup file downloads first: keep it).", "\u8FD9\u53F0\u8BBE\u5907\u8BB0\u4F4F\u7684\u662F\u4FE1\u7BB1 %1\u3002\u52FE\u9009\u540E\u6539\u4E3A\u8BB0\u4F4F\u8FD9\u4E2A\u4FE1\u7BB1\uFF08\u539F\u6765\u90A3\u4E2A\u7684\u52A0\u5BC6\u5907\u4EFD\u6587\u4EF6\u4F1A\u5148\u4E0B\u8F7D\uFF0C\u8BF7\u4FDD\u7559\uFF09\u3002"],
+      ["A mailbox link for %1\u2026%2 was opened, but you're already writing to someone else. Nothing was changed.", "\u6253\u5F00\u4E86 %1\u2026%2 \u7684\u4FE1\u7BB1\u94FE\u63A5\uFF0C\u4F46\u4F60\u6B63\u5728\u7ED9\u522B\u4EBA\u5199\u4FE1\u3002\u6CA1\u6709\u505A\u4EFB\u4F55\u66F4\u6539\u3002"],
+      ["That's the %1, a coin address, not a mailbox. Nobody could ever open a letter sealed to it.", "\u8FD9\u662F%1\uFF0C\u4E00\u4E2A\u94B1\u5E01\u5730\u5740\uFF0C\u4E0D\u662F\u4FE1\u7BB1\u3002\u5BC4\u7ED9\u5B83\u7684\u5BC6\u5C01\u4FE1\u6C38\u8FDC\u6CA1\u6709\u4EBA\u80FD\u6253\u5F00\u3002"],
+      ["Saved %1 to your downloads. It is locked with your password; keep a copy somewhere safe.", "\u5DF2\u5C06 %1 \u4FDD\u5B58\u5230\u4F60\u7684\u4E0B\u8F7D\u6587\u4EF6\u5939\u3002\u5B83\u5DF2\u7528\u4F60\u7684\u5BC6\u7801\u52A0\u5BC6\uFF1B\u8BF7\u5728\u5B89\u5168\u7684\u5730\u65B9\u53E6\u5B58\u4E00\u4EFD\u3002"],
+      ["This BRC Wallet file has a version (%1) BRC Vault doesn't know; it reads version 2.", "\u8FD9\u4E2A BRC Wallet \u6587\u4EF6\u7684\u7248\u672C\uFF08%1\uFF09BRC Vault \u65E0\u6CD5\u8BC6\u522B\uFF1B\u5B83\u53EA\u80FD\u8BFB\u53D6\u7248\u672C 2\u3002"],
+      ["These letters are for mailbox %1\u2026, not the key you opened. Open that mailbox's key.", "\u8FD9\u4E9B\u4FE1\u4EF6\u662F\u53D1\u7ED9\u4FE1\u7BB1 %1\u2026 \u7684\uFF0C\u4E0D\u662F\u4F60\u6253\u5F00\u7684\u8FD9\u4E2A\u5BC6\u94A5\u3002\u8BF7\u6253\u5F00\u90A3\u4E2A\u4FE1\u7BB1\u7684\u5BC6\u94A5\u3002"],
+      ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"],
+      ["This note is sealed to a different address (%1\u2026%2). Load that wallet to open it.", "\u8FD9\u5F20\u4FBF\u6761\u662F\u5BC6\u5C01\u7ED9\u53E6\u4E00\u4E2A\u5730\u5740\u7684\uFF08%1\u2026%2\uFF09\u3002\u8BF7\u52A0\u8F7D\u90A3\u4E2A\u94B1\u5305\u6765\u6253\u5F00\u5B83\u3002"],
+      ["The drand signature should be 96 characters, 0\u20139 and a\u2013f. This one has %1.", "drand \u7B7E\u540D\u5E94\u4E3A 96 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u542B 0\u20139 \u548C a\u2013f\u3002\u8FD9\u4E2A\u7B7E\u540D\u6709 %1 \u4E2A\u5B57\u7B26\u3002"],
+      ["At least %1 characters. A short sentence you'll remember works well.", "\u81F3\u5C11 %1 \u4E2A\u5B57\u7B26\u3002\u7528\u4E00\u53E5\u4F60\u8BB0\u5F97\u4F4F\u7684\u77ED\u53E5\u5C31\u5F88\u597D\u3002"],
+      ["This backup is version %1; this copy of BRC Vault reads version %2.", "\u8FD9\u4E2A\u5907\u4EFD\u662F\u7248\u672C %1\uFF1B\u5F53\u524D\u8FD9\u4EFD BRC Vault \u8BFB\u53D6\u7684\u662F\u7248\u672C %2\u3002"],
+      ["That is %1 words. BrowserCoin recovery words are a list of 24.", "\u8FD9\u662F %1 \u4E2A\u8BCD\u3002BrowserCoin \u52A9\u8BB0\u8BCD\u4E00\u5171\u662F 24 \u4E2A\u3002"],
+      ["A BrowserCoin address is 64 characters long. This one has %1.", "BrowserCoin \u5730\u5740\u957F 64 \u4E2A\u5B57\u7B26\uFF0C\u8FD9\u4E2A\u6709 %1 \u4E2A\u3002"],
+      ["The %1 in this backup is damaged (expected %2 hex characters).", "\u6B64\u5907\u4EFD\u4E2D\u7684%1\u5DF2\u635F\u574F\uFF08\u5E94\u4E3A %2 \u4E2A\u5341\u516D\u8FDB\u5236\u5B57\u7B26\uFF09\u3002"],
+      ["A sealed note holds up to %1 bytes of text. This one has %2.", "\u5BC6\u5C01\u4FBF\u6761\u6700\u591A\u53EF\u5BB9\u7EB3 %1 \u5B57\u8282\u7684\u6587\u5B57\uFF0C\u8FD9\u6761\u6709 %2 \u5B57\u8282\u3002"],
+      ["Keep a signed message under %1 characters. This one has %2.", "\u7B7E\u540D\u6D88\u606F\u8BF7\u63A7\u5236\u5728 %1 \u4E2A\u5B57\u7B26\u4EE5\u5185\u3002\u8FD9\u6761\u6709 %2 \u4E2A\u5B57\u7B26\u3002"],
+      ["Sign it with my mailbox so they know it's from me (%1\u2026%2).", "\u7528\u6211\u7684\u4FE1\u7BB1\u7B7E\u540D\uFF0C\u8BA9\u5BF9\u65B9\u77E5\u9053\u8FD9\u662F\u6211\u53D1\u7684\uFF08%1\u2026%2\uFF09\u3002"],
+      ["Mailbox %1 found. Type its password, then press Unlock.", "\u5DF2\u627E\u5230\u4FE1\u7BB1 %1\u3002\u8F93\u5165\u5B83\u7684\u5BC6\u7801\uFF0C\u7136\u540E\u6309\u300C\u89E3\u9501\u300D\u3002"],
+      [": %1 minutes old, copy a fresh one for a tighter proof", "\uFF1A\u5DF2\u8FC7\u53BB %1 \u5206\u949F\uFF0C\u590D\u5236\u4E00\u4E2A\u65B0\u7684\uFF0C\u8BC1\u660E\u4F1A\u66F4\u7CBE\u786E"],
+      ["It's for %1: switch to %2 in your mailbox (top right).", "\u8FD9\u662F\u7ED9 %1 \u7684\uFF1A\u5728\u4F60\u7684\u4FE1\u7BB1\u4E2D\uFF08\u53F3\u4E0A\u89D2\uFF09\u5207\u6362\u5230 %2\u3002"],
+      ["Time added: made after %1 (drand round %2, checked).", "\u5DF2\u6DFB\u52A0\u65F6\u95F4\uFF1A\u5236\u4F5C\u4E8E %1 \u4E4B\u540E\uFF08drand \u8F6E\u6B21 %2\uFF0C\u5DF2\u9A8C\u8BC1\uFF09\u3002"],
+      ["No lock by %1\u2026 holding this message is in block %2.", "\u533A\u5757 %2 \u4E2D\u6CA1\u6709\u7531 %1\u2026 \u521B\u5EFA\u3001\u5305\u542B\u8FD9\u6761\u6D88\u606F\u7684\u9501\u5B9A\u3002"],
+      ['The "%1:" line is missing from the signature.', "\u7B7E\u540D\u4E2D\u7F3A\u5C11\u300C%1:\u300D\u8FD9\u4E00\u884C\u3002"],
+      ["The %1 should be 64 characters, 0\u20139 and a\u2013f.", "%1\u5E94\u4E3A 64 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u542B 0\u20139 \u548C a\u2013f\u3002"],
+      ["%1 characters. Fits in one Discord message.", "%1 \u4E2A\u5B57\u7B26\uFF0C\u4E00\u6761 Discord \u6D88\u606F\u5C31\u80FD\u53D1\u5B8C\u3002"],
+      ["Expected %1 bytes (%2 hex characters), got %3.", "\u5E94\u4E3A %1 \u5B57\u8282\uFF08%2 \u4E2A\u5341\u516D\u8FDB\u5236\u5B57\u7B26\uFF09\uFF0C\u5B9E\u9645\u4E3A %3\u3002"],
+      ["No lock holding this stamp is in block %1.", "\u533A\u5757 %1 \u4E2D\u6CA1\u6709\u5305\u542B\u8FD9\u4E2A\u6233\u8BB0\u7684\u9501\u5B9A\u3002"],
+      ["The %1 in this backup code are damaged.", "\u6B64\u5907\u4EFD\u7801\u4E2D\u7684%1\u5DF2\u635F\u574F\u3002"],
+      ["%1 should be %2 characters, 0\u20139 and a\u2013f.", "%1 \u5E94\u4E3A %2 \u4E2A\u5B57\u7B26\uFF0C\u53EA\u80FD\u7528 0\u20139 \u548C a\u2013f\u3002"],
+      [`The receipt's "%1:" line is missing.`, '\u56DE\u6267\u4E2D\u7F3A\u5C11 "%1:" \u8FD9\u4E00\u884C\u3002'],
+      ["%1 of 64 characters, part is missing", "\u53EA\u6709 %1/64 \u4E2A\u5B57\u7B26\uFF0C\u7F3A\u4E86\u4E00\u90E8\u5206"],
+      ["That mailbox link isn't valid. %1", "\u8FD9\u4E2A\u4FE1\u7BB1\u94FE\u63A5\u65E0\u6548\u3002%1"],
+      ["%1 addresses \xB7 fingerprint %2\u2026", "%1 \u4E2A\u5730\u5740 \xB7 \u6307\u7EB9 %2\u2026"],
+      ["Use at least %1 characters.", "\u8BF7\u81F3\u5C11\u4F7F\u7528 %1 \u4E2A\u5B57\u7B26\u3002"],
+      ["%1 \xB7 stayed on your device", "%1 \xB7 \u4E00\u76F4\u7559\u5728\u4F60\u7684\u8BBE\u5907\u4E0A"],
+      ["Lock %1\u2026 is not in block %2.", "\u9501\u5B9A %1\u2026 \u4E0D\u5728\u533A\u5757 %2 \u4E2D\u3002"],
+      ["Tool should be one of: %1.", "\u5DE5\u5177\u5E94\u4E3A\u4EE5\u4E0B\u4E4B\u4E00\uFF1A%1\u3002"],
+      ["%1, to the second (drand)", "%1\uFF0C\u7CBE\u786E\u5230\u79D2\uFF08drand\uFF09"],
+      ["Acting as test mailbox %1", "\u5F53\u524D\u8EAB\u4EFD\uFF1A\u6D4B\u8BD5\u4FE1\u7BB1 %1"],
+      ["Signed and sealed for %1", "\u5DF2\u7B7E\u540D\u5E76\u5BC6\u5C01\u7ED9 %1"],
+      [", to within %N1 seconds", "\uFF0C\u8BEF\u5DEE\u5728 %N1 \u79D2\u4EE5\u5185"],
+      ["Write to %1\u2026%2 instead", "\u6539\u4E3A\u5199\u4FE1\u7ED9 %1\u2026%2"],
+      ["checked: round %1, %2", "\u5DF2\u9A8C\u8BC1\uFF1A\u8F6E\u6B21 %1\uFF0C%2"],
+      ["Sealing to the %1.", "\u6B63\u5728\u5BC6\u5C01\u5BC4\u7ED9%1\u3002"],
+      ["Send them this: %1", "\u628A\u8FD9\u4E2A\u53D1\u7ED9\u5BF9\u65B9\uFF1A%1"],
+      ["%1 letters for %2", "%1 \u5C01\u7ED9 %2 \u7684\u4FE1"],
+      ["Test mailbox %1", "\u6D4B\u8BD5\u4FE1\u7BB1 %1"],
+      ["Not valid. %1", "\u65E0\u6548\u3002%1"],
+      ["Sealed to %1%2", "\u5DF2\u5BC6\u5C01\u5BC4\u7ED9 %1%2"],
+      ["%R1: reading\u2026", "%R1\uFF1A\u8BFB\u53D6\u4E2D\u2026"],
+      ["%N1 / %N2 bytes", "%N1 / %N2 \u5B57\u8282"]
     ]
   };
 
@@ -12368,6 +14188,30 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
+  var PEOPLE = "brc-post:people";
+  var cleanName = (n) => String(n || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+  function loadPeople() {
+    if (EMBEDDED) return [];
+    try {
+      const v = JSON.parse(localStorage.getItem(PEOPLE) || "[]");
+      return (Array.isArray(v) ? v : []).filter((p) => p && /^[0-9a-f]{64}$/.test(p.a) && cleanName(p.n)).slice(0, 100).map((p) => ({ a: p.a, n: cleanName(p.n) }));
+    } catch {
+      return [];
+    }
+  }
+  var people = loadPeople();
+  function savePeople() {
+    try {
+      people.length ? localStorage.setItem(PEOPLE, JSON.stringify(people)) : localStorage.removeItem(PEOPLE);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function personName(address) {
+    const p = people.find((x) => x.a === address);
+    return p ? p.n : "";
+  }
   var shareLink = (address) => `https://brc-post.github.io/#to=${address}`;
   function nameFor(address) {
     const o = officialFor(address);
@@ -12377,7 +14221,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       if (address === testWallets.bob.address) return "test mailbox Bob";
     }
     if (wallet && !testWallets && address === wallet.address) return "your mailbox";
-    return "";
+    return personName(address);
   }
   function forgetEverything() {
     if (testWallets) {
@@ -12451,15 +14295,25 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   }
   var sheet = $("#wallet-sheet");
   var sheetReturn = null;
+  var slide = 0;
   function openSheet() {
-    if (sheet.open) return;
+    if (sheet.open) {
+      if (sheet.classList.contains("closing")) {
+        slide++;
+        sheet.classList.remove("closing");
+      }
+      return;
+    }
     sheetReturn = document.activeElement;
     sheet.classList.remove("closing");
     sheet.showModal();
   }
   function closeSheet() {
     if (!sheet.open || sheet.classList.contains("closing")) return;
+    const mine = ++slide;
     const finish = () => {
+      if (mine !== slide) return;
+      slide++;
       sheet.classList.remove("closing");
       sheet.close();
       if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true });
@@ -12470,9 +14324,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     }
     sheet.classList.add("closing");
     sheet.addEventListener("animationend", finish, { once: true });
-    setTimeout(() => {
-      if (sheet.classList.contains("closing")) finish();
-    }, 400);
+    setTimeout(finish, 400);
   }
   for (const b of $$("[data-wallet]")) b.addEventListener("click", openSheet);
   $("#btn-sheet-close").addEventListener("click", closeSheet);
@@ -12742,6 +14594,8 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     $("#sign-out").hidden = true;
     $("#sign-block").textContent = "";
     $("#open-out").replaceChildren();
+    hideWordsLetter();
+    clearWordsOut();
     say("#sign-msg", "");
     say("#open-msg", "");
   }
@@ -12885,8 +14739,8 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   $("#wallet-password").addEventListener("keydown", (e) => {
     if (e.key === "Enter") $("#btn-load-go").click();
   });
-  var SCREENS = { home: "#s-home", sign: "#p-sign", seal: "#p-seal", postmark: "#p-stamp", received: "#s-received", verify: "#p-verify", open: "#p-open", check: "#p-check", inbox: "#p-inbox" };
-  var PARENT = { sign: "home", seal: "home", postmark: "home", received: "home", verify: "received", open: "received", check: "received", inbox: "received" };
+  var SCREENS = { words: "#p-words", home: "#s-home", sign: "#p-sign", seal: "#p-seal", postmark: "#p-stamp", received: "#s-received", verify: "#p-verify", open: "#p-open", check: "#p-check", inbox: "#p-inbox" };
+  var PARENT = { words: "home", sign: "home", seal: "home", postmark: "home", received: "home", verify: "received", open: "received", check: "received", inbox: "received" };
   var ALIASES = { stamp: "postmark", "": "home" };
   var depth = (name) => name === "home" ? 0 : PARENT[name] === "home" ? 1 : 2;
   var current = null;
@@ -12998,6 +14852,15 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       if (!initial) play($("#seal-msg"), "anim-in");
       return;
     }
+    const carried = h2.match(/^(letter|words|signed)=([A-Za-z0-9_-]+)$/);
+    if (carried) {
+      try {
+        history.replaceState(null, "", carried[1] === "words" ? "#words" : carried[1] === "signed" ? "#verify" : "#open");
+      } catch {
+      }
+      openCarried(carried[1], carried[2]);
+      return;
+    }
     const key = h2.split("&")[0];
     show(ALIASES[key] ?? (SCREENS[key] ? key : "home"));
   }
@@ -13044,7 +14907,17 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     }
     const flat = trimmed.replace(/[​-‍⁠﻿­\s]/g, "");
     const link = trimmed.match(/(?:^|brc-post\.github\.io\/?)#(?:[^#\s]*&)?to=([0-9a-fA-F]{64})(?:&|\s|$)/);
-    if (/BEGIN BRC SIGNED MESSAGE|BEGIN BRC CHAIN SIGNED MESSAGE/i.test(t)) {
+    const carry = readCarryLink(trimmed);
+    if (carry) {
+      openCarried(carry.kind, carry.code, true);
+    } else if (/BEGIN BRC WORDS LETTER/i.test(t)) {
+      try {
+        showWordsLetter(parseWordsLetter(t), true);
+      } catch (e) {
+        say(msgSel, e.message, "bad");
+        return false;
+      }
+    } else if (/BEGIN BRC SIGNED MESSAGE|BEGIN BRC CHAIN SIGNED MESSAGE/i.test(t)) {
       $("#verify-text").value = t;
       go("verify");
       $("#btn-verify").click();
@@ -13506,7 +15379,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   var sealToTrusted = "";
   function mailboxKnown(a) {
     if (!a) return false;
-    if (a === sealToTrusted) return true;
+    if (a === sealToTrusted || personName(a)) return true;
     const o = officialFor(a);
     if (o && o.role === "mailbox") return true;
     if (testWallets && (a === testWallets.alice.address || a === testWallets.bob.address)) return true;
@@ -13568,6 +15441,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     $("#seal-link-ok").checked = false;
     $("#seal-mbx-ok").checked = false;
     renderSealWho();
+    setTimeout(renderPeople, 0);
     try {
       readSealTo();
     } catch (e) {
@@ -13575,9 +15449,14 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       say("#seal-to-note", e.message, "bad");
     }
   });
+  $("#seal-mbx-ok").addEventListener("change", renderPeople);
   $("#btn-seal").addEventListener("click", () => {
     $("#seal-out").hidden = true;
     say("#seal-msg", "");
+    if (sealMode === "words") {
+      lockWithWords2();
+      return;
+    }
     try {
       const signIt = $("#seal-sign").checked && !!wallet;
       const to = readSealTo();
@@ -13597,7 +15476,9 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         len.textContent = `${n.length.toLocaleString("en-US")} characters. Fits in one Discord message.`;
       }
       $("#btn-seal-send").hidden = !navigator.share;
+      sealLink = sealedToLink(n.armored);
       $("#seal-out").hidden = false;
+      renderPeople();
       play($("#seal-out"), "anim-in", "play");
     } catch (e) {
       say("#seal-msg", e.message, "bad");
@@ -13625,10 +15506,9 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     play(b, "flash");
   });
   $("#btn-seal-send").addEventListener("click", async () => {
-    const text = $("#seal-block").textContent;
-    if (!text) return;
+    if (!sealLink) return;
     try {
-      await navigator.share({ text });
+      await navigator.share({ text: "A sealed letter for you. Only your BRC Post mailbox can open it.", url: sealLink });
     } catch {
     }
   });
@@ -13712,6 +15592,27 @@ Mailbox signature: ${bytesToHex3(sig)}`;
       if (tone === "good") tone = "warn";
     }
     out.append(verdict(tone, title, el("p", { text: lede }), kv(rows)));
+    if (o.signed && o.signatureValid && !lookalikeNote(o.from) && o.from !== wallet.address) {
+      const reply = el("button", { type: "button", class: "btn btn-secondary", id: "btn-reply", text: "Write back" });
+      reply.addEventListener("click", () => {
+        setSealMode("mailbox");
+        const box = $("#seal-to"), now = box.value.trim().toLowerCase();
+        if (now && now !== o.from && $("#seal-text").value.trim()) {
+          go("seal");
+          say("#seal-msg", "You're already writing to someone else. Finish or clear that letter first.", "warn");
+          return;
+        }
+        sealToTrusted = o.from;
+        box.value = o.from;
+        box.dispatchEvent(new Event("input"));
+        $("#seal-out").hidden = true;
+        if (wallet) $("#seal-sign").checked = true;
+        go("seal");
+        say("#seal-msg", "Writing back to the mailbox that signed the letter.", "info");
+        $("#seal-text").focus();
+      });
+      out.append(el("div", { class: "actions" }, reply));
+    }
   });
   for (const b of $$("[data-copy]")) {
     b.addEventListener("click", async () => {
@@ -14292,6 +16193,10 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     lastActive = Date.now();
   }, { passive: true, capture: true });
   function idleCheck() {
+    if (Date.now() - lastActive > IDLE_MS && !$("#wl-out").hidden) {
+      hideWordsLetter();
+      say("#wl-msg", "Hidden after 10 minutes without use. Type the words again to read it.", "info");
+    }
     if (wallet && !testWallets && Date.now() - lastActive > IDLE_MS) {
       lockMailbox();
       if (!stored) {
@@ -14304,6 +16209,287 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) idleCheck();
   });
+  var sealLink = "";
+  var editPeople = false;
+  function renderPeople() {
+    const list = $("#people-list");
+    $("#people").hidden = !people.length;
+    if (!people.length) editPeople = false;
+    $("#people-edit").textContent = editPeople ? "Done" : "Edit";
+    list.replaceChildren(...people.map((p) => {
+      const idc = el("span", { class: "idc" });
+      paintIdenticon(idc, p.a);
+      const label = el("span", { text: p.n });
+      label.translate = false;
+      const b = el("button", { type: "button", class: editPeople ? "chip del" : "chip", title: editPeople ? "Remove from this device" : p.a }, idc, label, editPeople ? el("span", { text: " \xD7" }) : null);
+      b.addEventListener("click", () => {
+        if (editPeople) {
+          people = people.filter((x) => x.a !== p.a);
+          savePeople();
+          renderPeople();
+          return;
+        }
+        $("#seal-to").value = p.a;
+        $("#seal-to").dispatchEvent(new Event("input"));
+        $("#seal-text").focus();
+      });
+      return b;
+    }));
+    let a = null;
+    try {
+      a = looksChainSigned($("#seal-to").value) ? null : parseAddress($("#seal-to").value);
+    } catch {
+      a = null;
+    }
+    const sure = a && !EMBEDDED && !testWallets && !personName(a) && !officialFor(a) && !lookalikeNote(a) && !(wallet && a === wallet.address) && (mailboxKnown(a) || $("#seal-mbx-ok").checked);
+    $("#keep").hidden = !sure;
+  }
+  $("#people-edit").addEventListener("click", () => {
+    editPeople = !editPeople;
+    renderPeople();
+  });
+  $("#keep").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = cleanName($("#keep-name").value);
+    if (!n) {
+      $("#keep-name").focus();
+      return;
+    }
+    let a;
+    try {
+      a = parseAddress($("#seal-to").value);
+    } catch {
+      return;
+    }
+    people = [...people.filter((p) => p.a !== a), { a, n }].slice(-100);
+    const ok = savePeople();
+    $("#keep-name").value = "";
+    $("#seal-to").dispatchEvent(new Event("input"));
+    say("#seal-to-note", ok ? "" : "This browser doesn't let the page remember things, so the name lasts until you close it.", "info");
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === PEOPLE || e.key === null) {
+      people = loadPeople();
+      renderPeople();
+    }
+  });
+  var sealMode = "mailbox";
+  function setSealMode(m) {
+    sealMode = m;
+    for (const b of $$("#seal-mode button")) b.setAttribute("aria-pressed", String(b.dataset.mode === m));
+    const w = m === "words";
+    $("#seal-to-part").hidden = w;
+    $("#seal-sign-wrap").hidden = w;
+    $("#seal-mode-help").hidden = !w;
+    $("#btn-seal").textContent = w ? "Lock the letter" : "Seal the letter";
+    $("#seal-out").hidden = true;
+    clearWordsOut();
+    say("#seal-msg", "");
+  }
+  for (const b of $$("#seal-mode button")) b.addEventListener("click", () => setSealMode(b.dataset.mode));
+  var wordsLink = "";
+  var lockRun = 0;
+  function clearWordsOut() {
+    lockRun++;
+    wordsLink = "";
+    $("#words-link").textContent = "";
+    $("#words-show").textContent = "";
+    $("#words-out").hidden = true;
+  }
+  async function lockWithWords2() {
+    clearWordsOut();
+    const mine = lockRun, btn = $("#btn-seal"), words = makeWords();
+    btn.disabled = true;
+    btn.textContent = "Locking\u2026";
+    try {
+      const L3 = await lockWithWords($("#seal-text").value, words);
+      if (mine !== lockRun) return;
+      wordsLink = L3.link;
+      $("#words-link").textContent = L3.link;
+      $("#words-show").textContent = words.join(" ");
+      $("#btn-words-send").hidden = !navigator.share;
+      $("#words-out").hidden = false;
+      play($("#words-out"), "anim-in");
+      $("#words-out").scrollIntoView({ block: "nearest" });
+    } catch (e) {
+      if (mine === lockRun) {
+        say("#seal-msg", e.message, "bad");
+        play($("#seal-msg"), "anim-shake");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = sealMode === "words" ? "Lock the letter" : "Seal the letter";
+    }
+  }
+  $("#seal-text").addEventListener("input", () => {
+    if (!$("#words-out").hidden) clearWordsOut();
+  });
+  async function copyLink(btn, text) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+    }
+    const lbl = btn.querySelector(".lbl");
+    if (!btn.dataset.label) btn.dataset.label = lbl.textContent;
+    clearTimeout(btn._copyTimer);
+    lbl.textContent = ok ? "Copied" : "Couldn't copy";
+    if (ok) btn.dataset.copied = "";
+    btn._copyTimer = setTimeout(() => {
+      lbl.textContent = btn.dataset.label;
+      delete btn.dataset.copied;
+    }, 1600);
+  }
+  $("#btn-seal-link").addEventListener("click", () => sealLink && copyLink($("#btn-seal-link"), sealLink));
+  $("#btn-words-link").addEventListener("click", () => wordsLink && copyLink($("#btn-words-link"), wordsLink));
+  $("#btn-words-send").addEventListener("click", async () => {
+    if (wordsLink) try {
+      await navigator.share({ text: "I sent you a private letter. I'll tell you the five words that open it separately.", url: wordsLink });
+    } catch {
+    }
+  });
+  $("#btn-words-again").addEventListener("click", () => {
+    $("#seal-text").value = "";
+    updateSealCount();
+    clearWordsOut();
+    $("#seal-text").focus();
+  });
+  var wordsLetter = null;
+  var openRun = 0;
+  function hideWordsLetter() {
+    openRun++;
+    $("#wl-text").textContent = "";
+    $("#wl-out").hidden = true;
+    $("#wl-words").value = "";
+    say("#wl-msg", "");
+    $("#wl-form").hidden = false;
+  }
+  function showWordsLetter(payload, push = false) {
+    hideWordsLetter();
+    wordsLetter = payload;
+    if (push) go("words");
+    else show("words");
+    $("#wl-form").hidden = !payload;
+    if (payload) $("#wl-words").focus({ preventScroll: true });
+  }
+  $("#wl-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    say("#wl-msg", "");
+    if (realKeysOff()) {
+      say("#wl-msg", "BRC Post is open inside another page, so letters are turned off here. Open the link in its own tab.", "bad");
+      return;
+    }
+    if (!wordsLetter) {
+      say("#wl-msg", "There is no letter here. Open the link you were sent, or paste it on the first page.", "bad");
+      return;
+    }
+    const words = readWords($("#wl-words").value), problem = wordsProblem(words);
+    if (problem) {
+      say("#wl-msg", problem, "bad");
+      play($("#wl-msg"), "anim-shake");
+      return;
+    }
+    const btn = $("#btn-wl-open"), mine = ++openRun;
+    btn.disabled = true;
+    btn.textContent = "Opening\u2026";
+    try {
+      const o = await openWithWords(wordsLetter, words);
+      if (mine !== openRun) return;
+      $("#wl-text").textContent = o.message;
+      $("#wl-words").value = "";
+      $("#wl-form").hidden = true;
+      $("#wl-out").hidden = false;
+      if (o.hidden) say("#wl-msg", "This letter contains invisible or direction-changing characters, so it may not read the way it looks.", "warn");
+      play($("#wl-out"), "anim-in");
+    } catch (err2) {
+      if (mine === openRun) {
+        say("#wl-msg", err2.message, "bad");
+        play($("#wl-msg"), "anim-shake");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Open the letter";
+    }
+  });
+  $("#btn-wl-hide").addEventListener("click", () => {
+    hideWordsLetter();
+    say("#wl-msg", "Hidden. Type the words again to read it.", "info");
+  });
+  function openCarried(kind, code, push = false) {
+    const to = (name) => push ? go(name) : show(name);
+    try {
+      if (kind === "words") {
+        showWordsLetter(checkWordsPayload(fromBase64Url(code)), push);
+        return;
+      }
+      if (kind === "signed") {
+        const t2 = linkToSigned(code);
+        to("verify");
+        $("#verify-text").value = t2;
+        $("#btn-verify").click();
+        return;
+      }
+      const t = linkToSealed(code);
+      to("open");
+      $("#open-text").value = t;
+      openPastedLetter();
+    } catch (e) {
+      if (kind === "words") {
+        showWordsLetter(null, push);
+        $("#wl-form").hidden = true;
+        say("#wl-msg", e.message, "bad");
+      } else {
+        to(kind === "signed" ? "verify" : "open");
+        say(kind === "signed" ? "#verify-msg" : "#open-msg", e.message, "bad");
+      }
+    }
+  }
+  var signedNow = () => $("#sign-block").textContent;
+  new MutationObserver(() => {
+    $("#btn-sign-link").hidden = !/^-----BEGIN BRC SIGNED MESSAGE-----/.test(signedNow());
+  }).observe($("#sign-block"), { childList: true, characterData: true, subtree: true });
+  $("#btn-sign-link").addEventListener("click", () => copyLink($("#btn-sign-link"), signedToLink(signedNow())));
+  $("#btn-share-qr").addEventListener("click", () => {
+    const box = $("#share-qr"), on = box.hidden;
+    box.hidden = !on;
+    $("#btn-share-qr").setAttribute("aria-expanded", String(on));
+    if (!on || !wallet) return;
+    const q = (0, import_qrcode_generator.default)(0, "M");
+    q.addData(shareLink(wallet.address), "Byte");
+    q.make();
+    const n = q.getModuleCount(), z = n + 8;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges" role="img" aria-label="QR code of your mailbox link"><rect width="${z}" height="${z}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  });
+  var THEMES = ["auto", "light", "dark"];
+  var THEME_SAY = { auto: "Theme: same as your device", light: "Theme: light", dark: "Theme: dark" };
+  var theme = "auto";
+  try {
+    const t = localStorage.getItem("brcworks:theme");
+    if (THEMES.includes(t)) theme = t;
+  } catch {
+  }
+  var darkDevice = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    document.documentElement.dataset.theme = theme === "auto" ? darkDevice.matches ? "dark" : "light" : theme;
+    const b = $("#theme");
+    b.dataset.t = theme;
+    b.title = THEME_SAY[theme];
+    b.setAttribute("aria-label", THEME_SAY[theme]);
+  }
+  darkDevice.addEventListener("change", applyTheme);
+  $("#theme").addEventListener("click", () => {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+    try {
+      theme === "auto" ? localStorage.removeItem("brcworks:theme") : localStorage.setItem("brcworks:theme", theme);
+    } catch {
+    }
+    applyTheme();
+  });
+  applyTheme();
+  renderPeople();
   if (EMBEDDED) {
     $("#frame-warning").hidden = false;
     $("#btn-load").title = "Turned off inside another page";

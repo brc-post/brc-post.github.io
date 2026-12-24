@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     page.click('[data-to="bob"]')
     page.fill("#seal-text", "Back up")
     page.click("#btn-seal")
-    sealed = page.locator("#seal-block").inner_text()
+    sealed = page.locator("#seal-block").text_content()
     assert sealed.startswith("-----BEGIN BRC SEALED NOTE-----") and not HAN.search(sealed)
     goto(page, "received")
     page.fill("#rx-text", sealed)

@@ -61,7 +61,7 @@ a { color: var(--brand-deep); }
 .wrap { width: min(100% - 2rem, 40rem); margin-inline: auto; }
 
 /* ---------- Top bar (shared look with BRC Vault and BRC Pulse) ---------- */
-.topbar { position: sticky; top: 0; z-index: 5; background: rgba(245, 246, 248, 0.82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--t-med) var(--ease); }
+.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--canvas) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--t-med) var(--ease); }
 .topbar.is-scrolled { border-bottom-color: var(--hairline); }
 .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; gap: 0.75rem; }
 .wordmark { font-size: 1.22rem; line-height: 1; letter-spacing: -0.066em; text-transform: uppercase; white-space: nowrap; color: var(--logo-ink); }
@@ -73,9 +73,9 @@ a { color: var(--brand-deep); }
 .family .wordmark { font-size: 0.82rem; color: inherit; }
 .family .cur { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(16, 19, 24, 0.08), 0 2px 8px rgba(16, 19, 24, 0.05); }
 .family .cur .wordmark { color: var(--logo-ink); }
-.family a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+.family a:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
 @media (max-width: 36rem) { .family a .wordmark { display: none; } .family a, .family .cur { padding: 0 8px; } }
-.topbar .lang-toggle { margin-left: auto; margin-right: 0.5rem; }
+.topbar .tb-btn { margin-left: auto; }
 .lang-toggle { display: inline-flex; align-items: center; justify-content: center; height: 2rem; min-width: 2.75rem; padding: 0 0.7rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font: 600 0.8rem/1 var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .lang-toggle:hover { color: var(--ink); border-color: var(--hairline-strong); }
 .lang-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -85,7 +85,7 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { letter-spa
 .status-pill .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--good-bright); box-shadow: 0 0 0 3px var(--good-tint); }
 @media (max-width: 30rem) { .status-pill .pill-word { display: none; } .status-pill { padding: 0 0.6rem; } }
 
-.test-banner { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--caution-tint); color: #5c3d06; font-size: 0.84rem; line-height: 1.45; }
+.test-banner { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--caution-tint); color: var(--caution); font-size: 0.84rem; line-height: 1.45; }
 .test-banner strong { font-weight: 600; }
 .frame-warning { margin: 0.9rem 0 0; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); background: var(--danger-tint); color: #7a2412; font-size: 0.84rem; line-height: 1.45; }
 .frame-warning strong { font-weight: 600; }
@@ -479,6 +479,29 @@ footer b { font-weight: 600; color: var(--ink-2); }
 .pm-card.anim-in .rows > div:nth-child(3) { animation-delay: 820ms; }
 .pm-card.anim-in .pm-note { animation-delay: 880ms; }
 
+/* 0.9.0: words letters, people, theme */
+.tb-btn { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; padding: 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--hairline-strong); color: var(--ink-2); cursor: pointer; }
+.tb-btn svg { width: 1.05rem; height: 1.05rem; } .tb-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.th-full { display: none; } #theme[data-t="light"] .th-half, #theme[data-t="dark"] .th-half { display: none; } #theme[data-t="light"] .th-full { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; } #theme[data-t="dark"] .th-full { display: block; r: 7px; }
+.who.two { margin-top: 0; } .who.two button { font-size: 0.88rem; padding: 0 0.5rem; line-height: 1.2; }
+.actions.first { margin-top: 0.9rem; } .more-block { margin-top: 0.9rem; } .more-block > summary { cursor: pointer; font-size: 0.88rem; font-weight: 500; color: var(--muted); } .more-block .block { margin-top: 0.7rem; }
+.two-steps { list-style: none; margin: 0; padding: 0; counter-reset: s; } .two-steps li { counter-increment: s; position: relative; padding: 1rem 0 1rem 2.6rem; border-top: 1px solid var(--hairline); } .two-steps li::before { content: counter(s); position: absolute; left: 0; top: 1rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 0.86rem; font-weight: 600; }
+.two-steps b { display: block; font-weight: 600; } .two-steps .share-url { max-height: 4.6em; overflow: hidden; color: var(--muted); } .two-steps .field-help { display: block; }
+.big-words { margin: 0.8rem 0 0; font-size: 1.35rem; line-height: 1.5; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; user-select: all; }
+.people { margin-top: 0.9rem; } .people[hidden], .keep[hidden] { display: none; } .people-h { font-size: 0.82rem; color: var(--muted); } .linkish { appearance: none; border: 0; background: none; padding: 0 0.3rem; font: inherit; color: var(--brand-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.people .chip { display: inline-flex; align-items: center; } .people .chip .idc { width: 1.15rem; height: 1.15rem; padding: 2px; border-radius: 5px; margin: 0 0.4rem 0 -0.3rem; vertical-align: -0.25rem; } .people .chip.del { border-color: var(--danger); color: var(--danger); }
+.keep { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 0.8rem; } .keep input { flex: 1 1 9rem; min-width: 0; height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 0.95rem; } .keep .field-help { margin: 0; }
+.share-qr { width: min(15rem, 100%); margin-top: 0.9rem; border-radius: 12px; overflow: hidden; } .share-qr svg { display: block; width: 100%; height: auto; }
+#wl-words { font-size: 1.1rem; } #wl-text { margin-top: 0.4rem; font-size: 1.05rem; }
+:root[data-theme="dark"] {
+  --canvas: #0f1115; --surface: #171a20; --sunken: #1d2128; --ink: #eef0f4; --ink-2: #c0c5ce; --muted: #979eaa; --hairline: #252a33; --hairline-strong: #363d49; --logo-ink: #e8eaee;
+  --brand: #7d7aff; --brand-deep: #a09eff; --brand-tint: #23234a; --good: #34c495; --good-bright: #34c495; --good-tint: #10281f; --danger: #f2735e; --danger-tint: #321612; --caution: #e5a845; --caution-tint: #2b2211;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 14px 34px -14px rgba(0,0,0,.55); --shadow-lift: 0 2px 4px rgba(0,0,0,.4), 0 16px 32px -12px rgba(0,0,0,.6); color-scheme: dark;
+}
+:root[data-theme="dark"] .btn-primary { background: var(--ink); color: #101318; } :root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #fff; }
+:root[data-theme="dark"] .btn[data-copied] { background: var(--good-tint); border-color: var(--good); color: var(--good); }
+
+@media (max-width: 22rem) { .topbar .wrap { gap: 0.4rem; } .family a, .family .cur { padding: 0 6px; } .lang-toggle { padding: 0 0.5rem; min-width: 0; } .status-pill { padding: 0 0.5rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
@@ -492,6 +515,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer" aria-label="Open BRC Vault, offline wallet backups"><svg viewBox="307.6 90 1316 1316" aria-hidden="true">/*__VAULT_MARK__*/</svg><span class="wordmark"><span class="wm-light">BRC</span><span class="wm-bold">Vault</span></span></a>
         <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer" aria-label="Open BRC Pulse, the live network dashboard"><svg aria-hidden="true" viewBox="307.6 90 1316 1316"><defs><mask id="pvd" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000"><rect width="2000" height="2000" fill="#fff"/><circle cx="1272.4" cy="800" r="148" fill="#000"/></mask><mask id="pvf" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000"><rect width="2000" height="2000" fill="#fff"/><path d="M830.0 470.0 L980.0 1135.0 L1100.0 800.0" fill="none" stroke="#000" stroke-width="192" stroke-miterlimit="6"/></mask></defs><g mask="url(#pvf)"><path d="M965.6 143.9H1371A198.7 198.7 0 0 1 1569.7 342.6V1153.4A198.7 198.7 0 0 1 1371 1352.1H560.2A198.7 198.7 0 0 1 361.5 1153.4V342.6A198.7 198.7 0 0 1 560.2 143.9Z" fill="none" stroke="#5956FD" stroke-width="107.8"/></g><g mask="url(#pvd)" fill="none" stroke-miterlimit="6"><path d="M544.8 800.0 L720.0 800.0 L830.0 470.0 L980.0 1135.0 L1100.0 800.0 L1215.0 800.0" stroke="#111114" stroke-width="124"/><path d="M544.8 769.0 L697.7 769.0 L835.8 354.7 L986.8 1024.2 L1078.2 769.0 L1215.0 769.0" stroke="#3a3a3a" stroke-width="62.0"/></g><circle cx="1272.4" cy="800" r="114" fill="#5956FD"/></svg><span class="wordmark"><span class="wm-light">BRC</span><span class="wm-bold">Pulse</span></span></a>
       </nav>
+      <button type="button" class="tb-btn" id="theme" aria-label="Theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path class="th-half" d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/><circle class="th-full" cx="10" cy="10" r="4" fill="currentColor"/></svg></button>
       <button type="button" class="lang-toggle" data-lang-toggle lang="zh-CN" aria-label="切换到中文" title="中文（简体）">中文</button>
       <span class="status-pill" role="status" title="This page sends nothing about you anywhere. Its only connection is fetching the public drand time beacon when you postmark a file; drand's servers see your IP address, like any website."><span class="dot" aria-hidden="true"></span><span>Private<span class="pill-word">, works offline</span></span></span>
     </div>
@@ -621,7 +645,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
             <div><h3 id="sign-out-title">Signed</h3><p id="sign-out-sub">Share this whole block. Anyone can check it.</p></div>
           </div>
           <pre class="block" id="sign-block"></pre>
-          <div class="actions"><button class="btn btn-primary" type="button" data-copy="sign-block" id="btn-sign-copy"><span class="lbl">Copy the signed message</span></button><a class="btn btn-secondary" id="sign-pulse" href="https://pb-hash.github.io/brc-pulse/#stamp" target="_blank" rel="noopener noreferrer" hidden>Check it on BRC Pulse</a><button class="btn btn-secondary" type="button" id="btn-sign-another">Sign another message</button></div>
+          <div class="actions"><button class="btn btn-primary" type="button" data-copy="sign-block" id="btn-sign-copy"><span class="lbl">Copy the signed message</span></button><button class="btn btn-secondary" type="button" id="btn-sign-link" hidden><span class="lbl">Copy as a link</span></button><a class="btn btn-secondary" id="sign-pulse" href="https://pb-hash.github.io/brc-pulse/#stamp" target="_blank" rel="noopener noreferrer" hidden>Check it on BRC Pulse</a><button class="btn btn-secondary" type="button" id="btn-sign-another">Sign another message</button></div>
         </div>
       </div>
       <details class="how">
@@ -644,8 +668,11 @@ footer b { font-weight: 600; color: var(--ink-2); }
     <section class="screen" id="p-seal" data-screen="seal" hidden>
       <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span><button type="button" class="wallet-mini" data-wallet aria-haspopup="dialog"><span class="idc empty" data-idc aria-hidden="true"></span><span class="wm-name" data-wallet-short>No key</span></button></div>
       <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/><circle cx="12" cy="14" r="2.3" fill="currentColor" stroke="none"/></svg></span><h2 tabindex="-1">Seal a letter</h2></div>
-      <p class="lede"><strong>Only the person you choose can open it.</strong> You can post a sealed letter anywhere, even a public channel. Only the mailbox you seal it to can open it.</p>
+      <p class="lede"><strong>Only the person you choose can open it.</strong> You can send a sealed letter any way you like, even in a public channel.</p>
       <div class="card">
+        <div class="who two" id="seal-mode" role="group" aria-label="Who is it for?"><button type="button" data-mode="mailbox" aria-pressed="true">To a mailbox</button><button type="button" data-mode="words" aria-pressed="false">To anyone, with secret words</button></div>
+        <p class="field-help" id="seal-mode-help" hidden>They don't need a mailbox, an app or an account. You send a link, and tell them five secret words another way, like on the phone.</p>
+        <div id="seal-to-part">
         <label class="field"><span>Seal to</span><textarea id="seal-to" class="mono-input to-box" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste their mailbox link"></textarea></label>
         <p class="seal-who" id="seal-to-who" hidden><span class="idc" aria-hidden="true"></span><span class="who-text mono"></span></p>
         <label class="check" id="seal-mbx-ok-wrap" hidden><input type="checkbox" id="seal-mbx-ok"><span>They gave me this as their <strong>BRC Post mailbox</strong>. (A coin address looks exactly the same, but a letter sealed to one can never be opened.)</span></label>
@@ -653,6 +680,9 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <p class="msg" id="seal-to-note" role="status" aria-live="polite"></p>
         <label class="check" id="seal-link-ok-wrap" hidden><input type="checkbox" id="seal-link-ok"><span>I checked this link on <strong>BRC Pulse → Check it</strong>, and it says the coin address made it. (An unchecked link could send this letter to someone pretending to be them.)</span></label>
         <div class="chips" id="seal-quick" hidden><button type="button" class="chip" data-to="alice">Alice's address</button><button type="button" class="chip" data-to="bob">Bob's address</button></div>
+        <div class="people" id="people" hidden><span class="people-h">People you know <button type="button" class="linkish" id="people-edit">Edit</button></span><div class="chips" id="people-list"></div></div>
+        <form class="keep" id="keep" autocomplete="off" hidden><input id="keep-name" type="text" maxlength="30" placeholder="Their name" aria-label="Their name"><button type="submit" class="btn btn-secondary btn-small">Remember them</button><span class="field-help">On this device only.</span></form>
+        </div>
         <label class="field"><span>Letter <span class="count" id="seal-count"></span></span><textarea id="seal-text" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Hi, I saw your address found a lot of blocks today. Would you consider…"></textarea></label>
         <label class="check" id="seal-sign-wrap" aria-disabled="true"><input type="checkbox" id="seal-sign" disabled><span id="seal-sign-label">Sign it so they know it's from me. Open your mailbox to use this.</span></label>
         <div class="actions"><button class="btn btn-primary btn-block" id="btn-seal" type="button">Seal the letter</button></div>
@@ -661,11 +691,24 @@ footer b { font-weight: 600; color: var(--ink-2); }
         <div class="out" id="seal-out" hidden>
           <div class="done-head">
             <span class="done-art" aria-hidden="true"><svg class="mini-mark" viewBox="307.6 90 1316 1316"><path class="draw draw-1" pathLength="1" d="M965.6 143.9H1371A198.7 198.7 0 0 1 1569.7 342.6V1153.4A198.7 198.7 0 0 1 1371 1352.1H560.2A198.7 198.7 0 0 1 361.5 1153.4V342.6A198.7 198.7 0 0 1 560.2 143.9Z" fill="none" stroke="currentColor" stroke-width="120"/><path class="draw draw-2" pathLength="1" d="M544.8 430.0L965.6 790.0L1386.4 430.0" fill="none" stroke="currentColor" stroke-width="120" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="965.6" cy="820.0" r="190.0"/></svg></span>
-            <div><h3 id="seal-out-title">Sealed.</h3><p>Send this whole block. Only they can open it.</p></div>
+            <div><h3 id="seal-out-title">Sealed.</h3><p>Send it any way you like. Only they can open it.</p></div>
           </div>
+          <div class="actions first"><button class="btn btn-primary" type="button" id="btn-seal-link"><span class="lbl">Copy as a link</span></button><button class="btn btn-secondary" type="button" id="btn-seal-send" hidden>Send…</button></div>
+          <p class="field-help">The link opens BRC Post with the letter already in it. Everything after the # stays in their browser: no server ever receives it.</p>
+          <details class="more-block"><summary>Or copy it as a block of text</summary>
           <pre class="block" id="seal-block"></pre>
           <p class="msg" id="seal-len" data-tone="info"></p>
-          <div class="actions"><button class="btn btn-primary" type="button" data-copy="seal-block"><span class="lbl">Copy the sealed letter</span></button><button class="btn btn-secondary" type="button" id="btn-seal-send" hidden>Send…</button></div>
+          <div class="actions"><button class="btn btn-secondary" type="button" data-copy="seal-block"><span class="lbl">Copy the sealed letter</span></button></div>
+          </details>
+        </div>
+        <div class="out" id="words-out" hidden>
+          <div class="done-head"><div><h3>Locked. Two things to send.</h3><p>Send them separately, so nobody who sees one has the other.</p></div></div>
+          <ol class="two-steps">
+            <li><b>Send this link</b><span class="field-help">In a text, email or chat. On its own it opens nothing.</span><p class="share-url mono" id="words-link"></p><div class="actions"><button class="btn btn-primary" type="button" id="btn-words-link"><span class="lbl">Copy the link</span></button><button class="btn btn-secondary" type="button" id="btn-words-send" hidden>Send…</button></div></li>
+            <li><b>Tell them these five words</b><span class="field-help">Say them on the phone or in person, in this order.</span><p class="big-words words" id="words-show"></p><div class="actions"><button class="btn btn-secondary btn-small" type="button" data-copy="words-show"><span class="lbl">Copy the words</span></button></div></li>
+          </ol>
+          <p class="field-help">BRC Post keeps neither one. If the words are lost, nobody can open the letter, so make a new one. The link works for as long as someone has it.</p>
+          <div class="actions"><button class="btn btn-secondary btn-small" type="button" id="btn-words-again">Write another</button></div>
         </div>
       </div>
       <details class="how">
@@ -830,6 +873,28 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <!-- ================= OPEN ================= -->
+    <section class="screen" id="p-words" data-screen="words" hidden>
+      <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span></div>
+      <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></span><h2 tabindex="-1">Someone sent you a private letter</h2></div>
+      <p class="lede" id="wl-lede">Type the five secret words they told you. If you don't have them, ask the person who sent the link.</p>
+      <div class="card">
+        <form id="wl-form" autocomplete="off">
+          <label class="field"><span>Secret words</span><input id="wl-words" type="text" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="five words, with spaces"></label>
+          <div class="actions"><button class="btn btn-primary btn-block" id="btn-wl-open" type="submit">Open the letter</button></div>
+        </form>
+        <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
+        <div id="wl-out" hidden>
+          <div class="done-head"><div><h3 id="wl-title">Opened</h3><p id="wl-sub">Only someone with the link and the words can read this. BRC Post can't tell you who wrote it.</p></div></div>
+          <div class="message-box" id="wl-text"></div>
+          <div class="actions"><button class="btn btn-secondary" type="button" data-copy="wl-text"><span class="lbl">Copy</span></button><button class="btn btn-secondary" type="button" id="btn-wl-hide">Hide it</button></div>
+        </div>
+      </div>
+      <details class="how">
+        <summary>Is this safe?</summary>
+        <div class="how-body"><p>The letter was locked on the sender's device and is opened on yours. It travels in the part of the link after the #, which browsers never send to a server, so nobody in between has a copy, and neither does BRC Post.</p><p>The words are turned into a key with scrypt, which makes every guess slow, and the letter is encrypted with XChaCha20-Poly1305.</p><p>BRC Post will never ask you for a wallet's recovery words or a private key. If a letter asks for those, don't answer it.</p></div>
+      </details>
+    </section>
+
     <section class="screen" id="p-open" data-screen="open" hidden>
       <div class="screen-head"><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="spacer"></span><button type="button" class="wallet-mini" data-wallet aria-haspopup="dialog"><span class="idc empty" data-idc aria-hidden="true"></span><span class="wm-name" data-wallet-short>No key</span></button></div>
       <div class="screen-title"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="m3.5 11 8.5 6 8.5-6"/></svg></span><h2 tabindex="-1">Open a letter</h2></div>
@@ -946,7 +1011,8 @@ footer b { font-weight: 600; color: var(--ink-2); }
           <div class="share-box" id="share-box">
             <p class="share-title"><strong>Your mailbox link</strong>Share it anywhere. Whoever opens it can write you a letter that only you can open.</p>
             <p class="share-url mono" id="share-url"></p>
-            <div class="actions"><button class="btn btn-primary" type="button" id="btn-share"><span class="lbl">Share my link</span></button><button class="btn btn-secondary" type="button" data-copy="share-url"><span class="lbl">Copy link</span></button></div>
+            <div class="actions"><button class="btn btn-primary" type="button" id="btn-share"><span class="lbl">Share my link</span></button><button class="btn btn-secondary" type="button" data-copy="share-url"><span class="lbl">Copy link</span></button><button class="btn btn-secondary" type="button" id="btn-share-qr" aria-expanded="false">QR code</button></div>
+            <div class="share-qr" id="share-qr" hidden></div>
           </div>
           <p class="msg" id="backup-msg" role="status" aria-live="polite"></p>
           <div class="wallet-actions" id="wallet-actions">

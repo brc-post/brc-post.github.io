@@ -33,6 +33,7 @@ const notices = [
   ['@noble/hashes', 'node_modules/@noble/hashes/LICENSE'],
   ['@scure/bip39', 'node_modules/@scure/bip39/LICENSE'],
   ['@scure/base', 'node_modules/@scure/base/LICENSE'],
+  ['qrcode-generator', 'node_modules/qrcode-generator/qrcode.js'],
 ].map(([name, path]) => ` * ${name} (MIT) — ${firstLine(path) || 'see project license'}`).join('\n')
   + `
  *
