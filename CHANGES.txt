@@ -4,6 +4,53 @@ Version numbers: last number for fixes and wording, middle number for new
 features, first number for changes to file formats or the security model.
 Test builds carry "-test.N" and are never published.
 
+BRC Mail 0.4.0 (Dec 24, 2026)
+  Payments
+  - Ask for BRC can be answered with the payment itself: paste its link from
+    BRC Pulse, and the other side checks it in one tap. "Has it arrived?" opens
+    Pulse, which watches for that amount. Mark as paid or arrived. Mail still
+    never touches coins.
+  - Links from BRC Post and BRC Pulse show as cards. A letter sealed in Post
+    opens inside Mail, and a signed message says if it is genuine.
+  Writing
+  - Letters for someone without a mailbox: a link and five secret words.
+  - Shared lists that everyone in a chat can tick. Invitations with Going,
+    Maybe or Can't go, a "Coming up" list, and a file for any calendar.
+  - Notes to myself, on your own devices only. Saved replies. Drafts follow you
+    between your devices.
+  - Forward to several people at once, each in their own chat.
+  - Remind me if nobody answers. "Waiting to go" lists messages with a time.
+  Finding and tidying
+  - Swipe a conversation: left to archive, right for unread. Hold it to choose
+    several. Select several messages to copy, forward, star or delete.
+  - Pin a message. Unread, photos, links, files and more as search filters.
+    Photos, files and links of a chat in one place. Private notes about people.
+  - Ctrl+K goes to a person, group or folder. Print a letter. Labels can be
+    renamed or removed. Long messages fold.
+  Groups
+  - @names reach someone even in a muted group. Mute for a time.
+  - Hand a group to someone else: they are asked first.
+  Looks and access
+  - In Spanish too, next to English and Chinese.
+  - Open with your face, finger or device code. The password still works.
+  - Text in four sizes. Screen readers hear new messages.
+  - A voice message plays on when another arrives, at the speed you choose.
+  - Backup reminder, and Share to other apps.
+  Fixed
+  - A long link pushed Send off the screen on phones.
+  - A message set to go later was dated tomorrow in the chat list.
+  - Menus could open behind a phone's keyboard.
+  - Send no longer picks a whole group by itself when a name was half typed.
+  The relay is unchanged. People on 0.3.0 can write with you as before: an
+  invitation reaches them as a question, a list as text. Handing a group over
+  needs everyone in it on 0.4.0.
+
+BRC Post 0.11.0 (Dec 24, 2026)
+  - BRC Mail is in the switcher and at the foot of the page.
+  - A sealed letter or signed message has "Send with BRC Mail".
+  - The help on keys says how Mail differs: it uses a new key for every message.
+  - The language file it shares with the other tools can hold more languages.
+
 BRC Mail 0.3.0 (Dec 24, 2026)
   - Chats go up: you write at the top, the newest message is right under it and
     older ones move down. Settings, Look, turns it back round.

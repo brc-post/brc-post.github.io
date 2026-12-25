@@ -13,12 +13,18 @@ whose safety depends on it.
 What it does
 ------------
 Letters with subject, several people, copies and hidden copies, answers to one
-or all, forwarding, drafts, undo, send later, signature. Chats and groups up to
-25, answers, reactions, edit, take back, read and typing marks, photos, files up
-to 10 MB, voice messages, questions with answers, disappearing messages, asking
-for BRC, introducing someone. Requests from strangers, blocking, @names, six
-spoken words to check someone is real. Search, labels, stars, reminders, archive,
-bin. Up to 5 devices, backup, dark, Chinese, home-screen app, notifications.
+or all, forwarding (also to several people, each on their own), drafts that
+follow between devices, undo, send later, signature, print. Chats and groups up
+to 25, @names, answers, reactions, edit, take back, pin, read and typing marks,
+photos, files up to 10 MB, voice messages, questions, invitations with a
+calendar file, shared lists, disappearing messages, introducing someone, notes
+to yourself, saved replies. Asking for BRC and answering with the payment, which
+BRC Pulse checks. Letters for someone without a mailbox, opened with five words.
+Requests from strangers, blocking, six spoken words to check someone is real.
+Search with filters, labels, stars, reminders (also "if nobody answers"),
+archive, bin, swiping, Ctrl+K. Up to 5 devices, backup, dark, four text sizes,
+English, Spanish and Chinese, home-screen app, notifications, opening with face,
+finger or device code.
 
 How it works
 ------------
@@ -45,6 +51,25 @@ Stamp       A stranger's computer does some Sandglass work, BrowserCoin's own
             hashes: light 1,000, standard 4,000, strong 20,000. One hash took
             11 ms on one core here. The relay checks it, and so does the reader.
 On disk     Every entry and entry name is locked with a key from the mailbox.
+Passkey     Opening with a face or finger: the device's passkey makes a secret
+            (WebAuthn PRF) that locks a copy of the mailbox key on that device.
+            No server is asked, and the password keeps working.
+Links       Links from Post and Pulse are read here (src/mail/links.js) and never
+            fetched. Mail can't see the chain: checking a payment opens Pulse.
+
+What 0.4.0 added to the messages
+--------------------------------
+All of it travels inside the same locked messages; the relay is the same. A
+version that doesn't know a kind ignores it.
+  pin       pin or unpin a message          li   tick, add or remove on a list
+  go, ga    ask someone to look after a     adm  in the group's list: who looks
+            group, and their yes or no           after it from now on
+  ev, li    on a message: an invitation     mn   on a message: who is named
+            (also sent as a question) or         in it with @
+            a list (also sent as text)      fv   on a profile message: what this
+                                                 version understands
+A group moves only if its owner asks, the other says yes within a week, and
+everyone in it has a version that understands it.
 
 What it does not protect against
 --------------------------------
@@ -60,7 +85,10 @@ Not done yet
 ------------
 BRC as postage (vouchers settled in batches, as in the capacity spec) needs a
 wallet that can sign; Mail never touches coin keys. Several relays per mailbox
-at once. Calls. Email to and from ordinary addresses.
+at once. Calls. Email to and from ordinary addresses. Photos sent from one of
+your devices don't show on your others: fetching them would show the relay one
+more address near the other person's mailbox. The Spanish text has not been read
+by a native speaker yet.
 
 Turning it on
 -------------

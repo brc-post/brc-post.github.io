@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- No network access at all: this page cannot load or send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ZLqRQX93JzvQUUXfnctrF0kgyCfRkRacwNtC+mjWtA='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YXB4fqCH+kCVpPk851sG6kejt/KqgQV/4sJh6AHgt0c='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.drand.sh https://api2.drand.sh https://api3.drand.sh https://drand.cloudflare.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -960,7 +960,7 @@ footer b { font-weight: 600; color: var(--ink-2); }
     </section>
 
     <footer>
-      <p>BRC Post <span id="app-version">0.10.2</span>, build <span class="mono">f192ea45</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
+      <p>BRC Post <span id="app-version">0.11.0</span>, build <span class="mono">6170787e</span>. Works offline. Nothing about you or your files is ever sent; the only thing it fetches is the public drand time beacon, when you postmark a file (drand's servers see your IP address, like any website).</p>
       <p><b>BRC Works:</b> <a href="https://pb-hash.github.io/brc-vault/" target="_blank" rel="noopener noreferrer">Vault keeps it</a> · <span aria-current="page">Post seals it</span> · <a href="https://pb-hash.github.io/brc-pulse/" target="_blank" rel="noopener noreferrer">Pulse checks it</a> · <a href="https://brc-post.github.io/mail/" target="_blank" rel="noopener noreferrer">Mail delivers it</a></p>
       <p><b>The BRC Works rule:</b> only BRC Vault ever asks for a key that holds coins, and only to back it up on your device. If anything else asks for your key, it isn't us.</p>
       <p>Independent tools by <a href="https://github.com/pb-hash" target="_blank" rel="noopener noreferrer">pb-hash</a>. Not part of the official BrowserCoin project.</p>
@@ -12898,27 +12898,34 @@ Mailbox signature: ${bytesToHex3(sig)}`;
   var LETTER = /[A-Za-z]/;
   var KEY = "brcworks:lang";
   var norm = (s) => s.replace(/\s+/g, " ").trim();
-  function createI18n({ dict } = {}) {
+  function createI18n({ dict, more = {} } = {}) {
+    const BOOKS = {}, dicts = { zh: dict, ...more }, TAG = { en: "en", zh: "zh-CN" };
     const C2 = typeof window !== "undefined" && typeof window.__brcI18nCollect === "function" ? window.__brcI18nCollect : null;
-    const T = new Map(Object.entries(dict.t || {}));
-    const R = /* @__PURE__ */ new Map();
-    for (const [en, zh] of T) if (!R.has(zh)) R.set(zh, en);
-    const P2 = (dict.p || []).map(([src, zh]) => {
-      const parts = src.split(/(%[NR]?\d)/);
-      let re = "^", lit = "";
-      const order = [];
-      for (const part of parts) {
-        const m = /^%([NR]?\d)$/.exec(part);
-        if (m) {
-          re += m[1][0] === "N" ? "(-?\\d[\\d,.]*)" : "([\\s\\S]*?)";
-          order.push(m[1]);
-        } else {
-          re += part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          if (part.length > lit.length) lit = part;
+    function book(l) {
+      if (BOOKS[l]) return BOOKS[l];
+      const dict2 = dicts[l];
+      const T2 = new Map(Object.entries(dict2.t || {}));
+      const R2 = /* @__PURE__ */ new Map();
+      for (const [en, zh] of T2) if (!R2.has(zh)) R2.set(zh, en);
+      const P3 = (dict2.p || []).map(([src, zh]) => {
+        const parts = src.split(/(%[NR]?\d)/);
+        let re = "^", lit = "";
+        const order = [];
+        for (const part of parts) {
+          const m = /^%([NR]?\d)$/.exec(part);
+          if (m) {
+            re += m[1][0] === "N" ? "(-?\\d[\\d,.]*)" : "([\\s\\S]*?)";
+            order.push(m[1]);
+          } else {
+            re += part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            if (part.length > lit.length) lit = part;
+          }
         }
-      }
-      return { re: new RegExp(re + "$"), zh, order, lit };
-    });
+        return { re: new RegExp(re + "$"), zh, order, lit };
+      });
+      return BOOKS[l] = { T: T2, R: R2, P: P3 };
+    }
+    let { T, R, P: P2 } = book("zh");
     let lang = "en";
     const orig = /* @__PURE__ */ new WeakMap();
     const mine = /* @__PURE__ */ new WeakMap();
@@ -12964,7 +12971,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     }
     function doText(node) {
       const cur = node.data;
-      if (lang === "zh") {
+      if (lang !== "en") {
         if (mine.get(node) === cur) return;
         const zh = lookup(cur);
         if (zh == null) return;
@@ -13009,7 +13016,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         if (!same) {
           tplMade.delete(el2);
           tplKids.delete(el2);
-        } else if (lang === "zh") return true;
+        } else if (lang !== "en") return true;
         else {
           el2.replaceChildren(...tplKids.get(el2));
           tplMade.delete(el2);
@@ -13017,7 +13024,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
           return false;
         }
       }
-      if (lang !== "zh") {
+      if (lang === "en") {
         if (C2) {
           const c = sentence(el2);
           if (c) {
@@ -13061,7 +13068,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         if (!el2.hasAttribute(a)) continue;
         const v = el2.getAttribute(a);
         let store = attrOrig.get(el2);
-        if (lang === "zh") {
+        if (lang !== "en") {
           if (store && store[a] && store[a].zh === v) continue;
           const zh = lookup(v);
           if (zh == null) continue;
@@ -13079,7 +13086,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         }
       }
       if (el2.tagName === "INPUT" && (el2.type === "button" || el2.type === "submit") && el2.value) {
-        const zh = lang === "zh" ? lookup(el2.value) : back(el2.value);
+        const zh = lang !== "en" ? lookup(el2.value) : back(el2.value);
         if (zh != null) el2.value = zh;
       }
     }
@@ -13152,7 +13159,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     let titleEn = document.title, lastTitle = document.title, hasZh = false;
     function title() {
       if (document.title !== lastTitle) titleEn = document.title;
-      const t = lang === "zh" ? lookup(titleEn) ?? titleEn : titleEn;
+      const t = lang !== "en" ? lookup(titleEn) ?? titleEn : titleEn;
       if (document.title !== t) document.title = t;
       lastTitle = document.title;
     }
@@ -13163,11 +13170,23 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         b.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "\u5207\u6362\u5230\u4E2D\u6587");
         b.title = lang === "zh" ? "English" : "\u4E2D\u6587\uFF08\u7B80\u4F53\uFF09";
       }
+      for (const b of document.querySelectorAll("[data-lang-set]")) b.hidden = b.dataset.langSet === lang;
     }
     function set(next, { save = true } = {}) {
-      lang = next === "zh" ? "zh" : "en";
-      if (lang === "zh") hasZh = true;
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      next = dicts[next] ? next : "en";
+      if (lang !== "en" && next !== "en" && next !== lang) {
+        lang = "en";
+        run(() => {
+          walk(document.body);
+          title();
+        });
+      }
+      lang = next;
+      if (lang !== "en") {
+        hasZh = true;
+        ({ T, R, P: P2 } = book(lang));
+      }
+      document.documentElement.lang = TAG[lang] || lang;
       document.documentElement.dataset.lang = lang;
       if (save) {
         try {
@@ -13190,16 +13209,17 @@ Mailbox signature: ${bytesToHex3(sig)}`;
     function initial() {
       try {
         const q = new URLSearchParams(location.search).get("lang");
-        if (q === "zh" || q === "en") return q;
+        if (q === "en" || Object.hasOwn(dicts, q)) return q;
       } catch {
       }
       try {
         const s = localStorage.getItem(KEY);
-        if (s === "zh" || s === "en") return s;
+        if (s === "en" || Object.hasOwn(dicts, s)) return s;
       } catch {
       }
       const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-      return /^zh\b/i.test(langs[0] || "") ? "zh" : "en";
+      const own = String(langs[0] || "").slice(0, 3).toLowerCase().replace(/[^a-z]/g, "");
+      return Object.hasOwn(dicts, own) ? own : "en";
     }
     const listeners = [];
     function start() {
@@ -13211,9 +13231,14 @@ Mailbox signature: ${bytesToHex3(sig)}`;
           e.preventDefault();
           set(lang === "zh" ? "en" : "zh");
         }
+        const c = e.target.closest && e.target.closest("[data-lang-set]");
+        if (c) {
+          e.preventDefault();
+          set(c.dataset.langSet);
+        }
       });
       const first = initial();
-      if (first === "zh") set("zh", { save: false });
+      if (first !== "en") set(first, { save: false });
       else {
         paintToggle();
         if (C2) run(() => walk(document.body));
@@ -13226,7 +13251,7 @@ Mailbox signature: ${bytesToHex3(sig)}`;
         return lang;
       },
       /** Translate a phrase for code that shows text outside the page (alerts, share sheets). */
-      t: (s) => lang === "zh" ? lookup(s) ?? s : s,
+      t: (s) => lang !== "en" ? lookup(s) ?? s : s,
       onChange: (fn) => listeners.push(fn)
     };
   }

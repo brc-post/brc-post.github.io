@@ -1,6 +1,6 @@
 {
   "name": "brc-post",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "description": "Sign, verify and seal messages with BrowserCoin addresses. Offline.",
   "scripts": {
     "build": "node build.mjs",
@@ -27,6 +27,6 @@
     "ws": "8.18.3"
   },
   "private": true,
-  "mailVersion": "0.3.0",
+  "mailVersion": "0.4.0",
   "mailTile": true
 }
