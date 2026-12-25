@@ -785,7 +785,10 @@
 "you": "你",
 "Has it arrived?": "到账了吗？",
 "{0} and wait there until it finds your payment.": "{0}，在那里等它找到你的付款。",
-"Tap “See this payment”, copy its link, and paste it here.": "点“查看这笔付款”，复制它的链接，粘贴到这里。"
+"Tap “See this payment”, copy its link, and paste it here.": "点“查看这笔付款”，复制它的链接，粘贴到这里。",
+"said yes after more than a week. Ask again if you still want to.": "过了一周多才同意。如果仍有需要，请重新询问。",
+"That is a group. Tap its name to add everyone in it.": "这是一个群。点它的名字可以加入群里所有人。",
+"You finished this letter on another device. What you wrote here is in Drafts.": "你已在另一台设备上完成这封信。你在这里写的内容在草稿里。"
 },
 "p": [
 [
@@ -811,6 +814,8 @@
 ["%N1 selected", "已选 %N1 个"],
 ["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
 ["Word %N1 isn't one BRC Post uses. Check its spelling.", "第 %N1 个单词不在 BRC Post 的词表里。请检查拼写。"],
-["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "第 %1 个词不在助记词列表中。请对照纸上的内容检查拼写。"]
+["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "第 %1 个词不在助记词列表中。请对照纸上的内容检查拼写。"],
+["Everyone in this group (%N1)", "这个群里的所有人（%N1 人）"],
+["%N1 added from", "已加入 %N1 人，来自"]
 ]
 }

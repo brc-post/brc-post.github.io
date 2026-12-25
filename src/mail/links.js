@@ -45,5 +45,8 @@ export const openSealed = (code, wallet) => openNote(linkToSealed(code), wallet)
 /** Something pasted by a person that should be a payment link. A bare "123456 7" is not enough: people mistype. */
 export function readPayLink(text) { const m = /#block=([1-9]\d{0,8})&p=([1-9]\d{0,4})/.exec(String(text)); return m && /pb-hash\.github\.io\/brc-pulse\//.test(text) ? { k: 'pay', h: Number(m[1]), p: Number(m[2]) } : null; }
 /** Pulse watching for what was asked: it says by itself when the payment is in the chain. */
-export const wantUrl = (q, ts) => `${PULSE}#my=${q.a}&want=${q.v}&since=${Math.floor(ts / 1000)}${q.n ? `&for=${encodeURIComponent(q.n.slice(0, 40))}` : ''}`;
+export const wantUrl = (q, ts) => {
+  const n = [...String(q.n || '')].slice(0, 40).join('').replace(/\p{Surrogate}/gu, ''); // half an emoji can't go in a link
+  return `${PULSE}#my=${q.a}&want=${q.v}&since=${Math.floor(ts / 1000)}${n ? `&for=${encodeURIComponent(n)}` : ''}`;
+};
 export const payUrl = (l, ask) => `${PULSE}#block=${l.h}&p=${l.p}${ask ? `&to=${ask.a}&amt=${ask.v}` : ''}`;

@@ -59,7 +59,7 @@ function compose(d = {}) {
   flushDraft(); closeSheets();
   const id = d.id || `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   S.compose = { to: [], cc: [], bcc: [], su: '', x: sign(), files: [], th: null, re: null, ...structuredClone(d), id };
-  S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]); S.conv = null; S.page = null; paneKey = ''; draw();
+  S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]); S.compose.shared = JSON.stringify([S.compose.su, S.compose.x]); S.conv = null; S.page = null; paneKey = ''; draw();
   const p = $('#pane'), t = $('textarea', p); t.selectionStart = t.selectionEnd = 0; (S.compose.to.length ? t : $('.to input', p)).focus(); t.scrollTop = 0;
 }
 let dTimer = null;
@@ -67,22 +67,22 @@ function keepDraft(now = false) {
   const c = S.compose; if (!c || c.done) return;
   clearTimeout(dTimer);
   const go = () => {
-    const { start, done, ...d } = c;
+    const { start, done, shared, ...d } = c;
     if (JSON.stringify([c.su, c.x, c.to]) === start && !c.files.length && !M.drafts.has(c.id)) return;
     if (!c.to.length && !c.su.trim() && !c.x.trim() && !c.files.length) { if (M.drafts.has(c.id)) M.dropDraft(c.id); } else M.saveDraft(structuredClone(d));
   };
-  if (now) { go(); M.shareDraft(c.id); } else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
+  if (now) { go(); M.shareDraft(c.id); c.shared = JSON.stringify([c.su, c.x]); } else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
 }
 /** One line of people: To, Copy or Hidden. */
 function peopleLine(label, key, c, onChange) {
   const inp = el('input', { type: 'text', 'aria-label': label, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: key === 'to' ? 'Name, @name, address or link' : null }), sug = el('div', { class: 'sug', hidden: true, role: 'listbox' }), box = el('div', { class: 'to' });
   let sel = 0, opts = [], busy = false; const taken = () => [...c.to, ...c.cc, ...c.bcc];
-  const addAll = (g) => { inp.value = ''; for (const a of M.members(g)) if (!taken().includes(a)) c[key].push(a); paint(); onChange(); inp.focus(); };
+  const addAll = (g) => { inp.value = ''; const more = M.members(g).filter((a) => !taken().includes(a)); c[key].push(...more); paint(); onChange(); inp.focus(); toast(el('span', {}, `${more.length} added from`, ' ', own(g.name))); };
   const add = (a) => { inp.value = ''; if (a === M.me) toast('That is your own mailbox.'); else if (!taken().includes(a)) c[key].push(a); paint(); onChange(); inp.focus(); };
   const direct = () => /^@\w|[0-9a-f]{64}/i.test(inp.value.trim());
-  const resolve = async () => {
+  const resolve = async (sending = false) => {
     const t = inp.value.trim(); if (!t || busy) return;
-    if (opts.length && !direct()) { const o = opts[Math.min(sel, opts.length - 1)]; if (o.g) addAll(o.g); else add(o.a); return; }
+    if (opts.length && !direct()) { const o = opts[Math.min(sel, opts.length - 1)]; if (!o.g) add(o.a); else if (!sending) addAll(o.g); else { toast('That is a group. Tap its name to add everyone in it.'); inp.focus(); suggest(); } return; }
     busy = true; inp.disabled = true;
     try {
       const f = await M.find(t), p = await M.lookup(f.a); if (!(await sureOf(f, f.nm || p.nm))) { inp.disabled = false; return; }
@@ -96,7 +96,7 @@ function peopleLine(label, key, c, onChange) {
     // A group's name stands for everyone in it.
     if (t) for (const g of M.groups()) if (!g.left && !g.invited && g.name.toLowerCase().includes(t) && M.members(g).some((a) => !taken().includes(a)) && opts.length < 8) opts.push({ a: 'g', g });
     sel = Math.min(sel, Math.max(0, opts.length - 1)); sug.hidden = !opts.length;
-    sug.replaceChildren(...opts.map((x, i) => el('button', { type: 'button', role: 'option', tabindex: '-1', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onpointerdown: (e) => { e.preventDefault(); if (x.g) addAll(x.g); else add(x.a); } }, x.g ? gface(x.g, 's') : face(x.a, 's'), x.g ? el('span', {}, own(x.g.name), el('small', {}, 'Everyone in this group')) : el('span', {}, own(nameOf(x.a)), x.prof?.nm ? own('@' + x.prof.nm, 'small') : null))));
+    sug.replaceChildren(...opts.map((x, i) => el('button', { type: 'button', role: 'option', tabindex: '-1', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onpointerdown: (e) => { e.preventDefault(); if (x.g) addAll(x.g); else add(x.a); } }, x.g ? gface(x.g, 's') : face(x.a, 's'), x.g ? el('span', {}, own(x.g.name), el('small', {}, `Everyone in this group (${M.members(x.g).length})`)) : el('span', {}, own(nameOf(x.a)), x.prof?.nm ? own('@' + x.prof.nm, 'small') : null))));
   };
   inp.addEventListener('input', () => { sel = 0; suggest(); });
   inp.addEventListener('blur', () => { sug.hidden = true; if (direct()) resolve(); });
@@ -122,7 +122,7 @@ function composeView(c) {
   const drawAtt = () => att.replaceChildren(...(c.files.length ? [attBar(c.files, () => { drawAtt(); keepDraft(); })] : [])), add = async (l) => { await addFiles(l, c.files); drawAtt(); keepDraft(); };
   const wrap = (b) => { const s = t.selectionStart, e = t.selectionEnd, x = t.value.slice(s, e) || T('text'); t.setRangeText(b + x + b, s, e, 'end'); t.selectionStart = s + b.length; t.selectionEnd = s + b.length + x.length; t.focus(); c.x = t.value; ch(); };
   const send = async (at = 0) => {
-    for (const b of [to, cc, bcc]) if (b.input.value.trim()) { await b.resolve(); if (b.input.value.trim()) return; }
+    for (const b of [to, cc, bcc]) if (b.input.value.trim()) { await b.resolve(true); if (b.input.value.trim()) return; }
     if (S.compose !== c || c.done) return;
     const all = [...c.to, ...c.cc, ...c.bcc], fresh = c.x.split('\n').filter((l) => !l.startsWith('>')).join('\n');
     if (!all.length) { toast('Who is it for?'); to.input.focus(); return; }

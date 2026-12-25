@@ -829,8 +829,8 @@ export class Mail {
       case 'del': { const m = own(p.id); if (!m || m.from !== a) return; this.blank(m); this.onChange('msgs'); break; }
       case 'ttl': { const v = p.g ? g : this.convs.get('d:' + a); if (!v || (p.g && !member) || !Number.isInteger(p.s) || p.s < 0 || p.s > 366 * 86400) return; v.ttl = p.s; this.saveConv(v); this.note(v, a, 'ttl', { s: p.s }, ts); this.onChange('msgs'); break; }
       case 'li': { const m = own(p.id); if (!m?.li || m.gone || (p.g ? !inGroup : stranger)) return; if (listApply(m, p, a)) { this.save(['msgs', m.id, m]); this.onChange('msgs'); } break; }
-      case 'go': if (inGroup && g.admin === a) { if (p.off) { delete g.offer; delete g.willing; } else { g.offer = 1; g.mark = 1; } this.saveConv(g); this.onChange('convs'); } break;
-      case 'ga': if (inGroup && g.admin === this.me && g.asked === a && member.in && this.now() - (g.askedAt || 0) < 7 * DAY) { if (p.y) this.passOn(g, a); else { delete g.asked; this.note(g, a, 'nothanks'); this.saveConv(g); this.onChange('convs'); } } break;
+      case 'go': if (inGroup && g.admin === a) { if (p.off) { delete g.offer; delete g.willing; } else { g.offer = this.now(); g.mark = 1; } this.saveConv(g); this.onChange('convs'); } break;
+      case 'ga': if (inGroup && g.admin === this.me && g.asked === a && member.in) { if (p.y && this.now() - (g.askedAt || 0) >= 7 * DAY) { delete g.asked; this.note(g, a, 'late'); this.saveConv(g); this.queue(a, { t: 'go', g: g.gid, off: 1 }); this.toSelf({ op: 'group', v: g }); this.onChange('convs'); } else if (p.y) this.passOn(g, a); else { delete g.asked; this.note(g, a, 'nothanks'); this.saveConv(g); this.onChange('convs'); } } break;
       case 'pin': { const v = p.g ? g : this.convs.get('d:' + a), m = own(p.id); if (!v || (p.g && !inGroup) || (!p.g && stranger) || !m || m.gone || m.conv !== v.id) return; if (p.on) { if (v.pin === m.id) return; v.pin = m.id; this.note(v, a, 'pinned', {}, ts); } else if (v.pin === m.id) v.pin = ''; this.saveConv(v); this.onChange('msgs'); break; }
       case 'retry': if (w.isId(p.e)) this.resend(a, p.e); break;
       case 'gi': this.takeRoster(a, c, p, at, stranger); break;

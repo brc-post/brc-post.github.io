@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s2fbvU2t5sJbAe8FygrR7O19cbRVeEf4pK29P6E6ISE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tXSrEzWOFOpKwD2rPrl5fo7MrOhVJlV08pyrkcOA0K4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -17609,7 +17609,10 @@ zoo`.split("\n");
       you: "\u4F60",
       "Has it arrived?": "\u5230\u8D26\u4E86\u5417\uFF1F",
       "{0} and wait there until it finds your payment.": "{0}\uFF0C\u5728\u90A3\u91CC\u7B49\u5B83\u627E\u5230\u4F60\u7684\u4ED8\u6B3E\u3002",
-      "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "\u70B9\u201C\u67E5\u770B\u8FD9\u7B14\u4ED8\u6B3E\u201D\uFF0C\u590D\u5236\u5B83\u7684\u94FE\u63A5\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002"
+      "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "\u70B9\u201C\u67E5\u770B\u8FD9\u7B14\u4ED8\u6B3E\u201D\uFF0C\u590D\u5236\u5B83\u7684\u94FE\u63A5\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002",
+      "said yes after more than a week. Ask again if you still want to.": "\u8FC7\u4E86\u4E00\u5468\u591A\u624D\u540C\u610F\u3002\u5982\u679C\u4ECD\u6709\u9700\u8981\uFF0C\u8BF7\u91CD\u65B0\u8BE2\u95EE\u3002",
+      "That is a group. Tap its name to add everyone in it.": "\u8FD9\u662F\u4E00\u4E2A\u7FA4\u3002\u70B9\u5B83\u7684\u540D\u5B57\u53EF\u4EE5\u52A0\u5165\u7FA4\u91CC\u6240\u6709\u4EBA\u3002",
+      "You finished this letter on another device. What you wrote here is in Drafts.": "\u4F60\u5DF2\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u8FD9\u5C01\u4FE1\u3002\u4F60\u5728\u8FD9\u91CC\u5199\u7684\u5185\u5BB9\u5728\u8349\u7A3F\u91CC\u3002"
     },
     p: [
       [
@@ -17635,7 +17638,9 @@ zoo`.split("\n");
       ["%N1 selected", "\u5DF2\u9009 %N1 \u4E2A"],
       ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],
       ["Word %N1 isn't one BRC Post uses. Check its spelling.", "\u7B2C %N1 \u4E2A\u5355\u8BCD\u4E0D\u5728 BRC Post \u7684\u8BCD\u8868\u91CC\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u3002"],
-      ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"]
+      ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"],
+      ["Everyone in this group (%N1)", "\u8FD9\u4E2A\u7FA4\u91CC\u7684\u6240\u6709\u4EBA\uFF08%N1 \u4EBA\uFF09"],
+      ["%N1 added from", "\u5DF2\u52A0\u5165 %N1 \u4EBA\uFF0C\u6765\u81EA"]
     ]
   };
 
@@ -23170,7 +23175,7 @@ ${body}`);
               delete g.offer;
               delete g.willing;
             } else {
-              g.offer = 1;
+              g.offer = this.now();
               g.mark = 1;
             }
             this.saveConv(g);
@@ -23178,8 +23183,15 @@ ${body}`);
           }
           break;
         case "ga":
-          if (inGroup && g.admin === this.me && g.asked === a && member.in && this.now() - (g.askedAt || 0) < 7 * DAY) {
-            if (p.y) this.passOn(g, a);
+          if (inGroup && g.admin === this.me && g.asked === a && member.in) {
+            if (p.y && this.now() - (g.askedAt || 0) >= 7 * DAY) {
+              delete g.asked;
+              this.note(g, a, "late");
+              this.saveConv(g);
+              this.queue(a, { t: "go", g: g.gid, off: 1 });
+              this.toSelf({ op: "group", v: g });
+              this.onChange("convs");
+            } else if (p.y) this.passOn(g, a);
             else {
               delete g.asked;
               this.note(g, a, "nothanks");
@@ -24969,7 +24981,10 @@ ${message}`);
     const m = /#block=([1-9]\d{0,8})&p=([1-9]\d{0,4})/.exec(String(text));
     return m && /pb-hash\.github\.io\/brc-pulse\//.test(text) ? { k: "pay", h: Number(m[1]), p: Number(m[2]) } : null;
   }
-  var wantUrl = (q, ts) => `${PULSE}#my=${q.a}&want=${q.v}&since=${Math.floor(ts / 1e3)}${q.n ? `&for=${encodeURIComponent(q.n.slice(0, 40))}` : ""}`;
+  var wantUrl = (q, ts) => {
+    const n = [...String(q.n || "")].slice(0, 40).join("").replace(/\p{Surrogate}/gu, "");
+    return `${PULSE}#my=${q.a}&want=${q.v}&since=${Math.floor(ts / 1e3)}${n ? `&for=${encodeURIComponent(n)}` : ""}`;
+  };
   var payUrl = (l, ask2) => `${PULSE}#block=${l.h}&p=${l.p}${ask2 ? `&to=${ask2.a}&amt=${ask2.v}` : ""}`;
 
   // src/mail/ui.js
@@ -25825,11 +25840,14 @@ ${message}`);
   function changed(what) {
     if (!M2) return;
     if (what === "drafts" && S.compose && M2.sentElsewhere === S.compose.id) {
-      S.compose.done = true;
+      const c = S.compose, { start, done, shared, ...d } = c, more = JSON.stringify([c.su, c.x]) !== c.shared;
+      c.done = true;
       clearTimeout(dTimer);
       S.compose = null;
       paneKey = "";
-      toast("You finished this letter on another device.");
+      M2.sentElsewhere = null;
+      if (more) M2.saveDraft({ ...structuredClone(d), id: `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` });
+      toast(more ? "You finished this letter on another device. What you wrote here is in Drafts." : "You finished this letter on another device.");
       what = "msgs";
     }
     wanted.add(what);
@@ -26514,7 +26532,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
     if (v.kind === "dm" && !a && lookalikeOf(v.a)) out.push(el("div", { class: "strip r" }, IMIT));
     if (v.kind === "dm" && !a && sameName(v.a)) out.push(el("div", { class: "strip" }, "Someone else you know has the same name. Look at their six words if you aren't sure who this is."));
     if (v.noadmin && !v.left) out.push(el("div", { class: "strip" }, "The person who looked after this group has left, so nobody can add or remove people now."));
-    if (v.offer && !v.left && !v.invited) out.push(el("div", { class: "strip b" }, el("span", {}, own(nameOf(v.admin), "b"), " asks you to look after this group: who is in it, and its name."), el("div", { class: "row" }, btn("I'll do it", () => M2.answerOwner(v.id, true), "sm"), btn("No thanks", () => M2.answerOwner(v.id, false), "sm"))));
+    if (Date.now() - v.offer < 7 * 864e5 && !v.left && !v.invited) out.push(el("div", { class: "strip b" }, el("span", {}, own(nameOf(v.admin), "b"), " asks you to look after this group: who is in it, and its name."), el("div", { class: "row" }, btn("I'll do it", () => M2.answerOwner(v.id, true), "sm"), btn("No thanks", () => M2.answerOwner(v.id, false), "sm"))));
     if (v.pend && !v.left && Object.values(v.pend).some((x) => Date.now() - x.at > 36e5)) out.push(el("div", { class: "strip" }, "Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them."));
     if (v.pin) out.push(pinStrip(v));
     if (S.find?.conv === v.id) out.push(findBar(v));
@@ -26550,7 +26568,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function noteText(m) {
     const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
-    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", own(meOr(m.who, "you"))], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", own(meOr(m.who, "you"))], removed: () => [who, " ", t("removed"), " ", own(meOr(m.who, "you"))], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
+    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], late: () => [who, " ", t("said yes after more than a week. Ask again if you still want to.")], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", own(meOr(m.who, "you"))], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", own(meOr(m.who, "you"))], removed: () => [who, " ", t("removed"), " ", own(meOr(m.who, "you"))], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
@@ -27336,6 +27354,7 @@ ${M2.self.settings.sign}` : "";
     const id = d.id || `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     S.compose = { to: [], cc: [], bcc: [], su: "", x: sign2(), files: [], th: null, re: null, ...structuredClone(d), id };
     S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]);
+    S.compose.shared = JSON.stringify([S.compose.su, S.compose.x]);
     S.conv = null;
     S.page = null;
     paneKey = "";
@@ -27351,7 +27370,7 @@ ${M2.self.settings.sign}` : "";
     if (!c || c.done) return;
     clearTimeout(dTimer);
     const go = () => {
-      const { start, done, ...d } = c;
+      const { start, done, shared, ...d } = c;
       if (JSON.stringify([c.su, c.x, c.to]) === start && !c.files.length && !M2.drafts.has(c.id)) return;
       if (!c.to.length && !c.su.trim() && !c.x.trim() && !c.files.length) {
         if (M2.drafts.has(c.id)) M2.dropDraft(c.id);
@@ -27360,6 +27379,7 @@ ${M2.self.settings.sign}` : "";
     if (now) {
       go();
       M2.shareDraft(c.id);
+      c.shared = JSON.stringify([c.su, c.x]);
     } else dTimer = setTimeout(() => {
       if (M2 && S.compose === c) go();
     }, 700);
@@ -27370,10 +27390,12 @@ ${M2.self.settings.sign}` : "";
     const taken = () => [...c.to, ...c.cc, ...c.bcc];
     const addAll = (g) => {
       inp.value = "";
-      for (const a of M2.members(g)) if (!taken().includes(a)) c[key].push(a);
+      const more = M2.members(g).filter((a) => !taken().includes(a));
+      c[key].push(...more);
       paint();
       onChange();
       inp.focus();
+      toast(el("span", {}, `${more.length} added from`, " ", own(g.name)));
     };
     const add2 = (a) => {
       inp.value = "";
@@ -27384,13 +27406,18 @@ ${M2.self.settings.sign}` : "";
       inp.focus();
     };
     const direct = () => /^@\w|[0-9a-f]{64}/i.test(inp.value.trim());
-    const resolve = async () => {
+    const resolve = async (sending = false) => {
       const t = inp.value.trim();
       if (!t || busy) return;
       if (opts2.length && !direct()) {
         const o = opts2[Math.min(sel, opts2.length - 1)];
-        if (o.g) addAll(o.g);
-        else add2(o.a);
+        if (!o.g) add2(o.a);
+        else if (!sending) addAll(o.g);
+        else {
+          toast("That is a group. Tap its name to add everyone in it.");
+          inp.focus();
+          suggest();
+        }
         return;
       }
       busy = true;
@@ -27425,7 +27452,7 @@ ${M2.self.settings.sign}` : "";
         e.preventDefault();
         if (x.g) addAll(x.g);
         else add2(x.a);
-      } }, x.g ? gface(x.g, "s") : face(x.a, "s"), x.g ? el("span", {}, own(x.g.name), el("small", {}, "Everyone in this group")) : el("span", {}, own(nameOf(x.a)), x.prof?.nm ? own("@" + x.prof.nm, "small") : null))));
+      } }, x.g ? gface(x.g, "s") : face(x.a, "s"), x.g ? el("span", {}, own(x.g.name), el("small", {}, `Everyone in this group (${M2.members(x.g).length})`)) : el("span", {}, own(nameOf(x.a)), x.prof?.nm ? own("@" + x.prof.nm, "small") : null))));
     };
     inp.addEventListener("input", () => {
       sel = 0;
@@ -27510,7 +27537,7 @@ ${M2.self.settings.sign}` : "";
     };
     const send = async (at = 0) => {
       for (const b of [to, cc, bcc]) if (b.input.value.trim()) {
-        await b.resolve();
+        await b.resolve(true);
         if (b.input.value.trim()) return;
       }
       if (S.compose !== c || c.done) return;
@@ -28554,7 +28581,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "10a0e8cb"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "5fd9407a"))
     ];
   }
   function phoneSheet() {

@@ -14,6 +14,7 @@ t('another mailbox can\'t', (() => { try { L.openSealed(f.cards[0].code, B); ret
 const g = L.signedToLink(L.signMessage(B, 'I agree').armored);
 t('a signed message is checked', (() => { const c = L.readLink(g); return c.k === 'signed' && c.s.valid && c.s.message === 'I agree' && c.s.address === B.address; })());
 t('a changed one is not genuine', (() => { const bad = L.signedToLink(L.signMessage(B, 'I agree').armored.replace('agree', 'refuse')); return L.readLink(bad).s.valid === false; })());
+t('a note cut in the middle of an emoji still makes a link', /&for=a{39}%F0%9F%98%80$/.test(L.wantUrl({ a: hex, v: '1', n: 'a'.repeat(39) + '\u{1F600}\u{1F600}' }, 1766600000123)) && /&for=hi$/.test(L.wantUrl({ a: hex, v: '1', n: 'hi\ud83d' }, 1766600000123)));
 t('Pulse can watch for what was asked', /^https:\/\/pb-hash\.github\.io\/brc-pulse\/#my=[0-9a-f]{64}&want=12\.5&since=1766600000&for=Two%20pots$/.test(L.wantUrl({ a: hex, v: '12.5', n: 'Two pots' }, 1766600000123)));
 t('a cut link says so', L.readLink(s.slice(0, 120)).k === 'broken' && L.readLink(g.slice(0, 90)).k === 'broken');
 t('a link at the end of a sentence', L.findLinks(`Paid: ${P}#block=5&p=2.`).cards[0].p === 2);
