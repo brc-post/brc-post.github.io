@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n9cAqAao1aPrhdN6w3gHwtXY80OMbgfphmjjfj2u78o='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aYE7CgzdDYzHPX9yOP9UbacxmcO9CI9RKQIgAQg9nQU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -132,7 +132,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 
 /* sheets, menus, small messages */
 .veil { position: fixed; inset: 0 0 auto; height: var(--seen, 100dvh); z-index: 40; background: rgba(16,19,24,.42); display: grid; place-items: center; padding: 1rem; animation: fade 160ms; } .sheet { width: min(27rem, 100%); max-height: calc(var(--seen, 100dvh) - 2rem); overflow: auto; background: var(--surface); border-radius: 22px; padding: 1.3rem; box-shadow: var(--shadow-lift); display: grid; gap: 1rem; animation: rise 240ms var(--ease); outline: none; } .sheet h2 { font-size: 1.25rem; } .sheet p { margin: 0; color: var(--ink-2); } .sheet .hd { display: flex; align-items: center; gap: 0.5rem; } .sheet .hd h2 { flex: 1; } .sheet .end { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
-.menu { position: fixed; z-index: 50; min-width: 13rem; max-width: 18rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 15px; box-shadow: var(--shadow-lift); padding: 0.35rem; animation: rise 140ms var(--ease); } .menu button { appearance: none; border: 0; background: none; width: 100%; display: flex; align-items: center; gap: 0.7rem; min-height: 2.6rem; padding: 0 0.7rem; border-radius: 10px; text-align: left; } .menu button:hover, .menu button:focus-visible { background: var(--sunken); } .menu .bad { color: var(--danger); } .menu hr { border: 0; border-top: 1px solid var(--hairline); margin: 0.3rem; } .emo { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; } .menu .emo button { min-height: 2.3rem; padding: 0; justify-content: center; font-size: 1.3rem; }
+.menu { overflow-y: auto; overscroll-behavior: contain; position: fixed; z-index: 50; min-width: 13rem; max-width: 18rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 15px; box-shadow: var(--shadow-lift); padding: 0.35rem; animation: rise 140ms var(--ease); } .menu button { appearance: none; border: 0; background: none; width: 100%; display: flex; align-items: center; gap: 0.7rem; min-height: 2.6rem; padding: 0 0.7rem; border-radius: 10px; text-align: left; } .menu button:hover, .menu button:focus-visible { background: var(--sunken); } .menu .bad { color: var(--danger); } .menu hr { border: 0; border-top: 1px solid var(--hairline); margin: 0.3rem; } .emo { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; } .menu .emo button { min-height: 2.3rem; padding: 0; justify-content: center; font-size: 1.3rem; }
 .toasts { position: fixed; z-index: 60; left: 50%; top: calc(0.8rem + env(safe-area-inset-top)); transform: translateX(-50%); display: grid; gap: 0.5rem; justify-items: center; width: max-content; max-width: calc(100vw - 2rem); } .toast { background: var(--ink); color: var(--canvas); border-radius: 13px; padding: 0.65rem 1rem; box-shadow: var(--shadow-lift); display: flex; align-items: center; gap: 0.9rem; animation: rise 200ms var(--ease); } .toast button { appearance: none; border: 0; background: none; color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; padding: 0.2rem; }
 .viewer { position: fixed; inset: 0; z-index: 70; background: rgba(8,9,12,.94); display: grid; place-items: center; padding: 1rem; } .viewer img { max-width: 100%; max-height: calc(100dvh - 6rem); object-fit: contain; } .viewer .row { position: absolute; top: 0.7rem; right: 0.7rem; } .viewer .ib { color: #fff; background: rgba(255,255,255,.12); }
 .stamp { height: 6px; border-radius: 9px; background: var(--hairline); overflow: hidden; } .stamp i { display: block; height: 100%; background: var(--brand); border-radius: 9px; transition: width 250ms; }
@@ -185,6 +185,8 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .pickm { cursor: pointer; } .pickm > *:not(.tick) { pointer-events: none; } .pickm .act { display: none !important; } .pickm > .tick { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; background: var(--surface); z-index: 2; } .pickm.me > .tick { left: -2.2rem; } .pickm:not(.me) > .tick { right: -2.2rem; } .pickm > .tick .ic { width: 70%; height: 70%; color: #fff; }
 .news { display: grid; gap: 0.9rem; } .news .row { align-items: flex-start; } .news .ic { color: var(--brand-deep); margin-top: 0.15rem; } .news p { font-size: 0.9rem; }
 .lk { max-height: 4.6rem; overflow: auto; margin: 0.4rem 0 !important; } .steps li { padding-left: 0.2rem; } .steps .sixw { margin: 0.5rem 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fold { max-height: 15rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); } .me .bub > .link { color: #fff; }
 
 </style>
 </head>
@@ -198,6 +200,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
   <nav id="tabs" class="tabs" aria-label="Sections"></nav>
 </div>
 <div id="sheets"></div>
+<div id="say" class="sr" aria-live="polite"></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <input id="pick" type="file" multiple hidden>
 <input id="pick-one" type="file" hidden>
@@ -17582,7 +17585,26 @@ zoo`.split("\n");
       Label: "\u6807\u7B7E",
       "Remove the label": "\u79FB\u9664\u6807\u7B7E",
       "Conversations stay where they are.": "\u5BF9\u8BDD\u4ECD\u7559\u5728\u539F\u5904\u3002",
-      "Files were added to this letter on another device. Add them here again, or finish it there.": "\u8FD9\u5C01\u4FE1\u7684\u6587\u4EF6\u662F\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u6DFB\u52A0\u7684\u3002\u8BF7\u5728\u8FD9\u91CC\u91CD\u65B0\u6DFB\u52A0\uFF0C\u6216\u5728\u90A3\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u3002"
+      "Files were added to this letter on another device. Add them here again, or finish it there.": "\u8FD9\u5C01\u4FE1\u7684\u6587\u4EF6\u662F\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u6DFB\u52A0\u7684\u3002\u8BF7\u5728\u8FD9\u91CC\u91CD\u65B0\u6DFB\u52A0\uFF0C\u6216\u5728\u90A3\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u3002",
+      "Write a letter first.": "\u8BF7\u5148\u5199\u4FE1\u3002",
+      "This letter was made by a newer version of BRC Post, or its link is damaged.": "\u8FD9\u5C01\u4FE1\u7531\u66F4\u65B0\u7248\u672C\u7684 BRC Post \u5236\u4F5C\uFF0C\u6216\u8005\u94FE\u63A5\u5DF2\u635F\u574F\u3002",
+      "This link is damaged. Ask for it again, and copy all of it.": "\u8FD9\u4E2A\u94FE\u63A5\u5DF2\u635F\u574F\u3002\u8BF7\u8BA9\u5BF9\u65B9\u91CD\u65B0\u53D1\u9001\uFF0C\u5E76\u5B8C\u6574\u590D\u5236\u3002",
+      "Part of this link is missing. Ask for it again, and copy all of it.": "\u8FD9\u4E2A\u94FE\u63A5\u4E0D\u5B8C\u6574\u3002\u8BF7\u8BA9\u5BF9\u65B9\u91CD\u65B0\u53D1\u9001\uFF0C\u5E76\u5B8C\u6574\u590D\u5236\u3002",
+      "Those words don't open this letter. Check each one and their order.": "\u8FD9\u4E9B\u5BC6\u8BED\u6253\u4E0D\u5F00\u8FD9\u5C01\u4FE1\u3002\u8BF7\u68C0\u67E5\u6BCF\u4E2A\u5355\u8BCD\u548C\u5B83\u4EEC\u7684\u987A\u5E8F\u3002",
+      "This letter is damaged inside.": "\u8FD9\u5C01\u4FE1\u7684\u5185\u5BB9\u5DF2\u635F\u574F\u3002",
+      "Share outside BRC Mail": "\u7528\u5176\u4ED6\u5E94\u7528\u5206\u4EAB",
+      "That couldn't be shared. Save it instead.": "\u65E0\u6CD5\u5206\u4EAB\u3002\u8BF7\u6539\u4E3A\u4FDD\u5B58\u3002",
+      "Everyone in this group": "\u8FD9\u4E2A\u7FA4\u91CC\u7684\u6240\u6709\u4EBA",
+      "Show all of it": "\u663E\u793A\u5168\u90E8\u5185\u5BB9",
+      Unread: "\u672A\u8BFB",
+      "Everything is read": "\u5168\u90E8\u5DF2\u8BFB",
+      "Close this?": "\u8981\u5173\u95ED\u5417\uFF1F",
+      "The words are gone for good once it closes, and nobody can open the letter without them.": "\u5173\u95ED\u540E\u6697\u8BED\u5C31\u6C38\u8FDC\u6CA1\u6709\u4E86\uFF0C\u6CA1\u6709\u6697\u8BED\u8C01\u4E5F\u6253\u4E0D\u5F00\u8FD9\u5C01\u4FE1\u3002",
+      "You finished this letter on another device.": "\u4F60\u5DF2\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u8FD9\u5C01\u4FE1\u3002",
+      "Looks after the group": "\u7BA1\u7406\u8FD9\u4E2A\u7FA4",
+      "Each message is locked separately for each person. Only the person who looks after the group can change who is in it.": "\u6BCF\u6761\u6D88\u606F\u90FD\u4E3A\u6BCF\u4E2A\u4EBA\u5355\u72EC\u52A0\u9501\u3002\u53EA\u6709\u7BA1\u7406\u8FD9\u4E2A\u7FA4\u7684\u4EBA\u624D\u80FD\u66F4\u6539\u6210\u5458\u3002",
+      "The person who looked after this group has left, so nobody can add or remove people now.": "\u7BA1\u7406\u8FD9\u4E2A\u7FA4\u7684\u4EBA\u5DF2\u79BB\u5F00\uFF0C\u73B0\u5728\u6CA1\u6709\u4EBA\u80FD\u6DFB\u52A0\u6216\u79FB\u9664\u6210\u5458\u3002",
+      you: "\u4F60"
     },
     p: [
       [
@@ -17605,7 +17627,10 @@ zoo`.split("\n");
         "BRC Mail %R1 \xB7 {0}",
         "BRC Mail %R1 \xB7 {0}"
       ],
-      ["%N1 selected", "\u5DF2\u9009 %N1 \u4E2A"]
+      ["%N1 selected", "\u5DF2\u9009 %N1 \u4E2A"],
+      ["There should be %N1 words. You typed %N2.", "\u5E94\u8BE5\u6709 %N1 \u4E2A\u5355\u8BCD\u3002\u4F60\u8F93\u5165\u4E86 %N2 \u4E2A\u3002"],
+      ["Word %N1 isn't one BRC Post uses. Check its spelling.", "\u7B2C %N1 \u4E2A\u5355\u8BCD\u4E0D\u5728 BRC Post \u7684\u8BCD\u8868\u91CC\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u3002"],
+      ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"]
     ]
   };
 
@@ -22395,6 +22420,7 @@ ${body}`);
       if (this.tooOld(v).length) throw new MailError("oldver");
       if (v.asked && v.asked !== a) this.queue(v.asked, { t: "go", g: v.gid, off: 1 });
       v.asked = a;
+      v.askedAt = this.now();
       this.saveConv(v);
       this.queue(a, { t: "go", g: v.gid });
       this.toSelf({ op: "group", v });
@@ -22414,7 +22440,7 @@ ${body}`);
       const v = this.convs.get(id);
       if (!v?.offer) return;
       delete v.offer;
-      if (yes) v.willing = v.admin;
+      if (yes) v.willing = { a: v.admin, t: this.now() };
       else delete v.willing;
       this.saveConv(v);
       this.queue(v.admin, { t: "ga", g: v.gid, y: yes ? 1 : 0 });
@@ -23147,7 +23173,7 @@ ${body}`);
           }
           break;
         case "ga":
-          if (inGroup && g.admin === this.me && g.asked === a && member.in) {
+          if (inGroup && g.admin === this.me && g.asked === a && member.in && this.now() - (g.askedAt || 0) < 7 * DAY) {
             if (p.y) this.passOn(g, a);
             else {
               delete g.asked;
@@ -23261,7 +23287,7 @@ ${body}`);
       old.rv = p.rv;
       old.members = m;
       const me = m.find((x) => x.a === this.me);
-      const heir = isAddress(p.adm) && p.adm !== a && !old.invited && !old.req && !old.left && m.some((x) => x.a === p.adm && x.in) && (p.adm === this.me ? old.willing === a : was.get(p.adm)?.in) ? p.adm : null;
+      const heir = isAddress(p.adm) && p.adm !== a && !old.invited && !old.req && !old.left && m.some((x) => x.a === p.adm && x.in) && (p.adm === this.me ? old.willing?.a === a && this.now() - old.willing.t < 7 * DAY : was.get(p.adm)?.in) ? p.adm : null;
       if (heir) {
         old.admin = heir;
         delete old.noadmin;
@@ -23343,6 +23369,7 @@ ${body}`);
           this.onChange("drafts");
         }
       } else if (p.op === "undraft" && typeof p.id === "string") {
+        this.sentElsewhere = p.id;
         if (this.drafts.delete(p.id)) {
           this.save(["drafts", p.id, null]);
           this.onChange("drafts");
@@ -25062,7 +25089,7 @@ ${message}`);
       down = e.target;
     });
     veil.addEventListener("click", (e) => {
-      if (e.target === veil && down === veil && ![...box.querySelectorAll("input,textarea")].some((i) => i.type !== "checkbox" && i.value && !i.readOnly && i.type !== "search")) close();
+      if (e.target === veil && down === veil && !o.stay && ![...box.querySelectorAll("input,textarea")].some((i) => i.type !== "checkbox" && i.value && !i.readOnly && i.type !== "search")) close();
     });
     veil.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
@@ -25114,9 +25141,11 @@ ${message}`);
       i[2]();
     } }, icon(i[0]), el("span", {}, i[1]))));
     document.body.append(node);
-    const r = at.getBoundingClientRect ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y }, w = node.offsetWidth, h2 = node.offsetHeight;
+    const r = at.getBoundingClientRect ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y }, w = node.offsetWidth, H = window.visualViewport && visualViewport.scale < 1.05 ? visualViewport.height : innerHeight;
+    node.style.maxHeight = `${Math.round(H - 16)}px`;
+    const h2 = node.offsetHeight;
     node.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.right - w > 8 ? r.right - w : r.left))}px`;
-    node.style.top = `${r.bottom + h2 + 12 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h2 - 4)}px`;
+    node.style.top = `${r.bottom + h2 + 12 < H ? r.bottom + 4 : r.top - h2 - 4 >= 8 ? r.top - h2 - 4 : Math.max(8, H - h2 - 8)}px`;
     openMenu = { node, from: at.focus ? at : null };
     node.querySelector("button")?.focus({ preventScroll: true });
     node.addEventListener("keydown", (e) => {
@@ -25774,6 +25803,8 @@ ${message}`);
     clearUrls();
     letterOpen.clear();
     wordsOpen.clear();
+    unfolded.clear();
+    $("#say").textContent = "";
     forgetLinks();
     $("#paper")?.remove();
     for (const id of ["nav", "list", "pane", "tabs"]) $("#" + id).replaceChildren();
@@ -25787,6 +25818,14 @@ ${message}`);
   var wanted = /* @__PURE__ */ new Set();
   function changed(what) {
     if (!M2) return;
+    if (what === "drafts" && S.compose && M2.sentElsewhere === S.compose.id) {
+      S.compose.done = true;
+      clearTimeout(dTimer);
+      S.compose = null;
+      paneKey = "";
+      toast("You finished this letter on another device.");
+      what = "msgs";
+    }
     wanted.add(what);
     if (due) return;
     due = true;
@@ -26020,6 +26059,10 @@ ${message}`);
     people: () => empty("people", "No people yet", "Add someone by their @name, address or mailbox link, or send them yours.", btn("Add someone", addPerson, "main sm"))
   };
   function listRows() {
+    if (/\bhas:unread\b/.test(S.q)) {
+      const w = S.q.replace(/\bhas:unread\b/, "").trim().toLowerCase(), l = convs().filter((v) => !v.bin && !v.req && !v.invited && (v.unread || v.mark) && (!w || convTitle(v).toLowerCase().includes(w))).sort((a, b) => b.last - a.last);
+      return l.length ? l.map(row) : [empty("checks", "Everything is read")];
+    }
     if (S.q) {
       const r = search(S.q), p = [...M2.contacts.values()].filter((c) => ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase().includes(S.q.toLowerCase())).slice(0, 5);
       if (!r.length && !p.length) return [empty("search", "Nothing found", "You can also use from:maya, has:file, has:link, before:2026-12-01 or in:trip.")];
@@ -26050,7 +26093,7 @@ ${message}`);
         S.q = e.target.value.trim();
         drawList();
       } });
-      head = el("div", { class: "lh" }, el("div", { class: "row" }, el("h1", { class: "grow" }), el("span", { class: "hb row" })), el("div", { class: "search" }, icon("search"), q), el("div", { class: "chipbar", role: "group", "aria-label": "Show only", onpointerdown: (e) => e.preventDefault() }, [["photo", "Photos"], ["file", "Files"], ["link", "Links"], ["voice", "Voice"], ["list", "Lists"], ["brc", "BRC"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => {
+      head = el("div", { class: "lh" }, el("div", { class: "row" }, el("h1", { class: "grow" }), el("span", { class: "hb row" })), el("div", { class: "search" }, icon("search"), q), el("div", { class: "chipbar", role: "group", "aria-label": "Show only", onpointerdown: (e) => e.preventDefault() }, [["unread", "Unread"], ["photo", "Photos"], ["file", "Files"], ["link", "Links"], ["voice", "Voice"], ["list", "Lists"], ["brc", "BRC"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => {
         const on = S.q.includes(`has:${k}`);
         S.q = [S.q.replace(/\bhas:\w*/g, "").trim(), on ? "" : `has:${k}`].filter(Boolean).join(" ");
         q.value = S.q;
@@ -26464,7 +26507,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
     }, "sm"))));
     if (v.kind === "dm" && !a && lookalikeOf(v.a)) out.push(el("div", { class: "strip r" }, IMIT));
     if (v.kind === "dm" && !a && sameName(v.a)) out.push(el("div", { class: "strip" }, "Someone else you know has the same name. Look at their six words if you aren't sure who this is."));
-    if (v.noadmin && !v.left) out.push(el("div", { class: "strip" }, "The person who made this group has left, so nobody can add or remove people now."));
+    if (v.noadmin && !v.left) out.push(el("div", { class: "strip" }, "The person who looked after this group has left, so nobody can add or remove people now."));
     if (v.offer && !v.left && !v.invited) out.push(el("div", { class: "strip b" }, el("span", {}, own(nameOf(v.admin), "b"), " asks you to look after this group: who is in it, and its name."), el("div", { class: "row" }, btn("I'll do it", () => M2.answerOwner(v.id, true), "sm"), btn("No thanks", () => M2.answerOwner(v.id, false), "sm"))));
     if (v.pend && !v.left && Object.values(v.pend).some((x) => Date.now() - x.at > 36e5)) out.push(el("div", { class: "strip" }, "Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them."));
     if (v.pin) out.push(pinStrip(v));
@@ -26501,7 +26544,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function noteText(m) {
     const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
-    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", n(m.who)], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
+    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", own(meOr(m.who, "you"))], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", own(meOr(m.who, "you"))], removed: () => [who, " ", t("removed"), " ", own(meOr(m.who, "you"))], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
@@ -26550,6 +26593,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       can && v.kind !== "letter" && ["reply", "Reply", () => startReply(m)],
       !m.gone && m.x && ["copy", "Copy text", () => copy(m.x)],
       !m.gone && !v.req && ["fwd", "Forward", () => forward(m)],
+      !m.gone && m.at?.length === 1 && canShare(m.at[0]) && ["sent", "Share outside BRC Mail", () => shareFile(m.at[0], () => M2.file(m, m.at[0]))],
       !v.req && ["select", "Select messages", () => {
         S.msel = /* @__PURE__ */ new Set([m.id]);
         drawPane();
@@ -26580,8 +26624,8 @@ ${m.x || ""}${(m.at || []).map((f) => `
         }
       };
       if ((img || snd) && u !== 0) {
-        if (typeof u === "string") return img ? el("img", { src: u, alt: f.name, tabindex: "0", role: "button", style: f.w ? `aspect-ratio:${f.w}/${f.h};width:${Math.min(big2 ? 560 : 340, f.w)}px` : "", onclick: () => viewer(u, f, dl), onkeydown: (e) => {
-          if (e.key === "Enter") viewer(u, f, dl);
+        if (typeof u === "string") return img ? el("img", { src: u, alt: f.name, tabindex: "0", role: "button", style: f.w ? `aspect-ratio:${f.w}/${f.h};width:${Math.min(big2 ? 560 : 340, f.w)}px` : "", onclick: () => viewer(u, f, dl, () => M2.file(m, f)), onkeydown: (e) => {
+          if (e.key === "Enter") viewer(u, f, dl, () => M2.file(m, f));
         } }) : voice(key, u, f);
         if (u === void 0) {
           urls.set(key, 1);
@@ -26592,7 +26636,21 @@ ${m.x || ""}${(m.at || []).map((f) => `
       return el("button", { type: "button", class: "fc", onclick: dl }, icon("file"), el("span", {}, own(f.name, "b"), el("small", {}, size(f.size))), icon("down"));
     });
   }
-  function viewer(u, f, dl) {
+  var canShare = (f) => {
+    try {
+      return !!navigator.canShare?.({ files: [new File([""], f.name, { type: f.type || "application/octet-stream" })] });
+    } catch {
+      return false;
+    }
+  };
+  async function shareFile(f, get) {
+    try {
+      await navigator.share({ files: [new File([await get()], f.name, { type: f.type || "application/octet-stream" })] });
+    } catch (e) {
+      if (e?.name !== "AbortError") toast("That couldn't be shared. Save it instead.");
+    }
+  }
+  function viewer(u, f, dl, get) {
     const pics = [...document.querySelectorAll("#pane img[role=button]")], at = pics.findIndex((x) => x.src === u), step = (d) => {
       const n = pics[at + d];
       if (!n?.isConnected) return;
@@ -26612,7 +26670,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       }
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
-    } }, el("img", { src: u, alt: f.name }), pics[at - 1] ? ib("back", "Photo before", () => step(-1), { class: "ib pv" }) : null, pics[at + 1] ? ib("fwd2", "Next photo", () => step(1), { class: "ib nx" }) : null, el("div", { class: "row" }, ib("down", "Save", dl), ib("x", "Close", close)));
+    } }, el("img", { src: u, alt: f.name }), pics[at - 1] ? ib("back", "Photo before", () => step(-1), { class: "ib pv" }) : null, pics[at + 1] ? ib("fwd2", "Next photo", () => step(1), { class: "ib nx" }) : null, el("div", { class: "row" }, canShare(f) ? ib("sent", "Share outside BRC Mail", () => shareFile(f, get)) : null, ib("down", "Save", dl), ib("x", "Close", close)));
     document.body.append(b);
     b.focus();
   }
@@ -26642,6 +26700,16 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   var ONLY = /^(?:\p{Extended_Pictographic}\ufe0f?[\u{1f3fb}-\u{1f3ff}]?(?:\u200d\p{Extended_Pictographic}\ufe0f?)*\s*){1,3}$/u;
   var waiting = (m) => m.when > Date.now() && Object.values(m.to || {}).some((s) => s === "q");
+  var unfolded = /* @__PURE__ */ new Set();
+  function folded(m, x, node) {
+    if (unfolded.has(m.id) || S.find || x.length < 1400 && x.split("\n").length < 26) return node;
+    node.classList.add("fold");
+    return [node, el("button", { type: "button", class: "link", onclick: () => {
+      unfolded.add(m.id);
+      S.older = goesUp(M2.convs.get(m.conv));
+      drawPane();
+    } }, "Show all of it")];
+  }
   function bubble(m, v, { first, last }) {
     const mine = m.from === M2.me, plain = !m.at && !m.re, q = m.re && M2.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith("f")), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes("st");
     const L3 = findLinks(m.li ? "" : m.x), x = L3.rest, pics = !x && !m.re && (m.at || m.brc || m.poll || m.who || m.li || L3.cards.length);
@@ -26650,7 +26718,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
         showUpTo(v, m.re);
         drawPane();
       }
-    } }, q ? [own(meOr(q.from), "b"), el("span", {}, preview(q))] : el("span", {}, "An earlier message")) : null, files(m), cards(m), x ? rich(x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : "" }) : null, linkCards(m, L3.cards));
+    } }, q ? [own(meOr(q.from), "b"), el("span", {}, preview(q))] : el("span", {}, "An earlier message")) : null, files(m), cards(m), x ? folded(m, x, rich(x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : "" })) : null, linkCards(m, L3.cards));
     const rx = {};
     for (const [a, e] of Object.entries(m.rx || {})) (rx[e] ??= []).push(a);
     const meta = last || m.ed || m.star || fail || st || waiting(m);
@@ -26830,7 +26898,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
         const a = id.slice(2);
         S.stick = true;
         M2.sendChat(v.id, { who: { a, n: M2.contact(a)?.their || M2.contact(a)?.name || "" } });
-      }, true)], !self2 && ["clock", "Send later", () => t.value.trim() || S.files.length ? later2() : toast("Write the message first.")], ["timer", "Disappearing messages", () => ttlSheet(v)]]);
+      }, true)], !self2 && ["clock", "Send later", () => t.value.trim() || S.files.length ? later2() : toast("Write the message first.")]]);
       const smile = (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x) => {
         t.setRangeText(x, t.selectionStart, t.selectionEnd, "end");
         t.focus();
@@ -27294,6 +27362,13 @@ ${M2.self.settings.sign}` : "";
     const inp = el("input", { type: "text", "aria-label": label, autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: key === "to" ? "Name, @name, address or link" : null }), sug = el("div", { class: "sug", hidden: true, role: "listbox" }), box = el("div", { class: "to" });
     let sel = 0, opts2 = [], busy = false;
     const taken = () => [...c.to, ...c.cc, ...c.bcc];
+    const addAll = (g) => {
+      inp.value = "";
+      for (const a of M2.members(g)) if (!taken().includes(a)) c[key].push(a);
+      paint();
+      onChange();
+      inp.focus();
+    };
     const add2 = (a) => {
       inp.value = "";
       if (a === M2.me) toast("That is your own mailbox.");
@@ -27307,7 +27382,9 @@ ${M2.self.settings.sign}` : "";
       const t = inp.value.trim();
       if (!t || busy) return;
       if (opts2.length && !direct()) {
-        add2(opts2[Math.min(sel, opts2.length - 1)].a);
+        const o = opts2[Math.min(sel, opts2.length - 1)];
+        if (o.g) addAll(o.g);
+        else add2(o.a);
         return;
       }
       busy = true;
@@ -27333,12 +27410,16 @@ ${M2.self.settings.sign}` : "";
     const suggest = () => {
       const t = inp.value.trim().toLowerCase().replace(/^@/, "");
       opts2 = t ? [...M2.contacts.values()].filter((x) => ["friend", "out"].includes(x.state) && !taken().includes(x.a) && (nameOf(x.a).toLowerCase().includes(t) || x.prof?.nm?.includes(t))).slice(0, 6) : [];
+      if (t) {
+        for (const g of M2.groups()) if (!g.left && !g.invited && g.name.toLowerCase().includes(t) && M2.members(g).some((a) => !taken().includes(a)) && opts2.length < 8) opts2.push({ a: "g", g });
+      }
       sel = Math.min(sel, Math.max(0, opts2.length - 1));
       sug.hidden = !opts2.length;
       sug.replaceChildren(...opts2.map((x, i) => el("button", { type: "button", role: "option", tabindex: "-1", "aria-selected": String(i === sel), class: i === sel ? "on" : "", onpointerdown: (e) => {
         e.preventDefault();
-        add2(x.a);
-      } }, face(x.a, "s"), el("span", {}, own(nameOf(x.a)), x.prof?.nm ? own("@" + x.prof.nm, "small") : null))));
+        if (x.g) addAll(x.g);
+        else add2(x.a);
+      } }, x.g ? gface(x.g, "s") : face(x.a, "s"), x.g ? el("span", {}, own(x.g.name), el("small", {}, "Everyone in this group")) : el("span", {}, own(nameOf(x.a)), x.prof?.nm ? own("@" + x.prof.nm, "small") : null))));
     };
     inp.addEventListener("input", () => {
       sel = 0;
@@ -28166,8 +28247,10 @@ ${x.value}`)) return;
       go.textContent = "Locking\u2026";
       said.textContent = "";
       await new Promise((r) => setTimeout(r, 50));
+      const mine = M2;
       try {
         const words = makeWords(), L3 = await lockWithWords(x, words);
+        if (M2 !== mine || !s.box.isConnected) return;
         s.close();
         wordsReady(L3.link, words);
         then?.();
@@ -28187,12 +28270,13 @@ ${x.value}`)) return;
       }), "sm") : null)]),
       el("li", {}, [el("b", {}, "Tell them these five words another way"), el("div", { class: "sixw", translate: "no" }, words.map((w) => el("span", {}, w))), el("div", { class: "row" }, btn("Copy the words", () => copy(words.join(" ")), "sm"))])
     );
-    sheet("Your letter is locked", one, el("p", { class: "small muted" }, "Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone."));
+    const s = sheet("Your letter is locked", one, el("p", { class: "small muted" }, "Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone."));
+    s.stay = true;
   }
   var wordsOpen = /* @__PURE__ */ new Map();
   function wordsCard(m, l) {
     const key = m.id + l.code.slice(0, 40), o = wordsOpen.get(key);
-    if (o) return [rich(o, { links: false }), SCAM.test(o) ? el("span", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, el("div", { class: "row" }, btn("Close it", () => {
+    if (o) return [o.hidden ? el("span", { class: "bad small" }, "It contains hidden characters.") : null, rich(o.message, { links: false }), SCAM.test(o.message) ? el("span", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, el("div", { class: "row" }, btn("Close it", () => {
       wordsOpen.delete(key);
       drawPane();
     }, "sm"))];
@@ -28208,10 +28292,12 @@ ${x.value}`)) return;
         go.disabled = true;
         go.textContent = "Opening\u2026";
         await new Promise((r) => setTimeout(r, 50));
+        const mine = M2;
         try {
           const x = await openWithWords(fromBase64Url(l.code), w);
+          if (M2 !== mine || !s.box.isConnected) return;
           i.value = "";
-          wordsOpen.set(key, x.message);
+          wordsOpen.set(key, x);
           s.close();
           drawPane();
         } catch (err2) {
@@ -28339,11 +28425,11 @@ ${x.value}`)) return;
     return [
       el("div", { class: "row", style: "gap:1rem" }, gface(v, "l"), own(v.name, "h1", { class: "grow" })),
       mine ? cd("Name of the group", name) : null,
-      cd("People", v.members.map((m) => el("div", { class: "row" }, face(m.a, "s"), el("button", { type: "button", class: "link grow", style: "text-decoration:none;color:inherit", onclick: () => m.a !== M2.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el("span", { class: "tag b" }, "Made the group") : !m.in ? el("span", { class: "tag" }, "Invited") : null, mine && m.a !== M2.me ? ib("x", "Remove from the group", () => out(m.a)) : null)), mine && v.members.length < 25 ? btn("Invite someone", add2, "sm", "plus") : null),
+      cd("People", v.members.map((m) => el("div", { class: "row" }, face(m.a, "s"), el("button", { type: "button", class: "link grow", style: "text-decoration:none;color:inherit", onclick: () => m.a !== M2.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el("span", { class: "tag b" }, "Looks after the group") : !m.in ? el("span", { class: "tag" }, "Invited") : null, mine && m.a !== M2.me ? ib("x", "Remove from the group", () => out(m.a)) : null)), mine && v.members.length < 25 ? btn("Invite someone", add2, "sm", "plus") : null),
       cd("This chat", sw(v.muted, "Mute", "No notifications from this group, except when someone writes your name with @.", (x) => M2.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), v.left ? null : el("div", { class: "row" }, el("span", { class: "grow" }, "Disappearing messages"), btn(ttlName(v.ttl), () => ttlSheet(v), "sm"))),
       sharedCard(v.id),
       mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), v.asked ? el("p", {}, el("span", {}, "Waiting for an answer from"), " ", own(nameOf(v.asked), "b")) : null, el("div", { class: "row wrap" }, btn(v.asked ? "Choose someone else" : "Choose someone", () => handSheet(v), "sm"), v.asked ? btn("Take it back", () => M2.takeBackOffer(v.id), "sm") : null)) : null,
-      el("p", { class: "small muted" }, "Each message is locked separately for each person. Only the person who made the group can change who is in it."),
+      el("p", { class: "small muted" }, "Each message is locked separately for each person. Only the person who looks after the group can change who is in it."),
       v.left ? null : btn("Leave the group", () => leaveAsk(v), "warn")
     ];
   }
@@ -28462,7 +28548,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "e4dbc095"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "fb47d448"))
     ];
   }
   function phoneSheet() {
@@ -28573,6 +28659,14 @@ ${x.value}`)) return;
   function arrived(m, v) {
     if (!M2) return;
     if (m.kind === "event" && !document.hidden) toast(`${m.ev.t} \xB7 ${evWhen(m.ev)}`, ["Open", () => openConv(v.id, m.id)], 12e3);
+    if (!document.hidden && S.conv === v.id && ["msg", "mail"].includes(m.kind)) {
+      const p = preview(m);
+      $("#say").textContent = `${nameOf(m.from)}: ${typeof p === "string" ? p : p.textContent}`;
+      clearTimeout(S.sayT);
+      S.sayT = setTimeout(() => {
+        $("#say").textContent = "";
+      }, 8e3);
+    }
     if (!document.hidden && document.hasFocus() && S.conv === v.id) return;
     if (M2.self.settings.sound) ping();
     if (!prefs.notify || !document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
@@ -28588,8 +28682,15 @@ ${x.value}`)) return;
   }
   function escape() {
     if (closeMenu()) return;
-    if (topSheet()) {
-      topSheet().close();
+    const top = topSheet();
+    if (top?.stay) {
+      ask("Close this?", "The words are gone for good once it closes, and nobody can open the letter without them.", "Close it", { danger: true }).then((y) => {
+        if (y) top.close();
+      });
+      return;
+    }
+    if (top) {
+      top.close();
       return;
     }
     if (picking()) {

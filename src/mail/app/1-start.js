@@ -299,7 +299,7 @@ async function lock() {
   flushDraft(); S.recHold?.();
   const m = M; M = null; closeSheets(); closeMenu(); m.stop(); await m.saving; m.store.close?.();
   if (!demo) vault.wipeWallet(wallet);
-  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); stopVoice(); clearUrls(); letterOpen.clear(); wordsOpen.clear(); forgetLinks(); $('#paper')?.remove();
+  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); stopVoice(); clearUrls(); letterOpen.clear(); wordsOpen.clear(); unfolded.clear(); $('#say').textContent = ''; forgetLinks(); $('#paper')?.remove();
   for (const id of ['nav', 'list', 'pane', 'tabs']) $('#' + id).replaceChildren();
   Object.assign(S, { conv: null, page: null, compose: null, q: '', nav: 'inbox', files: [], reply: null, edit: null }); compNode = null; paneKey = '';
   document.title = 'BRC Mail'; welcome();

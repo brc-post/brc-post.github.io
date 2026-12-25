@@ -56,11 +56,11 @@ function groupPage(v) {
   const out = async (a) => { if (await ask('Remove them from the group?', 'They stop getting new messages. They keep the ones they have.', 'Remove', { danger: true })) M.changeGroup(v.id, { remove: [a] }); };
   return [
     el('div', { class: 'row', style: 'gap:1rem' }, gface(v, 'l'), own(v.name, 'h1', { class: 'grow' })), mine ? cd('Name of the group', name) : null,
-    cd('People', v.members.map((m) => el('div', { class: 'row' }, face(m.a, 's'), el('button', { type: 'button', class: 'link grow', style: 'text-decoration:none;color:inherit', onclick: () => m.a !== M.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el('span', { class: 'tag b' }, 'Made the group') : !m.in ? el('span', { class: 'tag' }, 'Invited') : null, mine && m.a !== M.me ? ib('x', 'Remove from the group', () => out(m.a)) : null)), mine && v.members.length < 25 ? btn('Invite someone', add, 'sm', 'plus') : null),
+    cd('People', v.members.map((m) => el('div', { class: 'row' }, face(m.a, 's'), el('button', { type: 'button', class: 'link grow', style: 'text-decoration:none;color:inherit', onclick: () => m.a !== M.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el('span', { class: 'tag b' }, 'Looks after the group') : !m.in ? el('span', { class: 'tag' }, 'Invited') : null, mine && m.a !== M.me ? ib('x', 'Remove from the group', () => out(m.a)) : null)), mine && v.members.length < 25 ? btn('Invite someone', add, 'sm', 'plus') : null),
     cd('This chat', sw(v.muted, 'Mute', 'No notifications from this group, except when someone writes your name with @.', (x) => M.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), v.left ? null : el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Disappearing messages'), btn(ttlName(v.ttl), () => ttlSheet(v), 'sm'))),
     sharedCard(v.id),
     mine && v.members.some((m) => m.in && m.a !== M.me) ? cd('Hand it over', el('p', {}, 'Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave.'), v.asked ? el('p', {}, el('span', {}, 'Waiting for an answer from'), ' ', own(nameOf(v.asked), 'b')) : null, el('div', { class: 'row wrap' }, btn(v.asked ? 'Choose someone else' : 'Choose someone', () => handSheet(v), 'sm'), v.asked ? btn('Take it back', () => M.takeBackOffer(v.id), 'sm') : null)) : null,
-    el('p', { class: 'small muted' }, 'Each message is locked separately for each person. Only the person who made the group can change who is in it.'), v.left ? null : btn('Leave the group', () => leaveAsk(v), 'warn'),
+    el('p', { class: 'small muted' }, 'Each message is locked separately for each person. Only the person who looks after the group can change who is in it.'), v.left ? null : btn('Leave the group', () => leaveAsk(v), 'warn'),
   ];
 }
 function handSheet(v) {
@@ -142,6 +142,8 @@ function ping() {
 function arrived(m, v) {
   if (!M) return;
   if (m.kind === 'event' && !document.hidden) toast(`${m.ev.t} · ${evWhen(m.ev)}`, ['Open', () => openConv(v.id, m.id)], 12000);
+  // Someone listening instead of looking hears what arrives in the chat that is open.
+  if (!document.hidden && S.conv === v.id && ['msg', 'mail'].includes(m.kind)) { const p = preview(m); $('#say').textContent = `${nameOf(m.from)}: ${typeof p === 'string' ? p : p.textContent}`; clearTimeout(S.sayT); S.sayT = setTimeout(() => { $('#say').textContent = ''; }, 8000); }
   if (!document.hidden && document.hasFocus() && S.conv === v.id) return;
   if (M.self.settings.sound) ping();
   if (!prefs.notify || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -151,7 +153,9 @@ function arrived(m, v) {
 // ---------------------------------------------------------------- keys, dropped files, links in
 function escape() {
   if (closeMenu()) return;
-  if (topSheet()) { topSheet().close(); return; }
+  const top = topSheet();
+  if (top?.stay) { ask('Close this?', 'The words are gone for good once it closes, and nobody can open the letter without them.', 'Close it', { danger: true }).then((y) => { if (y) top.close(); }); return; }
+  if (top) { top.close(); return; }
   if (picking()) { pickEnd(); return; }
   if (S.msel) { S.msel = null; drawPane(); return; }
   if (S.edit || S.reply) { if (S.edit && field()) field().value = ''; S.edit = S.reply = null; drawPane(); return; }

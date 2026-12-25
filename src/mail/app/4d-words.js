@@ -8,7 +8,8 @@ function wordsSheet(text = '', then = null) {
     if (utf8(x).length > MAX_WORDS_LETTER) { said.textContent = 'That is too long for a link: about 4,000 letters is the most.'; return; }
     if (!(await secretOk(x))) return;
     go.disabled = true; go.textContent = 'Locking…'; said.textContent = ''; await new Promise((r) => setTimeout(r, 50));
-    try { const words = makeWords(), L = await lockWithWords(x, words); s.close(); wordsReady(L.link, words); then?.(); } catch (e) { go.disabled = false; go.textContent = 'Lock it'; said.textContent = /memory|alloc|range/i.test(e?.message || '') ? 'This device ran out of memory for that. Close other pages and try again.' : e?.message || explain(e); }
+    const mine = M; // locked or closed while this was being made: nothing of it may show
+    try { const words = makeWords(), L = await lockWithWords(x, words); if (M !== mine || !s.box.isConnected) return; s.close(); wordsReady(L.link, words); then?.(); } catch (e) { go.disabled = false; go.textContent = 'Lock it'; said.textContent = /memory|alloc|range/i.test(e?.message || '') ? 'This device ran out of memory for that. Close other pages and try again.' : e?.message || explain(e); }
   };
   const s = sheet('For someone without a mailbox', el('p', {}, 'They get a link that opens in any browser, and need nothing else. You tell them five secret words another way, such as a phone call.'), t, said, el('div', { class: 'end' }, go));
 }
@@ -22,13 +23,14 @@ const wordsOpen = new Map();
 /** Opening one that somebody sent: right here, with the five words. */
 function wordsCard(m, l) {
   const key = m.id + l.code.slice(0, 40), o = wordsOpen.get(key);
-  if (o) return [rich(o, { links: false }), SCAM.test(o) ? el('span', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, el('div', { class: 'row' }, btn('Close it', () => { wordsOpen.delete(key); drawPane(); }, 'sm'))];
+  if (o) return [o.hidden ? el('span', { class: 'bad small' }, 'It contains hidden characters.') : null, rich(o.message, { links: false }), SCAM.test(o.message) ? el('span', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, el('div', { class: 'row' }, btn('Close it', () => { wordsOpen.delete(key); drawPane(); }, 'sm'))];
   const ask5 = () => {
     const i = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': 'The five words', autofocus: true }), said = el('p', { class: 'bad small', role: 'alert' }), go = el('button', { type: 'submit', class: 'btn main' }, 'Open it');
     const s = sheet('The five words', el('form', { class: 'stack', onsubmit: async (e) => {
       e.preventDefault(); const w = readWords(i.value), bad = wordsProblem(w); if (bad) { said.textContent = bad; return; }
       go.disabled = true; go.textContent = 'Opening…'; await new Promise((r) => setTimeout(r, 50));
-      try { const x = await openWithWords(unb64u(l.code), w); i.value = ''; wordsOpen.set(key, x.message); s.close(); drawPane(); } catch (err) { go.disabled = false; go.textContent = 'Open it'; said.textContent = err?.message || explain(err); }
+      const mine = M;
+      try { const x = await openWithWords(unb64u(l.code), w); if (M !== mine || !s.box.isConnected) return; i.value = ''; wordsOpen.set(key, x); s.close(); drawPane(); } catch (err) { go.disabled = false; go.textContent = 'Open it'; said.textContent = err?.message || explain(err); }
     } }, i, said, el('div', { class: 'end' }, go)));
   };
   return [el('span', { class: 'small muted' }, 'It opens with five words. They should reach you another way, such as a phone call.'), el('div', { class: 'row wrap' }, btn('Open it here', ask5, 'sm main'), btn('Copy link', () => copy(l.url), 'sm'))];

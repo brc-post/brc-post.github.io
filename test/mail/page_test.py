@@ -1,10 +1,10 @@
 """BRC Mail in two real browsers, through a real relay on this machine, with real stamps."""
 import json, os, re, subprocess, sys, time, tempfile
 from playwright.sync_api import sync_playwright, expect
-os.environ['BRC_RELAYS'] = 'http://127.0.0.1:8791'
+PORT = int(os.environ.get('BRC_TEST_PORT', '8791')); os.environ['BRC_RELAYS'] = f'http://127.0.0.1:{PORT}'
 subprocess.run(['node', 'build-mail.mjs'], check=True); subprocess.run(['node', 'test/mail/build.mjs'], check=True)
 srv = subprocess.Popen(['node', 'test/mail/serve.mjs'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); srv.stdout.readline()
-URL = 'http://127.0.0.1:8792/mail/'; OUT = os.environ.get('SHOTS', 'build/mail-shots'); os.makedirs(OUT, exist_ok=True)
+URL = f'http://127.0.0.1:{PORT + 1}/mail/'; OUT = os.environ.get('SHOTS', 'build/mail-shots'); os.makedirs(OUT, exist_ok=True)
 expect.set_options(timeout=20000); n = 0; errs = []; PW = 'correct horse battery 9'
 def ok(t):
     global n; n += 1; print('  ✓', t, flush=True)

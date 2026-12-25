@@ -52,9 +52,10 @@ export function menu(at, items) {
   closeMenu();
   const node = el('div', { class: 'menu', role: 'menu' }, items.filter((x) => x !== false && x !== undefined).map((i) => (i === null ? el('hr') : i instanceof Node ? i : el('button', { type: 'button', role: 'menuitem', class: i[3] || '', onclick: () => { closeMenu(); i[2](); } }, icon(i[0]), el('span', {}, i[1])))));
   document.body.append(node);
-  const r = at.getBoundingClientRect ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y }, w = node.offsetWidth, h = node.offsetHeight;
+  const r = at.getBoundingClientRect ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y }, w = node.offsetWidth, H = window.visualViewport && visualViewport.scale < 1.05 ? visualViewport.height : innerHeight; // with a phone's keyboard open there is less room than the window says
+  node.style.maxHeight = `${Math.round(H - 16)}px`; const h = node.offsetHeight;
   node.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.right - w > 8 ? r.right - w : r.left))}px`;
-  node.style.top = `${r.bottom + h + 12 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - h - 4)}px`;
+  node.style.top = `${r.bottom + h + 12 < H ? r.bottom + 4 : r.top - h - 4 >= 8 ? r.top - h - 4 : Math.max(8, H - h - 8)}px`;
   openMenu = { node, from: at.focus ? at : null };
   node.querySelector('button')?.focus({ preventScroll: true });
   node.addEventListener('keydown', (e) => { const b = [...node.querySelectorAll('button')], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); b[(i + 1) % b.length].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); b.at(i - 1).focus(); } });

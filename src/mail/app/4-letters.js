@@ -77,11 +77,12 @@ function keepDraft(now = false) {
 function peopleLine(label, key, c, onChange) {
   const inp = el('input', { type: 'text', 'aria-label': label, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: key === 'to' ? 'Name, @name, address or link' : null }), sug = el('div', { class: 'sug', hidden: true, role: 'listbox' }), box = el('div', { class: 'to' });
   let sel = 0, opts = [], busy = false; const taken = () => [...c.to, ...c.cc, ...c.bcc];
+  const addAll = (g) => { inp.value = ''; for (const a of M.members(g)) if (!taken().includes(a)) c[key].push(a); paint(); onChange(); inp.focus(); };
   const add = (a) => { inp.value = ''; if (a === M.me) toast('That is your own mailbox.'); else if (!taken().includes(a)) c[key].push(a); paint(); onChange(); inp.focus(); };
   const direct = () => /^@\w|[0-9a-f]{64}/i.test(inp.value.trim());
   const resolve = async () => {
     const t = inp.value.trim(); if (!t || busy) return;
-    if (opts.length && !direct()) { add(opts[Math.min(sel, opts.length - 1)].a); return; }
+    if (opts.length && !direct()) { const o = opts[Math.min(sel, opts.length - 1)]; if (o.g) addAll(o.g); else add(o.a); return; }
     busy = true; inp.disabled = true;
     try {
       const f = await M.find(t), p = await M.lookup(f.a); if (!(await sureOf(f, f.nm || p.nm))) { inp.disabled = false; return; }
@@ -92,8 +93,10 @@ function peopleLine(label, key, c, onChange) {
   const suggest = () => {
     const t = inp.value.trim().toLowerCase().replace(/^@/, '');
     opts = t ? [...M.contacts.values()].filter((x) => ['friend', 'out'].includes(x.state) && !taken().includes(x.a) && (nameOf(x.a).toLowerCase().includes(t) || x.prof?.nm?.includes(t))).slice(0, 6) : [];
+    // A group's name stands for everyone in it.
+    if (t) for (const g of M.groups()) if (!g.left && !g.invited && g.name.toLowerCase().includes(t) && M.members(g).some((a) => !taken().includes(a)) && opts.length < 8) opts.push({ a: 'g', g });
     sel = Math.min(sel, Math.max(0, opts.length - 1)); sug.hidden = !opts.length;
-    sug.replaceChildren(...opts.map((x, i) => el('button', { type: 'button', role: 'option', tabindex: '-1', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onpointerdown: (e) => { e.preventDefault(); add(x.a); } }, face(x.a, 's'), el('span', {}, own(nameOf(x.a)), x.prof?.nm ? own('@' + x.prof.nm, 'small') : null))));
+    sug.replaceChildren(...opts.map((x, i) => el('button', { type: 'button', role: 'option', tabindex: '-1', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onpointerdown: (e) => { e.preventDefault(); if (x.g) addAll(x.g); else add(x.a); } }, x.g ? gface(x.g, 's') : face(x.a, 's'), x.g ? el('span', {}, own(x.g.name), el('small', {}, 'Everyone in this group')) : el('span', {}, own(nameOf(x.a)), x.prof?.nm ? own('@' + x.prof.nm, 'small') : null))));
   };
   inp.addEventListener('input', () => { sel = 0; suggest(); });
   inp.addEventListener('blur', () => { sug.hidden = true; if (direct()) resolve(); });

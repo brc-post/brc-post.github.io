@@ -769,7 +769,20 @@
 "This link is damaged. Ask for it again, and copy all of it.": "这个链接已损坏。请让对方重新发送，并完整复制。",
 "Part of this link is missing. Ask for it again, and copy all of it.": "这个链接不完整。请让对方重新发送，并完整复制。",
 "Those words don't open this letter. Check each one and their order.": "这些密语打不开这封信。请检查每个单词和它们的顺序。",
-"This letter is damaged inside.": "这封信的内容已损坏。"
+"This letter is damaged inside.": "这封信的内容已损坏。",
+"Share outside BRC Mail": "用其他应用分享",
+"That couldn't be shared. Save it instead.": "无法分享。请改为保存。",
+"Everyone in this group": "这个群里的所有人",
+"Show all of it": "显示全部内容",
+"Unread": "未读",
+"Everything is read": "全部已读",
+"Close this?": "要关闭吗？",
+"The words are gone for good once it closes, and nobody can open the letter without them.": "关闭后暗语就永远没有了，没有暗语谁也打不开这封信。",
+"You finished this letter on another device.": "你已在另一台设备上完成这封信。",
+"Looks after the group": "管理这个群",
+"Each message is locked separately for each person. Only the person who looks after the group can change who is in it.": "每条消息都为每个人单独加锁。只有管理这个群的人才能更改成员。",
+"The person who looked after this group has left, so nobody can add or remove people now.": "管理这个群的人已离开，现在没有人能添加或移除成员。",
+"you": "你"
 },
 "p": [
 [
