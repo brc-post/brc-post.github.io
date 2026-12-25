@@ -717,7 +717,9 @@
 "Waiting for an answer from": "正在等待回答：",
 "Choose someone else": "选择别人",
 "is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "会先收到询问。如果对方同意，就由对方决定谁在群里，你自己无法撤销。",
-"Ask them": "询问对方"
+"Ask them": "询问对方",
+"Some people haven't answered your invitation yet. Wait for them, or take the invitation back first.": "有人还没有回应你的邀请。请等他们回应，或先撤回邀请。",
+"said yes, but the group changed in the meantime. Ask again.": "同意了，但期间群有变化。请再询问一次。"
 },
 "p": [
 [

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SQ4dHA0s0tv/rw72vp1N2FxxwHkiodr4Ii21qmLi5YM='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5+DhuzIfIFduoM6AGQLPaVIG1LYem3sAhgizYD+5HJ8='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -17532,7 +17532,9 @@ zoo`.split("\n");
       "Waiting for an answer from": "\u6B63\u5728\u7B49\u5F85\u56DE\u7B54\uFF1A",
       "Choose someone else": "\u9009\u62E9\u522B\u4EBA",
       "is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "\u4F1A\u5148\u6536\u5230\u8BE2\u95EE\u3002\u5982\u679C\u5BF9\u65B9\u540C\u610F\uFF0C\u5C31\u7531\u5BF9\u65B9\u51B3\u5B9A\u8C01\u5728\u7FA4\u91CC\uFF0C\u4F60\u81EA\u5DF1\u65E0\u6CD5\u64A4\u9500\u3002",
-      "Ask them": "\u8BE2\u95EE\u5BF9\u65B9"
+      "Ask them": "\u8BE2\u95EE\u5BF9\u65B9",
+      "Some people haven't answered your invitation yet. Wait for them, or take the invitation back first.": "\u6709\u4EBA\u8FD8\u6CA1\u6709\u56DE\u5E94\u4F60\u7684\u9080\u8BF7\u3002\u8BF7\u7B49\u4ED6\u4EEC\u56DE\u5E94\uFF0C\u6216\u5148\u64A4\u56DE\u9080\u8BF7\u3002",
+      "said yes, but the group changed in the meantime. Ask again.": "\u540C\u610F\u4E86\uFF0C\u4F46\u671F\u95F4\u7FA4\u6709\u53D8\u5316\u3002\u8BF7\u518D\u8BE2\u95EE\u4E00\u6B21\u3002"
     },
     p: [
       [
@@ -22290,6 +22292,10 @@ ${body}`);
       this.addPass(null, [this.groupPass(v.gid)]);
       v.left = 1;
       delete v.invited;
+      delete v.offer;
+      delete v.willing;
+      delete v.asked;
+      delete v.pend;
       this.saveConv(v);
       this.toSelf({ op: "group", v });
       this.onChange("convs");
@@ -22308,6 +22314,7 @@ ${body}`);
         this.note(v, this.me, "added", { who: a });
       }
       for (const a of gone) this.note(v, this.me, "removed", { who: a });
+      if (gone.includes(v.asked)) delete v.asked;
       if (gone.length) this.newGroupPass(v);
       v.rv++;
       this.saveConv(v);
@@ -22319,10 +22326,16 @@ ${body}`);
     tooOld(v) {
       return v.members.filter((m) => m.a !== this.me && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a);
     }
+    /** Someone still thinking about an invitation would be left with the old owner, so the group waits for them. */
+    openInvites(v) {
+      return v.members.filter((m) => m.a !== this.me && !m.in).map((m) => m.a);
+    }
     handOver(id, a) {
       const v = this.convs.get(id);
       if (!v || v.admin !== this.me || v.left || a === this.me || !v.members.some((m) => m.a === a && m.in)) return;
+      if (this.openInvites(v).length) throw new MailError("openinv");
       if (this.tooOld(v).length) throw new MailError("oldver");
+      if (v.asked && v.asked !== a) this.queue(v.asked, { t: "go", g: v.gid, off: 1 });
       v.asked = a;
       this.saveConv(v);
       this.queue(a, { t: "go", g: v.gid });
@@ -22330,11 +22343,21 @@ ${body}`);
       this.onChange("convs");
     }
     /** My answer when the owner asks me to look after the group. Nobody becomes an owner without saying yes. */
+    takeBackOffer(id) {
+      const v = this.convs.get(id);
+      if (!v?.asked) return;
+      this.queue(v.asked, { t: "go", g: v.gid, off: 1 });
+      delete v.asked;
+      this.saveConv(v);
+      this.toSelf({ op: "group", v });
+      this.onChange("convs");
+    }
     answerOwner(id, yes) {
       const v = this.convs.get(id);
       if (!v?.offer) return;
       delete v.offer;
       if (yes) v.willing = v.admin;
+      else delete v.willing;
       this.saveConv(v);
       this.queue(v.admin, { t: "ga", g: v.gid, y: yes ? 1 : 0 });
       this.toSelf({ op: "group", v });
@@ -22342,8 +22365,11 @@ ${body}`);
     }
     passOn(v, a) {
       delete v.asked;
-      if (this.tooOld(v).length) {
+      if (this.tooOld(v).length || this.openInvites(v).length) {
+        this.note(v, a, "notyet");
         this.saveConv(v);
+        this.queue(a, { t: "go", g: v.gid, off: 1 });
+        this.onChange("convs");
         return;
       }
       v.rv++;
@@ -23046,8 +23072,13 @@ ${body}`);
         }
         case "go":
           if (inGroup && g.admin === a) {
-            g.offer = 1;
-            g.mark = 1;
+            if (p.off) {
+              delete g.offer;
+              delete g.willing;
+            } else {
+              g.offer = 1;
+              g.mark = 1;
+            }
             this.saveConv(g);
             this.onChange("convs");
           }
@@ -23097,6 +23128,8 @@ ${body}`);
         case "gl": {
           if (!g || !member) return;
           g.members = g.members.filter((m) => m.a !== a);
+          if (g.asked === a) delete g.asked;
+          if (g.pend) delete g.pend[a];
           this.note(g, a, "left");
           if (a === g.admin) g.noadmin = 1;
           if (g.admin === this.me && !g.invited && !g.req && !g.left) {
@@ -23140,6 +23173,9 @@ ${body}`);
         old.unread = 1;
       }
       if (!inIt) {
+        delete old.offer;
+        delete old.willing;
+        delete old.pend;
         if (!old.left) {
           old.left = 1;
           this.note(old, a, "youout", {}, at);
@@ -23178,6 +23214,11 @@ ${body}`);
       }
       const wait = heir && old.pend?.[heir];
       if (heir) delete old.pend;
+      else if (old.pend) {
+        for (const [x, y] of Object.entries(old.pend)) if (y.p.rv <= old.rv || !m.some((z) => z.a === x && z.in)) delete old.pend[x];
+        if (!Object.keys(old.pend).length) delete old.pend;
+      }
+      if (heir === this.me) this.toSelf({ op: "group", v: old });
       this.saveConv(old);
       this.onChange("convs");
       if (wait) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
@@ -25167,6 +25208,7 @@ ${message}`);
     other: "That backup belongs to a different mailbox.",
     file: "That isn't a BRC Mail backup, or it is damaged.",
     left: "You're no longer in this group.",
+    openinv: "Some people haven't answered your invitation yet. Wait for them, or take the invitation back first.",
     oldver: "Everyone in the group needs the new version of BRC Mail first.",
     gone: "That device is no longer in your mailbox.",
     storage: "This device couldn't save your mail, so nothing was sent.",
@@ -26245,7 +26287,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function noteText(m) {
     const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
-    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", n(m.who)], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
+    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", n(m.who)], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
@@ -27931,13 +27973,17 @@ ${x.value}`)) return;
       cd("People", v.members.map((m) => el("div", { class: "row" }, face(m.a, "s"), el("button", { type: "button", class: "link grow", style: "text-decoration:none;color:inherit", onclick: () => m.a !== M2.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el("span", { class: "tag b" }, "Made the group") : !m.in ? el("span", { class: "tag" }, "Invited") : null, mine && m.a !== M2.me ? ib("x", "Remove from the group", () => out(m.a)) : null)), mine && v.members.length < 25 ? btn("Invite someone", add2, "sm", "plus") : null),
       cd("This chat", sw(v.muted, "Mute", "No notifications from this group, except when someone writes your name with @.", (x) => M2.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), v.left ? null : el("div", { class: "row" }, el("span", { class: "grow" }, "Disappearing messages"), btn(ttlName(v.ttl), () => ttlSheet(v), "sm"))),
       sharedCard(v.id),
-      mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), v.asked ? el("p", {}, el("span", {}, "Waiting for an answer from"), " ", own(nameOf(v.asked), "b")) : null, btn(v.asked ? "Choose someone else" : "Choose someone", () => handSheet(v), "sm")) : null,
+      mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), v.asked ? el("p", {}, el("span", {}, "Waiting for an answer from"), " ", own(nameOf(v.asked), "b")) : null, el("div", { class: "row wrap" }, btn(v.asked ? "Choose someone else" : "Choose someone", () => handSheet(v), "sm"), v.asked ? btn("Take it back", () => M2.takeBackOffer(v.id), "sm") : null)) : null,
       el("p", { class: "small muted" }, "Each message is locked separately for each person. Only the person who made the group can change who is in it."),
       v.left ? null : btn("Leave the group", () => leaveAsk(v), "warn")
     ];
   }
   function handSheet(v) {
-    const old = M2.tooOld(v);
+    const open = M2.openInvites(v), old = M2.tooOld(v);
+    if (open.length) {
+      sheet("Hand it over", el("p", {}, "Some people haven't answered your invitation yet. Wait for them, or take the invitation back first."), own(open.map(nameOf).join(", "), "b"));
+      return;
+    }
     if (old.length) {
       sheet("Hand it over", el("p", {}, "Everyone in the group needs the new version of BRC Mail first. We haven't seen it yet from:"), own(old.map(nameOf).join(", "), "b"), el("p", { class: "small muted" }, "It arrives by itself the next time they open BRC Mail and write or read something."));
       return;
@@ -28047,7 +28093,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "eeceb55a"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "383ca98c"))
     ];
   }
   function phoneSheet() {

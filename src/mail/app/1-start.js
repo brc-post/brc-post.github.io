@@ -102,6 +102,7 @@ const ERR = {
   taken: 'That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.', name: 'Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.',
   devices: 'This mailbox is already open on 5 devices. Remove one first.', refused: 'The relay refused that.', nofile: 'This file is no longer available. Files are kept for 30 days.',
   other: 'That backup belongs to a different mailbox.', file: 'That isn\'t a BRC Mail backup, or it is damaged.', left: 'You\'re no longer in this group.',
+  openinv: 'Some people haven\'t answered your invitation yet. Wait for them, or take the invitation back first.',
   oldver: 'Everyone in the group needs the new version of BRC Mail first.',
   gone: 'That device is no longer in your mailbox.', storage: 'This device couldn\'t save your mail, so nothing was sent.', removed: 'This device was removed from the mailbox.',
 };

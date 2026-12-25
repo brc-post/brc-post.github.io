@@ -506,7 +506,7 @@ export class Mail {
     const p = this.groupPass(v.gid), me = v.members.find((m) => m.a === this.me); if (me) { me.in = 1; me.p = p; me.n = this.self.name; }
     this.addPass(p); this.saveConv(v); this.queue(v.admin, { t: 'gj', g: v.gid, gp: p }); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
-  leaveGroup(id) { const v = this.convs.get(id); if (!v || v.left) return; this.toAll(v, { t: 'gl' }); if (v.invited) this.queue(v.admin, { t: 'gl', g: v.gid }); this.addPass(null, [this.groupPass(v.gid)]); v.left = 1; delete v.invited; this.saveConv(v); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
+  leaveGroup(id) { const v = this.convs.get(id); if (!v || v.left) return; this.toAll(v, { t: 'gl' }); if (v.invited) this.queue(v.admin, { t: 'gl', g: v.gid }); this.addPass(null, [this.groupPass(v.gid)]); v.left = 1; delete v.invited; delete v.offer; delete v.willing; delete v.asked; delete v.pend; this.saveConv(v); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
   changeGroup(id, { name, add = [], remove = [] }) {
     const v = this.convs.get(id); if (v.admin !== this.me || v.left) return;
     if (name) { v.name = clean(name, 60) || v.name; this.note(v, this.me, 'named', { x: v.name }); }
@@ -514,20 +514,26 @@ export class Mail {
     v.members = v.members.filter((m) => !gone.includes(m.a));
     for (const a of add) if (!v.members.some((m) => m.a === a) && v.members.length < MAX_GROUP) { v.members.push({ a, n: this.contacts.get(a)?.their || '' }); this.note(v, this.me, 'added', { who: a }); }
     for (const a of gone) this.note(v, this.me, 'removed', { who: a });
+    if (gone.includes(v.asked)) delete v.asked;
     if (gone.length) this.newGroupPass(v);
     v.rv++; this.saveConv(v); this.roster(v, gone); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   /** Hands the group to someone else in it. Everyone has to follow, and 0.3.0 can't, so it waits until all have a newer version. */
   tooOld(v) { return v.members.filter((m) => m.a !== this.me && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a); }
+  /** Someone still thinking about an invitation would be left with the old owner, so the group waits for them. */
+  openInvites(v) { return v.members.filter((m) => m.a !== this.me && !m.in).map((m) => m.a); }
   handOver(id, a) {
     const v = this.convs.get(id); if (!v || v.admin !== this.me || v.left || a === this.me || !v.members.some((m) => m.a === a && m.in)) return;
+    if (this.openInvites(v).length) throw new MailError('openinv');
     if (this.tooOld(v).length) throw new MailError('oldver');
+    if (v.asked && v.asked !== a) this.queue(v.asked, { t: 'go', g: v.gid, off: 1 });
     v.asked = a; this.saveConv(v); this.queue(a, { t: 'go', g: v.gid }); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   /** My answer when the owner asks me to look after the group. Nobody becomes an owner without saying yes. */
-  answerOwner(id, yes) { const v = this.convs.get(id); if (!v?.offer) return; delete v.offer; if (yes) v.willing = v.admin; this.saveConv(v); this.queue(v.admin, { t: 'ga', g: v.gid, y: yes ? 1 : 0 }); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
+  takeBackOffer(id) { const v = this.convs.get(id); if (!v?.asked) return; this.queue(v.asked, { t: 'go', g: v.gid, off: 1 }); delete v.asked; this.saveConv(v); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
+  answerOwner(id, yes) { const v = this.convs.get(id); if (!v?.offer) return; delete v.offer; if (yes) v.willing = v.admin; else delete v.willing; this.saveConv(v); this.queue(v.admin, { t: 'ga', g: v.gid, y: yes ? 1 : 0 }); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
   passOn(v, a) {
-    delete v.asked; if (this.tooOld(v).length) { this.saveConv(v); return; }
+    delete v.asked; if (this.tooOld(v).length || this.openInvites(v).length) { this.note(v, a, 'notyet'); this.saveConv(v); this.queue(a, { t: 'go', g: v.gid, off: 1 }); this.onChange('convs'); return; }
     v.rv++; v.admin = a; this.saveConv(v); this.note(v, this.me, 'owner', { who: a }); this.roster(v, [], { adm: a }); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   newGroupPass(v) { const old = this.groupPass(v.gid); v.gpn = (v.gpn || 0) + 1; const p = this.groupPass(v.gid), me = v.members.find((m) => m.a === this.me); if (me) me.p = p; this.addPass(p, [old]); return p; }
@@ -820,13 +826,13 @@ export class Mail {
       case 'del': { const m = own(p.id); if (!m || m.from !== a) return; this.blank(m); this.onChange('msgs'); break; }
       case 'ttl': { const v = p.g ? g : this.convs.get('d:' + a); if (!v || (p.g && !member) || !Number.isInteger(p.s) || p.s < 0 || p.s > 366 * 86400) return; v.ttl = p.s; this.saveConv(v); this.note(v, a, 'ttl', { s: p.s }, ts); this.onChange('msgs'); break; }
       case 'li': { const m = own(p.id); if (!m?.li || m.gone || (p.g ? !inGroup : stranger)) return; if (listApply(m, p, a)) { this.save(['msgs', m.id, m]); this.onChange('msgs'); } break; }
-      case 'go': if (inGroup && g.admin === a) { g.offer = 1; g.mark = 1; this.saveConv(g); this.onChange('convs'); } break;
+      case 'go': if (inGroup && g.admin === a) { if (p.off) { delete g.offer; delete g.willing; } else { g.offer = 1; g.mark = 1; } this.saveConv(g); this.onChange('convs'); } break;
       case 'ga': if (inGroup && g.admin === this.me && g.asked === a && member.in) { if (p.y) this.passOn(g, a); else { delete g.asked; this.note(g, a, 'nothanks'); this.saveConv(g); this.onChange('convs'); } } break;
       case 'pin': { const v = p.g ? g : this.convs.get('d:' + a), m = own(p.id); if (!v || (p.g && !inGroup) || (!p.g && stranger) || !m || m.gone || m.conv !== v.id) return; if (p.on) { if (v.pin === m.id) return; v.pin = m.id; this.note(v, a, 'pinned', {}, ts); } else if (v.pin === m.id) v.pin = ''; this.saveConv(v); this.onChange('msgs'); break; }
       case 'retry': if (w.isId(p.e)) this.resend(a, p.e); break;
       case 'gi': this.takeRoster(a, c, p, at, stranger); break;
       case 'gj': { if (!g || g.admin !== this.me || g.invited || g.req || g.left || !member || !/^[0-9a-f]{32}$/.test(p.gp || '')) return; const first = !member.in; member.in = 1; member.p = p.gp; if (named) member.n = named; g.rv++; this.saveConv(g); if (first) this.note(g, a, 'joined'); this.roster(g); this.onChange('convs'); break; }
-      case 'gl': { if (!g || !member) return; g.members = g.members.filter((m) => m.a !== a); this.note(g, a, 'left'); if (a === g.admin) g.noadmin = 1; if (g.admin === this.me && !g.invited && !g.req && !g.left) { g.rv++; this.newGroupPass(g); this.roster(g); } this.saveConv(g); this.onChange('convs'); break; }
+      case 'gl': { if (!g || !member) return; g.members = g.members.filter((m) => m.a !== a); if (g.asked === a) delete g.asked; if (g.pend) delete g.pend[a]; this.note(g, a, 'left'); if (a === g.admin) g.noadmin = 1; if (g.admin === this.me && !g.invited && !g.req && !g.left) { g.rv++; this.newGroupPass(g); this.roster(g); } this.saveConv(g); this.onChange('convs'); break; }
     }
   }
   takeRoster(a, c, p, at, stranger) {
@@ -842,7 +848,7 @@ export class Mail {
     const inIt = m.some((x) => x.a === this.me), name = clean(p.gn, 60) || 'Group';
     if (!old) { if (!inIt || this.groups().filter((x) => x.invited && x.admin === a).length >= 5) return; const v = this.conv(id, { kind: 'group', gid: p.g, admin: a, gpn: 0 }); Object.assign(v, { name, members: m, rv: p.rv, invited: 1, ttl: Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400 ? p.ttl : 0, unread: 1, last: at }); if (stranger) v.req = a; this.saveConv(v); this.onChange('convs'); this.onNew({ from: a, kind: 'invite', conv: id }, v); return; }
     if (old.left && inIt) { old.left = 0; old.invited = 1; old.unread = 1; }
-    if (!inIt) { if (!old.left) { old.left = 1; this.note(old, a, 'youout', {}, at); this.addPass(null, [this.groupPass(p.g)]); } old.rv = p.rv; this.saveConv(old); this.onChange('convs'); return; }
+    if (!inIt) { delete old.offer; delete old.willing; delete old.pend; if (!old.left) { old.left = 1; this.note(old, a, 'youout', {}, at); this.addPass(null, [this.groupPass(p.g)]); } old.rv = p.rv; this.saveConv(old); this.onChange('convs'); return; }
     if (old.name !== name) this.note(old, a, 'named', { x: name }, at);
     const was = new Map(old.members.map((x) => [x.a, x]));
     let lost = false;
@@ -854,7 +860,8 @@ export class Mail {
     const heir = w.isAddress(p.adm) && p.adm !== a && !old.invited && !old.req && !old.left && m.some((x) => x.a === p.adm && x.in) && (p.adm === this.me ? old.willing === a : was.get(p.adm)?.in) ? p.adm : null;
     if (heir) { old.admin = heir; delete old.noadmin; delete old.willing; delete old.offer; this.note(old, a, 'owner', { who: heir }, at); }
     if (!old.invited) { const knew = me.in; me.in = 1; me.p = lost ? this.newGroupPass(old) : this.groupPass(p.g); if ((lost || !knew) && old.admin !== this.me) this.queue(old.admin, { t: 'gj', g: p.g, gp: me.p }); }
-    const wait = heir && old.pend?.[heir]; if (heir) delete old.pend;
+    const wait = heir && old.pend?.[heir]; if (heir) delete old.pend; else if (old.pend) { for (const [x, y] of Object.entries(old.pend)) if (y.p.rv <= old.rv || !m.some((z) => z.a === x && z.in)) delete old.pend[x]; if (!Object.keys(old.pend).length) delete old.pend; }
+    if (heir === this.me) this.toSelf({ op: 'group', v: old }); // my other devices may not have heard my yes yet
     this.saveConv(old); this.onChange('convs');
     if (wait) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
   }
