@@ -782,7 +782,10 @@
 "Looks after the group": "管理这个群",
 "Each message is locked separately for each person. Only the person who looks after the group can change who is in it.": "每条消息都为每个人单独加锁。只有管理这个群的人才能更改成员。",
 "The person who looked after this group has left, so nobody can add or remove people now.": "管理这个群的人已离开，现在没有人能添加或移除成员。",
-"you": "你"
+"you": "你",
+"Has it arrived?": "到账了吗？",
+"{0} and wait there until it finds your payment.": "{0}，在那里等它找到你的付款。",
+"Tap “See this payment”, copy its link, and paste it here.": "点“查看这笔付款”，复制它的链接，粘贴到这里。"
 },
 "p": [
 [

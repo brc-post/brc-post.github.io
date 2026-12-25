@@ -16,7 +16,7 @@ import { keptPasskey, forgetPasskey, passkeyHere, addPasskey, openPasskey } from
 import { makeStamp } from '../stamp.js';
 import { startDemo } from '../demo.js';
 import { makeWords, lockWithWords, openWithWords, readWords, wordsProblem, fromBase64Url as unb64u } from '../../pass-core.js';
-import { findLinks, forgetLinks, readLink, openSealed, readPayLink, payUrl, POST, PULSE, VAULT } from '../links.js';
+import { findLinks, forgetLinks, readLink, openSealed, readPayLink, payUrl, wantUrl, POST, PULSE, VAULT } from '../links.js';
 import { $, el, own, icon, ib, btn, mark, toast, sheet, topSheet, closeSheets, ask, menu, closeMenu, copy, save, rich } from '../ui.js';
 
 const RELAYS = __RELAY_LIST__, SITE = 'https://brc-post.github.io/mail/', KEYBOX = 'brc-post:mailbox', PREFS = 'brc-mail:prefs';

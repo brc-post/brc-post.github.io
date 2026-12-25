@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aYE7CgzdDYzHPX9yOP9UbacxmcO9CI9RKQIgAQg9nQU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s2fbvU2t5sJbAe8FygrR7O19cbRVeEf4pK29P6E6ISE='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -17603,7 +17603,10 @@ zoo`.split("\n");
       "Looks after the group": "\u7BA1\u7406\u8FD9\u4E2A\u7FA4",
       "Each message is locked separately for each person. Only the person who looks after the group can change who is in it.": "\u6BCF\u6761\u6D88\u606F\u90FD\u4E3A\u6BCF\u4E2A\u4EBA\u5355\u72EC\u52A0\u9501\u3002\u53EA\u6709\u7BA1\u7406\u8FD9\u4E2A\u7FA4\u7684\u4EBA\u624D\u80FD\u66F4\u6539\u6210\u5458\u3002",
       "The person who looked after this group has left, so nobody can add or remove people now.": "\u7BA1\u7406\u8FD9\u4E2A\u7FA4\u7684\u4EBA\u5DF2\u79BB\u5F00\uFF0C\u73B0\u5728\u6CA1\u6709\u4EBA\u80FD\u6DFB\u52A0\u6216\u79FB\u9664\u6210\u5458\u3002",
-      you: "\u4F60"
+      you: "\u4F60",
+      "Has it arrived?": "\u5230\u8D26\u4E86\u5417\uFF1F",
+      "{0} and wait there until it finds your payment.": "{0}\uFF0C\u5728\u90A3\u91CC\u7B49\u5B83\u627E\u5230\u4F60\u7684\u4ED8\u6B3E\u3002",
+      "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "\u70B9\u201C\u67E5\u770B\u8FD9\u7B14\u4ED8\u6B3E\u201D\uFF0C\u590D\u5236\u5B83\u7684\u94FE\u63A5\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002"
     },
     p: [
       [
@@ -24963,6 +24966,7 @@ ${message}`);
     const m = /#block=([1-9]\d{0,8})&p=([1-9]\d{0,4})/.exec(String(text));
     return m && /pb-hash\.github\.io\/brc-pulse\//.test(text) ? { k: "pay", h: Number(m[1]), p: Number(m[2]) } : null;
   }
+  var wantUrl = (q, ts) => `${PULSE}#my=${q.a}&want=${q.v}&since=${Math.floor(ts / 1e3)}${q.n ? `&for=${encodeURIComponent(q.n.slice(0, 40))}` : ""}`;
   var payUrl = (l, ask2) => `${PULSE}#block=${l.h}&p=${l.p}${ask2 ? `&to=${ask2.a}&amt=${ask2.v}` : ""}`;
 
   // src/mail/ui.js
@@ -26684,7 +26688,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       el("span", { class: "mono" }, m.brc.a),
       lookalikeOf(m.brc.a) ? el("span", { class: "bad small" }, "Careful: this address imitates an official BRC Works address.") : null,
       m.from === M2.me ? null : el("span", { class: "small muted" }, "BRC Mail never sends coins. Pay from your own wallet, and only if you expected this."),
-      el("div", { class: "row wrap" }, btn("Copy address", () => copy(m.brc.a), "sm"), btn("Copy amount", () => copy(m.brc.v), "sm"), m.from !== M2.me && !m.got && !M2.convs.get(m.conv)?.req ? btn("I've paid", () => paidSheet(m), "sm main") : null),
+      el("div", { class: "row wrap" }, btn("Copy address", () => copy(m.brc.a), "sm"), btn("Copy amount", () => copy(m.brc.v), "sm"), m.from === M2.me && !m.got ? goto("Has it arrived?", wantUrl(m.brc, m.ts)) : null, m.from !== M2.me && !m.got && !M2.convs.get(m.conv)?.req ? btn("I've paid", () => paidSheet(m), "sm main") : null),
       m.got ? el("span", { class: "tag g" }, icon("check"), m.from === M2.me ? "You marked this as paid" : "They say it arrived") : m.from === M2.me && !M2.convs.get(m.conv)?.req ? linkBtn("Mark as paid", () => M2.gotPaid(m.id)) : null
     ));
     if (m.li) out.push(listCard(m));
@@ -27154,7 +27158,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
     const i = el("input", { type: "text", "aria-label": "Payment link", placeholder: "https://pb-hash.github.io/brc-pulse/#block=\u2026&p=\u2026", autocomplete: "off", autocapitalize: "none", spellcheck: "false", autofocus: true }), said = el("p", { class: "bad small", role: "alert" });
     const s = sheet(
       "Show that you paid",
-      el("ol", { class: "small steps" }, el("li", {}, "Pay from your own wallet, and wait until the payment is in a block."), el("li", {}, [el("a", { href: `${PULSE}#my=${m.brc.a}`, target: "_blank", rel: "noopener noreferrer" }, "Open their address on BRC Pulse"), " and tap the block number of your payment."]), el("li", {}, "Copy the link to your payment there, and paste it here.")),
+      el("ol", { class: "small steps" }, el("li", {}, "Pay from your own wallet, and wait until the payment is in a block."), el("li", {}, [el("a", { href: wantUrl(m.brc, m.ts), target: "_blank", rel: "noopener noreferrer" }, "Open their address on BRC Pulse"), " and wait there until it finds your payment."]), el("li", {}, "Tap \u201CSee this payment\u201D, copy its link, and paste it here.")),
       i,
       said,
       el("div", { class: "end" }, btn("Send", () => {
@@ -28547,7 +28551,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "fb47d448"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "10a0e8cb"))
     ];
   }
   function phoneSheet() {
