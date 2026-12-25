@@ -45,27 +45,31 @@ async function forwardAll(list) {
   const files = got.some(([, f]) => f.length), can = (id) => !files || M.canAttach(M.members(M.convs.get(id)));
   choose('Forward to', async (ids) => {
     const ok = ids.filter(can), no = ids.length - ok.length; if (!ok.length) { toast(ERR.files); return; }
-    try {
-      for (const id of ok) for (const [m, fs] of got) { // each copy of a file is locked with a key of its own
+    const missed = [];
+    for (const id of ok) try {
+      for (const [m, fs] of got) { // each copy of a file is locked with a key of its own
         const at = []; for (const f of fs) at.push(await M.attach(f));
         M.sendChat(id, { text: m.li ? '' : m.x, files: at, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
       }
-    } catch (e) { oops(e); return; }
-    if (ids.length === 1) openConv(ok[0]); else toast(no ? `Sent to ${ok.length}. ${no} can't get files yet: they haven't accepted you.` : `Sent to ${ok.length}, each in their own chat.`);
+    } catch (e) { if (ids.length === 1) { oops(e); return; } missed.push(id); }
+    if (missed.length) toast(el('span', {}, 'Everyone else has it, but it did not go to:', ' ', own(missed.map((id) => convName(M.convs.get(id))).join(', '))), null, 9000);
+    else if (ids.length === 1) openConv(ok[0]); else toast(no ? `Sent to ${ok.length}. ${no} can't get files yet: they haven't accepted you.` : `Sent to ${ok.length}, each in their own chat.`);
   }, false, true);
 }
 /** Someone to do something with. With several, fn gets a list; without, one conversation. */
 function choose(title, fn, onlyPeople = false, several = false) {
   const on = new Set(); let many = false;
-  const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() }), foot = el('div', { class: 'row' });
+  const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() }), foot = el('div', { class: 'row wrap' });
   const ready = (id) => { if (id === 'n:self') M.saveConv(M.notes()); else if (id.startsWith('d:')) M.dm(id.slice(2)); };
   const done = (ids) => { ids.forEach(ready); s.close(); fn(several ? ids : ids[0]); };
-  const pick = (id, f, n) => el('button', { type: 'button', class: 'row' + (on.has(id) ? ' on' : ''), 'aria-pressed': many ? String(on.has(id)) : null, onclick: () => { if (!many) { done([id]); return; } if (on.has(id)) on.delete(id); else if (on.size < 25) on.add(id); const at = box.scrollTop, i = [...box.children].findIndex((x) => x === document.activeElement); paint(); box.scrollTop = at; box.children[i]?.focus(); } }, f, own(n, 'span'), many && on.has(id) ? icon('check') : null);
+  const pick = (id, f, n) => el('button', { type: 'button', class: 'row' + (on.has(id) ? ' on' : ''), 'aria-pressed': many ? String(on.has(id)) : null, onclick: () => { if (!many) { done([id]); return; } if (on.has(id)) on.delete(id); else if (on.size < 25) on.add(id); const at = box.scrollTop, i = [...box.children].findIndex((x) => x === document.activeElement); paint(); box.scrollTop = at; box.children[i]?.focus(); } }, f, own(n, 'span'), many && on.has(id) ? icon('check') : null), said = el('p', { class: 'small muted', translate: 'no', style: 'margin:0;flex:1 1 100%' });
+  const label = (id) => (id === 'n:self' ? T('Notes to myself') : id.startsWith('d:') ? nameOf(id.slice(2)) : M.convs.get(id)?.name || '');
   const paint = () => {
     const f = q.value.toLowerCase(), g = onlyPeople ? [] : M.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M.contacts.values()].filter((c) => ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
     box.replaceChildren(...(!onlyPeople && T('Notes to myself').toLowerCase().includes(f) ? [pick('n:self', convFace(M.convs.get('n:self') || { kind: 'self' }, 's'), T('Notes to myself'))] : []), ...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => pick('d:' + c.a, face(c.a, 's'), nameOf(c.a))));
     if (!box.children.length) box.append(el('p', { class: 'muted' }, 'Nobody found.'));
-    foot.replaceChildren(...(!several ? [] : many ? [el('button', { type: 'button', class: 'btn main', disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : 'Send')] : [linkBtn('Choose several', () => { many = true; paint(); q.focus(); })]));
+    said.textContent = [...on].map(label).join(', ');
+    foot.replaceChildren(...(many && on.size ? [said] : []), ...(!several ? [] : many ? [el('button', { type: 'button', class: 'btn main', disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : 'Send')] : [linkBtn('Choose several', () => { many = true; paint(); q.focus(); })]));
   };
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); box.querySelector('button')?.click(); if (many) { q.value = ''; paint(); } } });
   const s = sheet(title, q, box, several ? foot : null); paint();
@@ -74,10 +78,11 @@ function compose(d = {}) {
   flushDraft(); closeSheets();
   const id = d.id || `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   S.compose = { to: [], cc: [], bcc: [], su: '', x: sign(), files: [], th: null, re: null, ...structuredClone(d), id };
-  S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]); S.compose.shared = JSON.stringify([S.compose.su, S.compose.x]); S.conv = null; S.page = null; paneKey = ''; draw();
+  S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]); S.compose.shared = written(S.compose); S.conv = null; S.page = null; paneKey = ''; draw();
   const p = $('#pane'), t = $('textarea', p); t.selectionStart = t.selectionEnd = 0; (S.compose.to.length ? t : $('.to input', p)).focus(); t.scrollTop = 0;
 }
 let dTimer = null;
+const written = (c) => JSON.stringify([c.su, c.x, c.to, c.cc, c.bcc, c.files.length]);
 function keepDraft(now = false) {
   const c = S.compose; if (!c || c.done) return;
   clearTimeout(dTimer);
@@ -86,7 +91,7 @@ function keepDraft(now = false) {
     if (JSON.stringify([c.su, c.x, c.to]) === start && !c.files.length && !M.drafts.has(c.id)) return;
     if (!c.to.length && !c.su.trim() && !c.x.trim() && !c.files.length) { if (M.drafts.has(c.id)) M.dropDraft(c.id); } else M.saveDraft(structuredClone(d));
   };
-  if (now) { go(); M.shareDraft(c.id); c.shared = JSON.stringify([c.su, c.x]); } else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
+  if (now) { go(); M.shareDraft(c.id); c.shared = written(c); } else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
 }
 /** One line of people: To, Copy or Hidden. */
 function peopleLine(label, key, c, onChange) {

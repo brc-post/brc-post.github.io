@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rEXvBRpvJ2XgEDMzvS/lLZreQt9jOQqeDCauBrY+0Dg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mF/A2pM6j2qiSE64cI/NXPBbgavvAD4A306+r0caLFQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -17642,7 +17642,8 @@ zoo`.split("\n");
       "Forward to several people": "\u8F6C\u53D1\u7ED9\u591A\u4EBA",
       "Choose several when you forward. Each gets it in their own chat.": "\u8F6C\u53D1\u65F6\u9009\u62E9\u591A\u4E2A\u3002\u6BCF\u4E2A\u4EBA\u90FD\u5728\u81EA\u5DF1\u7684\u804A\u5929\u4E2D\u6536\u5230\u3002",
       "In Settings, under Look.": "\u5728\u201C\u8BBE\u7F6E\u201D\u7684\u201C\u5916\u89C2\u201D\u4E2D\u3002",
-      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587"
+      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587",
+      "Everyone else has it, but it did not go to:": "\u5176\u4ED6\u4EBA\u90FD\u6536\u5230\u4E86\uFF0C\u4F46\u6CA1\u6709\u53D1\u7ED9\uFF1A"
     },
     p: [
       [
@@ -18258,7 +18259,7 @@ zoo`.split("\n");
       "Mail delivers it": "Mail lo entrega",
       "BRC Works": "BRC Works",
       "Mail is one of four small, independent tools for BrowserCoin.": "Mail es una de cuatro herramientas peque\xF1as e independientes para BrowserCoin.",
-      "Back up a wallet, or your mailbox key on paper.": "Haz una copia en papel de una billetera o de la clave de tu buz\xF3n.",
+      "Back up a wallet, or your mailbox key on paper.": "Haz una copia de una billetera, o de la clave de tu buz\xF3n en papel.",
       "Write to someone without a mailbox, sign a message, postmark a file.": "Escribe a alguien sin buz\xF3n, firma un mensaje, pon matasellos a un archivo.",
       "See the chain live, and check payments and signatures.": "Mira la cadena en vivo y comprueba pagos y firmas.",
       "Only BRC Vault ever asks for a key that holds coins. If anything else asks for yours, it isn't us.": "Solo BRC Vault pide alguna vez una clave que guarda monedas. Si otra cosa te pide la tuya, no somos nosotros.",
@@ -18374,7 +18375,7 @@ zoo`.split("\n");
       "Not now": "Ahora no",
       "Instead of typing the password. Whoever can unlock this device this way can then read your mail. The password keeps working.": "En vez de escribir la contrase\xF1a. Quien pueda desbloquear as\xED este dispositivo podr\xE1 leer tu correo. La contrase\xF1a sigue funcionando.",
       "Off. You can also delete \u201CBRC Mail\u201D from this device's saved passkeys.": "Desactivado. Tambi\xE9n puedes borrar \u201CBRC Mail\u201D de las llaves de acceso guardadas en este dispositivo.",
-      "Your mail is only on this device. Save a locked copy now and then, or add your phone.": "Tu correo solo est\xE1 en este dispositivo. Guarda de vez en cuando una copia cerrada, o agrega tu tel\xE9fono.",
+      "Your mail is only on this device. Save a locked copy now and then, or add your phone.": "Tu correo solo est\xE1 en este dispositivo. Guarda de vez en cuando una copia cerrada con llave, o agrega tu tel\xE9fono.",
       Later: "M\xE1s tarde",
       "Size of the text": "Tama\xF1o del texto",
       Small: "Peque\xF1o",
@@ -18473,7 +18474,8 @@ zoo`.split("\n");
       "Forward to several people": "Reenviar a varias personas",
       "Choose several when you forward. Each gets it in their own chat.": "Elige varias al reenviar. Cada quien lo recibe en su propio chat.",
       "In Settings, under Look.": "En Ajustes, en Aspecto.",
-      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587"
+      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587",
+      "Everyone else has it, but it did not go to:": "Los dem\xE1s ya lo tienen, pero no sali\xF3 para:"
     },
     p: [
       ["Needs %N1 stamps: a few seconds of work each.", "Necesita %N1 sellos: unos segundos de trabajo cada uno."],
@@ -26298,7 +26300,7 @@ ${message}`);
     }
     return false;
   }
-  var SCAM = /private key|recovery (words|phrase)|seed phrase|wallet file|secret words|clave privada|frase (semilla|de recuperaci)|私钥|助记词/i;
+  var SCAM = /private key|recovery (words|phrase)|seed phrase|wallet file|secret words|clave privada|frase (semilla|de recuperaci)|palabras (secretas|de recuperaci)|clave secreta|(your|mailbox) password|tu contrase[ñn]a|私钥|助记词/i;
   var COINS = "That file holds a wallet with coins, not a mailbox. BRC Mail never opens those.";
   function storedBox() {
     if (EMBEDDED) return null;
@@ -26690,7 +26692,7 @@ ${message}`);
   function changed(what) {
     if (!M2) return;
     if (what === "drafts" && S.compose && M2.sentElsewhere === S.compose.id) {
-      const c = S.compose, { start, done, shared, ...d } = c, more = JSON.stringify([c.su, c.x]) !== c.shared;
+      const c = S.compose, { start, done, shared, ...d } = c, more = written(c) !== c.shared;
       c.done = true;
       clearTimeout(dTimer);
       S.compose = null;
@@ -28163,24 +28165,29 @@ ${M2.self.settings.sign}` : "";
         toast(ERR.files);
         return;
       }
-      try {
-        for (const id of ok) for (const [m, fs] of got) {
+      const missed = [];
+      for (const id of ok) try {
+        for (const [m, fs] of got) {
           const at = [];
           for (const f of fs) at.push(await M2.attach(f));
           M2.sendChat(id, { text: m.li ? "" : m.x, files: at, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
         }
       } catch (e) {
-        oops(e);
-        return;
+        if (ids.length === 1) {
+          oops(e);
+          return;
+        }
+        missed.push(id);
       }
-      if (ids.length === 1) openConv(ok[0]);
+      if (missed.length) toast(el("span", {}, "Everyone else has it, but it did not go to:", " ", own(missed.map((id) => convName(M2.convs.get(id))).join(", "))), null, 9e3);
+      else if (ids.length === 1) openConv(ok[0]);
       else toast(no2 ? `Sent to ${ok.length}. ${no2} can't get files yet: they haven't accepted you.` : `Sent to ${ok.length}, each in their own chat.`);
     }, false, true);
   }
   function choose(title, fn, onlyPeople = false, several = false) {
     const on = /* @__PURE__ */ new Set();
     let many = false;
-    const box = el("div", { class: "pick", style: "max-height:50vh;overflow:auto" }), q = el("input", { type: "search", placeholder: "Search", "aria-label": "Search", autofocus: true, oninput: () => paint() }), foot = el("div", { class: "row" });
+    const box = el("div", { class: "pick", style: "max-height:50vh;overflow:auto" }), q = el("input", { type: "search", placeholder: "Search", "aria-label": "Search", autofocus: true, oninput: () => paint() }), foot = el("div", { class: "row wrap" });
     const ready = (id) => {
       if (id === "n:self") M2.saveConv(M2.notes());
       else if (id.startsWith("d:")) M2.dm(id.slice(2));
@@ -28201,12 +28208,14 @@ ${M2.self.settings.sign}` : "";
       paint();
       box.scrollTop = at;
       box.children[i]?.focus();
-    } }, f, own(n, "span"), many && on.has(id) ? icon("check") : null);
+    } }, f, own(n, "span"), many && on.has(id) ? icon("check") : null), said = el("p", { class: "small muted", translate: "no", style: "margin:0;flex:1 1 100%" });
+    const label = (id) => id === "n:self" ? T("Notes to myself") : id.startsWith("d:") ? nameOf(id.slice(2)) : M2.convs.get(id)?.name || "";
     const paint = () => {
       const f = q.value.toLowerCase(), g = onlyPeople ? [] : M2.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M2.contacts.values()].filter((c) => ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
       box.replaceChildren(...!onlyPeople && T("Notes to myself").toLowerCase().includes(f) ? [pick("n:self", convFace(M2.convs.get("n:self") || { kind: "self" }, "s"), T("Notes to myself"))] : [], ...g.map((v) => pick(v.id, gface(v, "s"), v.name)), ...p.map((c) => pick("d:" + c.a, face(c.a, "s"), nameOf(c.a))));
       if (!box.children.length) box.append(el("p", { class: "muted" }, "Nobody found."));
-      foot.replaceChildren(...!several ? [] : many ? [el("button", { type: "button", class: "btn main", disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : "Send")] : [linkBtn("Choose several", () => {
+      said.textContent = [...on].map(label).join(", ");
+      foot.replaceChildren(...many && on.size ? [said] : [], ...!several ? [] : many ? [el("button", { type: "button", class: "btn main", disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : "Send")] : [linkBtn("Choose several", () => {
         many = true;
         paint();
         q.focus();
@@ -28231,7 +28240,7 @@ ${M2.self.settings.sign}` : "";
     const id = d.id || `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     S.compose = { to: [], cc: [], bcc: [], su: "", x: sign2(), files: [], th: null, re: null, ...structuredClone(d), id };
     S.compose.start = JSON.stringify([S.compose.su, S.compose.x, S.compose.to]);
-    S.compose.shared = JSON.stringify([S.compose.su, S.compose.x]);
+    S.compose.shared = written(S.compose);
     S.conv = null;
     S.page = null;
     paneKey = "";
@@ -28242,6 +28251,7 @@ ${M2.self.settings.sign}` : "";
     t.scrollTop = 0;
   }
   var dTimer = null;
+  var written = (c) => JSON.stringify([c.su, c.x, c.to, c.cc, c.bcc, c.files.length]);
   function keepDraft(now = false) {
     const c = S.compose;
     if (!c || c.done) return;
@@ -28256,7 +28266,7 @@ ${M2.self.settings.sign}` : "";
     if (now) {
       go();
       M2.shareDraft(c.id);
-      c.shared = JSON.stringify([c.su, c.x]);
+      c.shared = written(c);
     } else dTimer = setTimeout(() => {
       if (M2 && S.compose === c) go();
     }, 700);
@@ -29458,7 +29468,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "8ed3544b"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "09751ced"))
     ];
   }
   function phoneSheet() {

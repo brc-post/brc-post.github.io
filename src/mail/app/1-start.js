@@ -120,7 +120,7 @@ function holdsSecret(t) {
   for (const x of t.toLowerCase().match(/[a-z]+/g) || []) { run = WORDS.has(x) ? run + 1 : 0; if (run >= 12) return true; }
   return false;
 }
-const SCAM = /private key|recovery (words|phrase)|seed phrase|wallet file|secret words|clave privada|frase (semilla|de recuperaci)|私钥|助记词/i;
+const SCAM = /private key|recovery (words|phrase)|seed phrase|wallet file|secret words|clave privada|frase (semilla|de recuperaci)|palabras (secretas|de recuperaci)|clave secreta|(your|mailbox) password|tu contrase[ñn]a|私钥|助记词/i;
 const COINS = 'That file holds a wallet with coins, not a mailbox. BRC Mail never opens those.';
 
 // ---------------------------------------------------------------- opening the mailbox

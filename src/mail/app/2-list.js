@@ -5,7 +5,7 @@ function changed(what) {
   if (!M) return;
   // Sent or thrown away on my other device while it is open here: don't bring it back.
   if (what === 'drafts' && S.compose && M.sentElsewhere === S.compose.id) {
-    const c = S.compose, { start, done, shared, ...d } = c, more = JSON.stringify([c.su, c.x]) !== c.shared; // written here and never passed on: keep it, as a letter of its own
+    const c = S.compose, { start, done, shared, ...d } = c, more = written(c) !== c.shared; // written here and never passed on: keep it, as a letter of its own
     c.done = true; clearTimeout(dTimer); S.compose = null; paneKey = ''; M.sentElsewhere = null;
     if (more) M.saveDraft({ ...structuredClone(d), id: `dr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` });
     toast(more ? 'You finished this letter on another device. What you wrote here is in Drafts.' : 'You finished this letter on another device.'); what = 'msgs';

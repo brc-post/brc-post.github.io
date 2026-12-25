@@ -578,7 +578,7 @@
 "Mail delivers it": "Mail lo entrega",
 "BRC Works": "BRC Works",
 "Mail is one of four small, independent tools for BrowserCoin.": "Mail es una de cuatro herramientas pequeñas e independientes para BrowserCoin.",
-"Back up a wallet, or your mailbox key on paper.": "Haz una copia en papel de una billetera o de la clave de tu buzón.",
+"Back up a wallet, or your mailbox key on paper.": "Haz una copia de una billetera, o de la clave de tu buzón en papel.",
 "Write to someone without a mailbox, sign a message, postmark a file.": "Escribe a alguien sin buzón, firma un mensaje, pon matasellos a un archivo.",
 "See the chain live, and check payments and signatures.": "Mira la cadena en vivo y comprueba pagos y firmas.",
 "Only BRC Vault ever asks for a key that holds coins. If anything else asks for yours, it isn't us.": "Solo BRC Vault pide alguna vez una clave que guarda monedas. Si otra cosa te pide la tuya, no somos nosotros.",
@@ -694,7 +694,7 @@
 "Not now": "Ahora no",
 "Instead of typing the password. Whoever can unlock this device this way can then read your mail. The password keeps working.": "En vez de escribir la contraseña. Quien pueda desbloquear así este dispositivo podrá leer tu correo. La contraseña sigue funcionando.",
 "Off. You can also delete “BRC Mail” from this device's saved passkeys.": "Desactivado. También puedes borrar “BRC Mail” de las llaves de acceso guardadas en este dispositivo.",
-"Your mail is only on this device. Save a locked copy now and then, or add your phone.": "Tu correo solo está en este dispositivo. Guarda de vez en cuando una copia cerrada, o agrega tu teléfono.",
+"Your mail is only on this device. Save a locked copy now and then, or add your phone.": "Tu correo solo está en este dispositivo. Guarda de vez en cuando una copia cerrada con llave, o agrega tu teléfono.",
 "Later": "Más tarde",
 "Size of the text": "Tamaño del texto",
 "Small": "Pequeño",
@@ -793,7 +793,8 @@
 "Forward to several people": "Reenviar a varias personas",
 "Choose several when you forward. Each gets it in their own chat.": "Elige varias al reenviar. Cada quien lo recibe en su propio chat.",
 "In Settings, under Look.": "En Ajustes, en Aspecto.",
-"English, Español, 中文": "English, Español, 中文"
+"English, Español, 中文": "English, Español, 中文",
+"Everyone else has it, but it did not go to:": "Los demás ya lo tienen, pero no salió para:"
 },
 "p": [
 ["Needs %N1 stamps: a few seconds of work each.", "Necesita %N1 sellos: unos segundos de trabajo cada uno."],
