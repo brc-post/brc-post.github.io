@@ -71,7 +71,7 @@ function keepDraft(now = false) {
     if (JSON.stringify([c.su, c.x, c.to]) === start && !c.files.length && !M.drafts.has(c.id)) return;
     if (!c.to.length && !c.su.trim() && !c.x.trim() && !c.files.length) { if (M.drafts.has(c.id)) M.dropDraft(c.id); } else M.saveDraft(structuredClone(d));
   };
-  if (now) go(); else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
+  if (now) { go(); M.shareDraft(c.id); } else dTimer = setTimeout(() => { if (M && S.compose === c) go(); }, 700);
 }
 /** One line of people: To, Copy or Hidden. */
 function peopleLine(label, key, c, onChange) {
@@ -138,9 +138,9 @@ function composeView(c) {
     el('div', { class: 'cfoot' }, btn('Send', () => send(), 'brand', 'sent'), ib('clock', 'Send later', () => laterSheet((at) => send(at))), ib('clip', 'Add files', () => pickFiles(add)), ib('quick', 'Saved replies', () => quickSheet((x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); c.x = t.value; t.focus(); ch(); })), ((b) => b)(ib('bell', 'Remind me if nobody answers', (e) => { const b = e.currentTarget; nudgeSheet(null, (d) => { c.nudge = d; b.classList.add('on'); toast('It comes back to the top if nobody has answered by then.'); keepDraft(); }); }, { class: 'ib' + (c.nudge ? ' on' : '') })), fmt('b', 'Bold', '**'), fmt('i', 'Italic', '*'), h));
   v.addEventListener('keydown', (e) => { const k = e.ctrlKey || e.metaKey; if (k && e.key === 'Enter') { e.preventDefault(); send(); } if (k && e.target === t && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); wrap(e.key === 'b' ? '**' : '*'); } });
   t.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f); } });
-  v.dropFiles = add; hint(); drawAtt(); return v;
+  v.dropFiles = add; hint(); drawAtt(); if (c.away) { t.before(el('div', { class: 'strip' }, 'Files were added to this letter on another device. Add them here again, or finish it there.')); } return v;
 }
-function writeMenu(at) { menu(at, [['pen', 'New letter', () => compose()], ['chat', 'New chat', newChat], ['group', 'New group', newGroup], ['draft', 'Notes to myself', () => { M.saveConv(M.notes()); openConv('n:self'); }], null, ['ask', 'Invite someone', () => openPage('you')]]); }
+function writeMenu(at) { menu(at, [['pen', 'New letter', () => compose()], ['chat', 'New chat', newChat], ['group', 'New group', newGroup], ['draft', 'Notes to myself', () => { M.saveConv(M.notes()); openConv('n:self'); }], null, ['lock', 'To someone without a mailbox', () => wordsSheet()], ['ask', 'Invite someone', () => openPage('you')]]); }
 
 // ---------------------------------------------------------------- finding people
 function finder(title, label, fn) {
@@ -150,7 +150,7 @@ function finder(title, label, fn) {
     e.preventDefault(); const t = i.value.trim(); if (!t) return;
     if (box.children.length === 1 && !/[@#:/]|[0-9a-f]{64}/i.test(t)) { box.firstChild.click(); return; }
     go.disabled = true; msg.textContent = '';
-    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); const p = await M.lookup(r.a); if (!(await sureOf(r, r.nm || p.nm))) { go.disabled = false; return; } s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; const a = /[0-9a-f]{64}/i.exec(t); if (err.code === 'nomail' && a) msg.append(' ', el('a', { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: '_blank', rel: 'noopener' }, 'Or send them a sealed letter with BRC Post.')); }
+    try { const r = await M.find(t); if (r.a === M.me) throw new MailError('x', 'That is your own mailbox.'); const p = await M.lookup(r.a); if (!(await sureOf(r, r.nm || p.nm))) { go.disabled = false; return; } s.close(); fn(r.a, r); } catch (err) { msg.textContent = explain(err); go.disabled = false; const a = /[0-9a-f]{64}/i.exec(t); if (err.code === 'nomail' && a) msg.append(' ', el('a', { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: '_blank', rel: 'noopener' }, 'Or send them a sealed letter with BRC Post.')); else if (['nomail', 'noname', 'who'].includes(err.code)) msg.append(' ', linkBtn('Write to someone without a mailbox', () => { s.close(); wordsSheet(); })); }
   } }, i, msg, box, el('div', { class: 'end' }, go));
   i.addEventListener('input', paint); const s = sheet(title, f); paint();
 }

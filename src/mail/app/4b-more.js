@@ -18,6 +18,11 @@ function labelMany(list) {
   const put = (l) => { l = clean(l, 24); if (!l) return; for (const v of list) if (!(v.labels || []).includes(l)) M.flag(v.id, { labels: [...(v.labels || []), l] }); s.close(); S.sel = null; draw(); };
   const s = sheet('Labels', labels().length ? el('div', { class: 'pick' }, labels().map((l) => el('button', { type: 'button', onclick: () => put(l) }, own(l, 'b')))) : null, el('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); put(inp.value); } }, inp, btn('Add', () => put(inp.value), 'sm main')));
 }
+function labelEdit(was) {
+  const i = el('input', { type: 'text', maxlength: 24, value: was, 'aria-label': 'Label', autofocus: true }), all = () => convs().filter((v) => (v.labels || []).includes(was));
+  const put = (now) => { for (const v of all()) M.flag(v.id, { labels: [...new Set(v.labels.map((l) => (l === was ? now : l)).filter(Boolean))] }); s.close(); if (now) goNav('label', now); else goNav('inbox'); };
+  const s = sheet('Label', el('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); const n = clean(i.value, 24); if (n) put(n); } }, i, el('div', { class: 'end' }, btn('Remove the label', () => put(''), 'warn'), el('button', { type: 'submit', class: 'btn main' }, 'Save'))), el('p', { class: 'small muted' }, 'Conversations stay where they are.'));
+}
 /** On a phone: hold a conversation to select it; swipe left to archive, right for read or unread. */
 function touchRow(n, v) {
   let x0 = null, y0 = 0, d = 0, side = 0, t = null; const back = ['archive', 'bin'].includes(S.nav), W = 84;

@@ -15,6 +15,7 @@ import { IdbStore, keepSignedIn, keptKey, forgetKept } from '../store.js';
 import { keptPasskey, forgetPasskey, passkeyHere, addPasskey, openPasskey } from '../passkey.js';
 import { makeStamp } from '../stamp.js';
 import { startDemo } from '../demo.js';
+import { makeWords, lockWithWords, openWithWords, readWords, wordsProblem, fromBase64Url as unb64u } from '../../pass-core.js';
 import { findLinks, forgetLinks, readLink, openSealed, readPayLink, payUrl, POST, PULSE, VAULT } from '../links.js';
 import { $, el, own, icon, ib, btn, mark, toast, sheet, topSheet, closeSheets, ask, menu, closeMenu, copy, save, rich } from '../ui.js';
 
@@ -298,7 +299,7 @@ async function lock() {
   flushDraft(); S.recHold?.();
   const m = M; M = null; closeSheets(); closeMenu(); m.stop(); await m.saving; m.store.close?.();
   if (!demo) vault.wipeWallet(wallet);
-  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); stopVoice(); clearUrls(); letterOpen.clear(); forgetLinks(); $('#paper')?.remove();
+  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); stopVoice(); clearUrls(); letterOpen.clear(); wordsOpen.clear(); forgetLinks(); $('#paper')?.remove();
   for (const id of ['nav', 'list', 'pane', 'tabs']) $('#' + id).replaceChildren();
   Object.assign(S, { conv: null, page: null, compose: null, q: '', nav: 'inbox', files: [], reply: null, edit: null }); compNode = null; paneKey = '';
   document.title = 'BRC Mail'; welcome();

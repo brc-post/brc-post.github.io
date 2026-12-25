@@ -1,11 +1,11 @@
 """Two real mailboxes on a relay on this machine, for next_test.py. ENGINE=webkit runs it in Safari's engine."""
 import os, re, subprocess, sys, tempfile
 from playwright.sync_api import expect
-URL = 'http://127.0.0.1:8792/mail/'; OUT = os.environ.get('SHOTS', 'build/mail-shots'); PW = 'correct horse battery 9'; ENGINE = os.environ.get('ENGINE', 'chromium')
+PORT = int(os.environ.get('BRC_TEST_PORT', '8791')); URL = f'http://127.0.0.1:{PORT + 1}/mail/'; OUT = os.environ.get('SHOTS', 'build/mail-shots'); PW = 'correct horse battery 9'; ENGINE = os.environ.get('ENGINE', 'chromium')
 os.makedirs(OUT, exist_ok=True); expect.set_options(timeout=20000); errs = []; count = [0]
 def ok(t): count[0] += 1; print('  ✓', t, flush=True)
 def start():
-    subprocess.run(['node', 'build-mail.mjs'], check=True, env={**os.environ, 'BRC_RELAYS': 'http://127.0.0.1:8791'}); subprocess.run(['node', 'test/mail/build.mjs'], check=True)
+    subprocess.run(['node', 'build-mail.mjs'], check=True, env={**os.environ, 'BRC_RELAYS': f'http://127.0.0.1:{PORT}'}); subprocess.run(['node', 'test/mail/build.mjs'], check=True)
     s = subprocess.Popen(['node', 'test/mail/serve.mjs'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True); s.stdout.readline(); return s
 PHONE = dict(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True)
 class P:
@@ -19,7 +19,7 @@ class P:
         p.wait_for_selector('#app:not([hidden])', timeout=90000); s.link = p.locator('.page .mono').first.inner_text(); s.addr = s.link.split('=')[1]; return s
     def home(s, t='Inbox'):
         if s.phone:
-            s.p.evaluate("document.querySelector('#app').classList.contains('open')&&document.querySelector('.ph .ib').click()")
+            for _ in range(3): s.p.evaluate("document.querySelector('#app').classList.contains('open')&&document.querySelector('.ph .ib').click()")
             tab = s.p.locator('#tabs button', has_text=t)
             if tab.count(): tab.click()
             else: s.p.locator('#tabs button', has_text='More').click(); s.menu(t)

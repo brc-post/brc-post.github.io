@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ae/pOjvWEQXIMRdJ0Rfe/aAzKIALGa+gGzRtU3UIPp0='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n9cAqAao1aPrhdN6w3gHwtXY80OMbgfphmjjfj2u78o='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -183,6 +183,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .chipbar { display: none; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; } .finding .chipbar { display: flex; } .chipbar button { appearance: none; flex: none; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink-2); border-radius: 99px; min-height: 2.1rem; padding: 0 0.8rem; font-size: 0.86rem; font-weight: 550; } .chipbar button[aria-pressed=true] { background: #4f4cf0; border-color: transparent; color: #fff; }
 .pickm { cursor: pointer; } .pickm > *:not(.tick) { pointer-events: none; } .pickm .act { display: none !important; } .pickm > .tick { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; background: var(--surface); z-index: 2; } .pickm.me > .tick { left: -2.2rem; } .pickm:not(.me) > .tick { right: -2.2rem; } .pickm > .tick .ic { width: 70%; height: 70%; color: #fff; }
 .news { display: grid; gap: 0.9rem; } .news .row { align-items: flex-start; } .news .ic { color: var(--brand-deep); margin-top: 0.15rem; } .news p { font-size: 0.9rem; }
+.lk { max-height: 4.6rem; overflow: auto; margin: 0.4rem 0 !important; } .steps li { padding-left: 0.2rem; } .steps .sixw { margin: 0.5rem 0; }
 
 </style>
 </head>
@@ -17558,7 +17559,29 @@ zoo`.split("\n");
       "Write something once, use it in every chat and letter.": "\u5199\u4E00\u6B21\uFF0C\u5728\u6BCF\u4E2A\u804A\u5929\u548C\u4FE1\u4EF6\u91CC\u4F7F\u7528\u3002",
       Good: "\u597D\u7684",
       "BRC Mail can do more now: shared lists, invitations, swiping, opening with your face.": "BRC Mail \u6709\u4E86\u66F4\u591A\u529F\u80FD\uFF1A\u5171\u4EAB\u6E05\u5355\u3001\u9080\u8BF7\u3001\u6ED1\u52A8\u64CD\u4F5C\u3001\u7528\u9762\u5BB9\u6253\u5F00\u3002",
-      "Show me": "\u770B\u770B"
+      "Show me": "\u770B\u770B",
+      "For someone without a mailbox": "\u7ED9\u6CA1\u6709\u4FE1\u7BB1\u7684\u4EBA",
+      "To someone without a mailbox": "\u5199\u7ED9\u6CA1\u6709\u4FE1\u7BB1\u7684\u4EBA",
+      "Write to someone without a mailbox": "\u5199\u7ED9\u6CA1\u6709\u4FE1\u7BB1\u7684\u4EBA",
+      "Lock it": "\u4E0A\u9501",
+      "Locking\u2026": "\u6B63\u5728\u4E0A\u9501\u2026",
+      "That is too long for a link: about 4,000 letters is the most.": "\u5BF9\u94FE\u63A5\u6765\u8BF4\u592A\u957F\u4E86\uFF1A\u6700\u591A\u7EA6 4,000 \u4E2A\u5B57\u6BCD\u3002",
+      "This device ran out of memory for that. Close other pages and try again.": "\u8FD9\u53F0\u8BBE\u5907\u5185\u5B58\u4E0D\u8DB3\u3002\u8BF7\u5173\u95ED\u5176\u4ED6\u9875\u9762\u540E\u91CD\u8BD5\u3002",
+      "They get a link that opens in any browser, and need nothing else. You tell them five secret words another way, such as a phone call.": "\u5BF9\u65B9\u4F1A\u6536\u5230\u4E00\u4E2A\u80FD\u5728\u4EFB\u4F55\u6D4F\u89C8\u5668\u6253\u5F00\u7684\u94FE\u63A5\uFF0C\u4E0D\u9700\u8981\u522B\u7684\u4E1C\u897F\u3002\u4F60\u518D\u901A\u8FC7\u5176\u4ED6\u65B9\u5F0F\uFF08\u4F8B\u5982\u6253\u7535\u8BDD\uFF09\u544A\u8BC9\u5BF9\u65B9\u4E94\u4E2A\u6697\u8BED\u3002",
+      "Your letter is locked": "\u4F60\u7684\u4FE1\u5DF2\u4E0A\u9501",
+      "Send them this link": "\u628A\u8FD9\u4E2A\u94FE\u63A5\u53D1\u7ED9\u5BF9\u65B9",
+      "Copy the link": "\u590D\u5236\u94FE\u63A5",
+      "Tell them these five words another way": "\u7528\u5176\u4ED6\u65B9\u5F0F\u544A\u8BC9\u5BF9\u65B9\u8FD9\u4E94\u4E2A\u8BCD",
+      "Copy the words": "\u590D\u5236\u6697\u8BED",
+      "Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone.": "\u4E0D\u8981\u628A\u6697\u8BED\u548C\u94FE\u63A5\u53D1\u5728\u540C\u4E00\u4E2A\u5730\u65B9\u3002BRC Mail \u4E0D\u4FDD\u5B58\u6697\u8BED\uFF1A\u5173\u95ED\u540E\u5C31\u6CA1\u6709\u4E86\u3002",
+      "The five words": "\u4E94\u4E2A\u8BCD",
+      "It opens with five words. They should reach you another way, such as a phone call.": "\u7528\u4E94\u4E2A\u8BCD\u6253\u5F00\u3002\u8FD9\u4E94\u4E2A\u8BCD\u5E94\u5F53\u901A\u8FC7\u5176\u4ED6\u65B9\u5F0F\u544A\u8BC9\u4F60\uFF0C\u4F8B\u5982\u6253\u7535\u8BDD\u3002",
+      "Open it": "\u6253\u5F00",
+      "Rename or remove this label": "\u91CD\u547D\u540D\u6216\u79FB\u9664\u8FD9\u4E2A\u6807\u7B7E",
+      Label: "\u6807\u7B7E",
+      "Remove the label": "\u79FB\u9664\u6807\u7B7E",
+      "Conversations stay where they are.": "\u5BF9\u8BDD\u4ECD\u7559\u5728\u539F\u5904\u3002",
+      "Files were added to this letter on another device. Add them here again, or finish it there.": "\u8FD9\u5C01\u4FE1\u7684\u6587\u4EF6\u662F\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u6DFB\u52A0\u7684\u3002\u8BF7\u5728\u8FD9\u91CC\u91CD\u65B0\u6DFB\u52A0\uFF0C\u6216\u5728\u90A3\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u3002"
     },
     p: [
       [
@@ -22253,7 +22276,17 @@ ${body}`);
       this.onChange("drafts");
       return this.save(["drafts", d.id, d]);
     }
+    /** An unfinished letter follows me to my other devices when I leave it. Files stay where they were added. */
+    shareDraft(id) {
+      const d = this.drafts.get(id);
+      if (!d || d.shared === d.ts) return;
+      d.shared = d.ts;
+      this.save(["drafts", id, d]);
+      const { files: files2, shared, ...x } = d;
+      this.toSelf({ op: "draft", d: { ...x, n: files2?.length || 0 } });
+    }
     dropDraft(id) {
+      if (this.drafts.get(id)?.shared) this.toSelf({ op: "undraft", id });
       this.drafts.delete(id);
       this.onChange("drafts");
       return this.save(["drafts", id, null]);
@@ -23301,6 +23334,18 @@ ${body}`);
       } else if (p.op === "group" && p.v?.kind === "group") {
         const v = this.convs.get(p.v.id);
         if (!v || p.v.rv >= v.rv) this.saveConv({ ...p.v, unread: v?.unread || 0 });
+      } else if (p.op === "draft" && typeof p.d?.id === "string") {
+        const d = p.d, old = this.drafts.get(d.id), l = (x) => Array.isArray(x) ? x.filter(isAddress).slice(0, 50) : [];
+        if (!old || !(old.ts >= d.ts)) {
+          this.drafts.set(d.id, { id: d.id.slice(0, 40), to: l(d.to), cc: l(d.cc), bcc: l(d.bcc), su: clean3(d.su, 200), x: cleanText(d.x), th: d.th || null, re: d.re || null, nudge: d.nudge || 0, ts: d.ts, shared: d.ts, files: old?.files || [], away: Math.max(0, (d.n || 0) - (old?.files?.length || 0)) });
+          this.save(["drafts", d.id, this.drafts.get(d.id)]);
+          this.onChange("drafts");
+        }
+      } else if (p.op === "undraft" && typeof p.id === "string") {
+        if (this.drafts.delete(p.id)) {
+          this.save(["drafts", p.id, null]);
+          this.onChange("drafts");
+        }
       } else if (p.op === "quick" && Array.isArray(p.l)) {
         this.self.settings.quick = p.l.filter((x) => typeof x === "string").slice(0, 30).map((x) => cleanText(x).slice(0, 2e3));
         this.saveSelf();
@@ -24482,9 +24527,6 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
     return me;
   }
 
-  // src/mail/links.js
-  init_define_RELAY_LIST();
-
   // src/pass-core.js
   init_define_RELAY_LIST();
 
@@ -24493,6 +24535,7 @@ ${n}`, th: v.id.slice(2, 34), re: m.id });
   etc.sha512Sync = (...m) => sha512(etc.concatBytes(...m));
   var enc = new TextEncoder();
   var dec = new TextDecoder("utf-8", { fatal: true });
+  var MAX_SEALED_BYTES = 4096;
   var MAX_PASTE = 64 * 1024;
   function concat2(...parts) {
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
@@ -24705,9 +24748,16 @@ ${message}`);
   // src/pass-core.js
   var enc2 = new TextEncoder();
   var dec2 = new TextDecoder("utf-8", { fatal: true });
+  var VERSION = 1;
+  var LOG_N = 17;
   var SALT = 16;
   var NONCE = 24;
+  var PAD2 = 64;
   var HEAD = 2 + SALT + NONCE;
+  var WORDS = 5;
+  var WORDS_BEGIN = "-----BEGIN BRC WORDS LETTER-----";
+  var WORDS_END = "-----END BRC WORDS LETTER-----";
+  var SITE = "https://brc-post.github.io/";
   var SEALED_BEGIN2 = "-----BEGIN BRC SEALED NOTE-----";
   var SEALED_END2 = "-----END BRC SEALED NOTE-----";
   var KNOWN = new Set(wordlist);
@@ -24726,6 +24776,92 @@ ${message}`);
       throw new Error("This link is damaged. Ask for it again, and copy all of it.");
     }
     return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  }
+  function makeWords(n = WORDS) {
+    const r = new Uint16Array(n);
+    crypto.getRandomValues(r);
+    const out = [...r].map((x) => wordlist[x % 2048]);
+    r.fill(0);
+    return out;
+  }
+  function readWords(text) {
+    return String(text).normalize("NFKC").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  }
+  function wordsProblem(words) {
+    if (words.length !== WORDS) return `There should be ${WORDS} words. You typed ${words.length}.`;
+    const i = words.findIndex((w) => !KNOWN.has(w));
+    return i < 0 ? "" : `Word ${i + 1} isn't one BRC Post uses. Check its spelling.`;
+  }
+  async function wordsKey(words, salt, logN, onProgress) {
+    const pw = enc2.encode(words.join(" "));
+    try {
+      return await scryptAsync(pw, salt, { N: 2 ** logN, r: 8, p: 1, dkLen: 32, onProgress });
+    } finally {
+      pw.fill(0);
+    }
+  }
+  var aadFor = (head) => {
+    const tag = enc2.encode("BRCWORDS1");
+    const a = new Uint8Array(tag.length + 2 + SALT);
+    a.set(tag, 0);
+    a.set(head.subarray(0, 2 + SALT), tag.length);
+    return a;
+  };
+  async function lockWithWords(text, words, { onProgress } = {}) {
+    const message = String(text).replace(/\r\n?/g, "\n");
+    if (!message.trim()) throw new Error("Write a letter first.");
+    if (wordsProblem(words)) throw new Error(wordsProblem(words));
+    const bytes = enc2.encode(message);
+    if (bytes.length > MAX_SEALED_BYTES) throw new Error(`A letter holds up to ${MAX_SEALED_BYTES.toLocaleString("en-US")} bytes of text. This one has ${bytes.length.toLocaleString("en-US")}.`);
+    const head = new Uint8Array(HEAD);
+    crypto.getRandomValues(head);
+    head[0] = VERSION;
+    head[1] = LOG_N;
+    const body = new Uint8Array(Math.ceil((2 + bytes.length) / PAD2) * PAD2);
+    body[0] = bytes.length >> 8;
+    body[1] = bytes.length & 255;
+    body.set(bytes, 2);
+    const key = await wordsKey(words, head.subarray(2, 2 + SALT), LOG_N, onProgress);
+    const ct = xchacha20poly1305(key, head.subarray(2 + SALT), aadFor(head)).encrypt(body);
+    key.fill(0);
+    body.fill(0);
+    bytes.fill(0);
+    const payload = new Uint8Array(HEAD + ct.length);
+    payload.set(head, 0);
+    payload.set(ct, HEAD);
+    return { payload, link: `${SITE}#words=${toBase64Url(payload)}`, armored: [WORDS_BEGIN, ...toBase64Url(payload).match(/.{1,64}/g), WORDS_END].join("\n") };
+  }
+  function checkWordsPayload(p) {
+    if (p[0] !== VERSION) throw new Error("This letter was made by a newer version of BRC Post, or its link is damaged.");
+    if (p[1] !== LOG_N) throw new Error("This link is damaged. Ask for it again, and copy all of it.");
+    const ct = p.length - HEAD - 16;
+    if (ct < PAD2 || ct % PAD2 || ct > MAX_SEALED_BYTES + PAD2 * 2) throw new Error("Part of this link is missing. Ask for it again, and copy all of it.");
+    return p;
+  }
+  async function openWithWords(payload, words, { onProgress } = {}) {
+    checkWordsPayload(payload);
+    if (wordsProblem(words)) throw new Error(wordsProblem(words));
+    const head = payload.slice(0, HEAD);
+    const key = await wordsKey(words, head.subarray(2, 2 + SALT), head[1], onProgress);
+    let body;
+    try {
+      body = xchacha20poly1305(key, head.subarray(2 + SALT), aadFor(head)).decrypt(payload.slice(HEAD));
+    } catch {
+      throw new Error("Those words don't open this letter. Check each one and their order.");
+    } finally {
+      key.fill(0);
+    }
+    const n = body[0] << 8 | body[1];
+    if (2 + n > body.length || body.subarray(2 + n).some((x) => x)) throw new Error("This letter is damaged inside.");
+    let message;
+    try {
+      message = dec2.decode(body.subarray(2, 2 + n));
+    } catch {
+      throw new Error("This letter is damaged inside.");
+    } finally {
+      body.fill(0);
+    }
+    return { message, hidden: hasHiddenCharacters(message) };
   }
   function linkToSealed(code) {
     const all = fromBase64Url(code);
@@ -24747,6 +24883,7 @@ ${message}`);
   }
 
   // src/mail/links.js
+  init_define_RELAY_LIST();
   var POST = "https://brc-post.github.io/";
   var PULSE = "https://pb-hash.github.io/brc-pulse/";
   var VAULT = "https://pb-hash.github.io/brc-vault/";
@@ -25104,7 +25241,7 @@ ${message}`);
 
   // src/mail/app/app.js
   var RELAYS = define_RELAY_LIST_default;
-  var SITE = "https://brc-post.github.io/mail/";
+  var SITE2 = "https://brc-post.github.io/mail/";
   var KEYBOX = "brc-post:mailbox";
   var PREFS = "brc-mail:prefs";
   var i18n = createI18n({ dict: zh_default });
@@ -25215,7 +25352,7 @@ ${message}`);
   var dayName = (t) => day(t) === day(Date.now()) ? "Today" : day(t) === day(Date.now() - 864e5) ? "Yesterday" : new Date(t).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" });
   var full = (t) => new Date(t).toLocaleString(loc(), { dateStyle: "medium", timeStyle: "short" });
   var size = (n) => n < 1e3 ? `${n} B` : n < 1e6 ? `${(n / 1e3).toFixed(0)} KB` : `${(n / 1e6).toFixed(1)} MB`;
-  var link = (a) => `${SITE}#to=${a}`;
+  var link = (a) => `${SITE2}#to=${a}`;
   function sixWords(a) {
     const h2 = spokenHash(a), w = [];
     let acc = 0n;
@@ -25250,12 +25387,12 @@ ${message}`);
   };
   var explain = (e) => ERR[e?.code] || e?.message || "Something went wrong. Try again.";
   var oops = (e) => toast(explain(e));
-  var WORDS = new Set(wordlist);
+  var WORDS2 = new Set(wordlist);
   function holdsSecret(t) {
     if (/"privateKey"|BRCKEY1[:\s]/i.test(t)) return true;
     let run = 0;
     for (const x of t.toLowerCase().match(/[a-z]+/g) || []) {
-      run = WORDS.has(x) ? run + 1 : 0;
+      run = WORDS2.has(x) ? run + 1 : 0;
       if (run >= 12) return true;
     }
     return false;
@@ -25635,6 +25772,7 @@ ${message}`);
     stopVoice();
     clearUrls();
     letterOpen.clear();
+    wordsOpen.clear();
     forgetLinks();
     $("#paper")?.remove();
     for (const id of ["nav", "list", "pane", "tabs"]) $("#" + id).replaceChildren();
@@ -25938,7 +26076,7 @@ ${message}`);
         for (const v of convs()) if (v.bin) await M2.removeConv(v.id);
       }
     };
-    $(".hb", head).replaceChildren(...S.q ? [] : S.nav === "people" ? [ib("plus", "Add someone", addPerson)] : S.nav === "bin" && convs().some((v) => v.bin) ? [btn("Empty", emptyBin, "sm")] : [unread(S.nav) && ["inbox", "chats", "letters"].includes(S.nav) ? ib("checks", "Mark all as read", () => {
+    $(".hb", head).replaceChildren(...S.q ? [] : S.nav === "label" && !picking() ? [ib("edit", "Rename or remove this label", () => labelEdit(S.label)), $(".rows .it", L3) ? ib("select", "Select", () => pickStart()) : null].filter(Boolean) : S.nav === "people" ? [ib("plus", "Add someone", addPerson)] : S.nav === "bin" && convs().some((v) => v.bin) ? [btn("Empty", emptyBin, "sm")] : [unread(S.nav) && ["inbox", "chats", "letters"].includes(S.nav) ? ib("checks", "Mark all as read", () => {
       for (const v of convs()) if (NAV[S.nav][2](v)) M2.read(v.id);
     }) : null, (S.rows0 = !["starred", "drafts", "requests", "events", "sched"].includes(S.nav)) && !picking() && $(".rows .it", L3) ? ib("select", "Select", () => pickStart()) : null].filter(Boolean));
     $(".strips", L3).replaceChildren(...strips());
@@ -26939,7 +27077,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
           drawPane();
         }, "sm") : null, btn("Copy link", () => copy(l.url), "sm")));
       }
-      if (l.k === "words") return box(cardHead("lock", "A letter with secret words"), el("span", { class: "small muted" }, "It opens in BRC Post with five words. They should reach you another way, such as a phone call."), el("div", { class: "row" }, goto("Open in BRC Post", l.url), btn("Copy link", () => copy(l.url), "sm")));
+      if (l.k === "words") return box(cardHead("lock", "A letter with secret words"), wordsCard(m, l));
       if (l.k === "signed") return box(cardHead("shield", "A signed message"), l.s.valid ? [el("span", { class: "small good" }, ["Genuine: signed by ", own(nameOf(l.s.address), "b")]), signer(l.s.address, l.s.hidden), el("blockquote", { class: "tx", translate: "no" }, l.s.message.slice(0, 2e3)), el("span", { class: "small muted" }, "This proves which address signed it, not who that is.")] : el("span", { class: "bad small" }, "Not genuine: the text was changed, or this address didn't sign it."), el("div", { class: "row" }, goto("Open in BRC Post", l.url)));
       return box(cardHead("warn", "A damaged link"), el("span", { class: "small muted" }, "Part of it is missing. Ask for it again."));
     });
@@ -27144,8 +27282,10 @@ ${M2.self.settings.sign}` : "";
         if (M2.drafts.has(c.id)) M2.dropDraft(c.id);
       } else M2.saveDraft(structuredClone(d));
     };
-    if (now) go();
-    else dTimer = setTimeout(() => {
+    if (now) {
+      go();
+      M2.shareDraft(c.id);
+    } else dTimer = setTimeout(() => {
       if (M2 && S.compose === c) go();
     }, 700);
   }
@@ -27374,13 +27514,16 @@ ${fresh}`)) return;
     v.dropFiles = add2;
     hint();
     drawAtt();
+    if (c.away) {
+      t.before(el("div", { class: "strip" }, "Files were added to this letter on another device. Add them here again, or finish it there."));
+    }
     return v;
   }
   function writeMenu(at) {
     menu(at, [["pen", "New letter", () => compose()], ["chat", "New chat", newChat], ["group", "New group", newGroup], ["draft", "Notes to myself", () => {
       M2.saveConv(M2.notes());
       openConv("n:self");
-    }], null, ["ask", "Invite someone", () => openPage("you")]]);
+    }], null, ["lock", "To someone without a mailbox", () => wordsSheet()], ["ask", "Invite someone", () => openPage("you")]]);
   }
   function finder(title, label, fn) {
     const i = el("input", { type: "text", placeholder: "@name, address or mailbox link", "aria-label": "Who", autocapitalize: "none", autocomplete: "off", spellcheck: "false", autofocus: true }), msg = el("p", { class: "small bad", role: "alert" }), box = el("div", { class: "pick", style: "max-height:40vh;overflow:auto" }), go = el("button", { type: "submit", class: "btn main" }, label);
@@ -27417,6 +27560,10 @@ ${fresh}`)) return;
         go.disabled = false;
         const a = /[0-9a-f]{64}/i.exec(t);
         if (err2.code === "nomail" && a) msg.append(" ", el("a", { href: `https://brc-post.github.io/#to=${a[0].toLowerCase()}`, target: "_blank", rel: "noopener" }, "Or send them a sealed letter with BRC Post."));
+        else if (["nomail", "noname", "who"].includes(err2.code)) msg.append(" ", linkBtn("Write to someone without a mailbox", () => {
+          s.close();
+          wordsSheet();
+        }));
       }
     } }, i, msg, box, el("div", { class: "end" }, go));
     i.addEventListener("input", paint);
@@ -27525,6 +27672,20 @@ ${fresh}`)) return;
       e.preventDefault();
       put(inp.value);
     } }, inp, btn("Add", () => put(inp.value), "sm main")));
+  }
+  function labelEdit(was) {
+    const i = el("input", { type: "text", maxlength: 24, value: was, "aria-label": "Label", autofocus: true }), all = () => convs().filter((v) => (v.labels || []).includes(was));
+    const put = (now) => {
+      for (const v of all()) M2.flag(v.id, { labels: [...new Set(v.labels.map((l) => l === was ? now : l).filter(Boolean))] });
+      s.close();
+      if (now) goNav("label", now);
+      else goNav("inbox");
+    };
+    const s = sheet("Label", el("form", { class: "stack", onsubmit: (e) => {
+      e.preventDefault();
+      const n = clean3(i.value, 24);
+      if (n) put(n);
+    } }, i, el("div", { class: "end" }, btn("Remove the label", () => put(""), "warn"), el("button", { type: "submit", class: "btn main" }, "Save"))), el("p", { class: "small muted" }, "Conversations stay where they are."));
   }
   function touchRow(n, v) {
     let x0 = null, y0 = 0, d = 0, side = 0, t = null;
@@ -27986,6 +28147,81 @@ ${x.value}`)) return;
     if (input) input.checked = false;
     return false;
   }
+  var MAX_WORDS_LETTER = 4096;
+  function wordsSheet(text = "", then = null) {
+    const t = el("textarea", { rows: 7, maxlength: 4e3, "aria-label": "Letter", placeholder: "Write your letter", value: text, autofocus: true }), said = el("p", { class: "bad small", role: "alert" }), go = btn("Lock it", () => lock1(), "main");
+    const lock1 = async () => {
+      const x = t.value.trim();
+      if (!x) {
+        t.focus();
+        return;
+      }
+      if (utf8(x).length > MAX_WORDS_LETTER) {
+        said.textContent = "That is too long for a link: about 4,000 letters is the most.";
+        return;
+      }
+      if (!await secretOk(x)) return;
+      go.disabled = true;
+      go.textContent = "Locking\u2026";
+      said.textContent = "";
+      await new Promise((r) => setTimeout(r, 50));
+      try {
+        const words = makeWords(), L3 = await lockWithWords(x, words);
+        s.close();
+        wordsReady(L3.link, words);
+        then?.();
+      } catch (e) {
+        go.disabled = false;
+        go.textContent = "Lock it";
+        said.textContent = /memory|alloc|range/i.test(e?.message || "") ? "This device ran out of memory for that. Close other pages and try again." : e?.message || explain(e);
+      }
+    };
+    const s = sheet("For someone without a mailbox", el("p", {}, "They get a link that opens in any browser, and need nothing else. You tell them five secret words another way, such as a phone call."), t, said, el("div", { class: "end" }, go));
+  }
+  function wordsReady(link2, words) {
+    const one = el(
+      "ol",
+      { class: "steps" },
+      el("li", {}, [el("b", {}, "Send them this link"), el("p", { class: "mono lk" }, link2), el("div", { class: "row wrap" }, btn("Copy the link", () => copy(link2), "sm main", "copy"), navigator.share ? btn("Share", () => navigator.share({ url: link2 }).catch(() => {
+      }), "sm") : null)]),
+      el("li", {}, [el("b", {}, "Tell them these five words another way"), el("div", { class: "sixw", translate: "no" }, words.map((w) => el("span", {}, w))), el("div", { class: "row" }, btn("Copy the words", () => copy(words.join(" ")), "sm"))])
+    );
+    sheet("Your letter is locked", one, el("p", { class: "small muted" }, "Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone."));
+  }
+  var wordsOpen = /* @__PURE__ */ new Map();
+  function wordsCard(m, l) {
+    const key = m.id + l.code.slice(0, 40), o = wordsOpen.get(key);
+    if (o) return [rich(o, { links: false }), SCAM.test(o) ? el("span", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, el("div", { class: "row" }, btn("Close it", () => {
+      wordsOpen.delete(key);
+      drawPane();
+    }, "sm"))];
+    const ask5 = () => {
+      const i = el("input", { type: "text", autocomplete: "off", autocapitalize: "none", spellcheck: "false", "aria-label": "The five words", autofocus: true }), said = el("p", { class: "bad small", role: "alert" }), go = el("button", { type: "submit", class: "btn main" }, "Open it");
+      const s = sheet("The five words", el("form", { class: "stack", onsubmit: async (e) => {
+        e.preventDefault();
+        const w = readWords(i.value), bad = wordsProblem(w);
+        if (bad) {
+          said.textContent = bad;
+          return;
+        }
+        go.disabled = true;
+        go.textContent = "Opening\u2026";
+        await new Promise((r) => setTimeout(r, 50));
+        try {
+          const x = await openWithWords(fromBase64Url(l.code), w);
+          i.value = "";
+          wordsOpen.set(key, x.message);
+          s.close();
+          drawPane();
+        } catch (err2) {
+          go.disabled = false;
+          go.textContent = "Open it";
+          said.textContent = err2?.message || explain(err2);
+        }
+      } }, i, said, el("div", { class: "end" }, go)));
+    };
+    return [el("span", { class: "small muted" }, "It opens with five words. They should reach you another way, such as a phone call."), el("div", { class: "row wrap" }, btn("Open it here", ask5, "sm main"), btn("Copy link", () => copy(l.url), "sm"))];
+  }
   function openPage(p, who = null) {
     const back = S.conv || (S.page ? S.from : null);
     flushDraft();
@@ -28225,7 +28461,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "73825f34"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "e4dbc095"))
     ];
   }
   function phoneSheet() {
@@ -28234,7 +28470,7 @@ ${x.value}`)) return;
       toast("This browser doesn't have it. Use the file you saved when you made the mailbox.");
       return;
     }
-    const link2 = `${SITE}#open=${encodeURIComponent(backupToCompact(b))}`;
+    const link2 = `${SITE2}#open=${encodeURIComponent(backupToCompact(b))}`;
     sheet(
       "Add your phone",
       el("ol", { class: "small", style: "margin:0;padding-left:1.2rem" }, el("li", {}, "Open the camera on your phone and point it at this code."), el("li", {}, "Tap the link that appears."), el("li", {}, "Type your mailbox password on the phone.")),
@@ -28572,7 +28808,7 @@ ${x.value}`)) return;
     paneKey = "";
     if (M2) draw();
   });
-  if ("serviceWorker" in navigator && location.protocol === "https:" && location.origin === new URL(SITE).origin && !EMBEDDED) {
+  if ("serviceWorker" in navigator && location.protocol === "https:" && location.origin === new URL(SITE2).origin && !EMBEDDED) {
     const had = !!navigator.serviceWorker.controller;
     let looked = Date.now();
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => {

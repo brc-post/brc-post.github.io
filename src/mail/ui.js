@@ -35,7 +35,7 @@ export function sheet(title, ...body) {
   const close = () => { if (!veil.isConnected) return; veil.remove(); openSheets = openSheets.filter((x) => x !== o); if (o.onclose) o.onclose(); if (from && from.isConnected) from.focus(); };
   const o = { box, close, onclose: null };
   box.append(el('div', { class: 'hd' }, el('h2', {}, title), ib('x', 'Close', close)), ...body.flat().filter(Boolean));
-  let down = null; veil.addEventListener('pointerdown', (e) => { down = e.target; }); veil.addEventListener('click', (e) => { if (e.target === veil && down === veil && ![...box.querySelectorAll('input,textarea')].some((i) => i.type !== 'checkbox' && i.value && !i.readOnly && i.type !== 'search')) close(); });
+  let down = null; veil.addEventListener('pointerdown', (e) => { down = e.target; }); veil.addEventListener('click', (e) => { if (e.target === veil && down === veil && !o.stay && ![...box.querySelectorAll('input,textarea')].some((i) => i.type !== 'checkbox' && i.value && !i.readOnly && i.type !== 'search')) close(); });
   veil.addEventListener('keydown', (e) => { if (e.key !== 'Tab') return; const f = [...box.querySelectorAll('button,input,textarea,select,a[href]')].filter((x) => !x.disabled && x.offsetParent); if (!f.length) return; if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === box)) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } });
   $('#sheets').append(veil); openSheets.push(o); (box.querySelector('[autofocus]') || box).focus();
   return o;

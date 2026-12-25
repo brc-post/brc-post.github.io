@@ -481,7 +481,9 @@ export class Mail {
     clearTimeout(this.rcTimer); this.rcTimer = setTimeout(() => { for (const [kk, l] of this.pendingRc) { const [x, y] = kk.split('|'); for (let i = 0; i < l.length; i += 200) this.queue(x, { t: 'rc', k: y, ids: l.slice(i, i + 200) }); } this.pendingRc.clear(); }, 400);
   }
   saveDraft(d) { d.ts = this.now(); this.drafts.set(d.id, d); this.onChange('drafts'); return this.save(['drafts', d.id, d]); }
-  dropDraft(id) { this.drafts.delete(id); this.onChange('drafts'); return this.save(['drafts', id, null]); }
+  /** An unfinished letter follows me to my other devices when I leave it. Files stay where they were added. */
+  shareDraft(id) { const d = this.drafts.get(id); if (!d || d.shared === d.ts) return; d.shared = d.ts; this.save(['drafts', id, d]); const { files, shared, ...x } = d; this.toSelf({ op: 'draft', d: { ...x, n: files?.length || 0 } }); }
+  dropDraft(id) { if (this.drafts.get(id)?.shared) this.toSelf({ op: 'undraft', id }); this.drafts.delete(id); this.onChange('drafts'); return this.save(['drafts', id, null]); }
 
   // ------------------------------------------------------------------ groups
   makeGroup(name, people) {
@@ -874,6 +876,8 @@ export class Mail {
     else if (p.op === 'contact' && w.isAddress(p.c?.a)) { const c = this.contacts.get(p.c.a) || {}; this.saveContact({ ...c, ...p.c }); if (p.c.state === 'friend') for (const v of this.convs.values()) if (v.req === p.c.a) { delete v.req; this.saveConv(v); } }
     else if (p.op === 'conv') { const v = this.convs.get(p.id); if (v) { Object.assign(v, p.f); this.saveConv(v); } }
     else if (p.op === 'group' && p.v?.kind === 'group') { const v = this.convs.get(p.v.id); if (!v || p.v.rv >= v.rv) this.saveConv({ ...p.v, unread: v?.unread || 0 }); }
+    else if (p.op === 'draft' && typeof p.d?.id === 'string') { const d = p.d, old = this.drafts.get(d.id), l = (x) => (Array.isArray(x) ? x.filter(w.isAddress).slice(0, 50) : []); if (!old || !(old.ts >= d.ts)) { this.drafts.set(d.id, { id: d.id.slice(0, 40), to: l(d.to), cc: l(d.cc), bcc: l(d.bcc), su: clean(d.su, 200), x: cleanText(d.x), th: d.th || null, re: d.re || null, nudge: d.nudge || 0, ts: d.ts, shared: d.ts, files: old?.files || [], away: Math.max(0, (d.n || 0) - (old?.files?.length || 0)) }); this.save(['drafts', d.id, this.drafts.get(d.id)]); this.onChange('drafts'); } }
+    else if (p.op === 'undraft' && typeof p.id === 'string') { if (this.drafts.delete(p.id)) { this.save(['drafts', p.id, null]); this.onChange('drafts'); } }
     else if (p.op === 'quick' && Array.isArray(p.l)) { this.self.settings.quick = p.l.filter((x) => typeof x === 'string').slice(0, 30).map((x) => cleanText(x).slice(0, 2000)); this.saveSelf(); }
     else if (p.op === 'star') { const m = this.msgs.get(p.id); if (m) { m.star = p.s; this.save(['msgs', m.id, m]); } }
     else if (p.op === 'del') this.purge((p.ids || []).map((id) => this.msgs.get(id)).filter(Boolean));

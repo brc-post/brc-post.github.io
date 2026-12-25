@@ -741,7 +741,35 @@
 "Write something once, use it in every chat and letter.": "写一次，在每个聊天和信件里使用。",
 "Good": "好的",
 "BRC Mail can do more now: shared lists, invitations, swiping, opening with your face.": "BRC Mail 有了更多功能：共享清单、邀请、滑动操作、用面容打开。",
-"Show me": "看看"
+"Show me": "看看",
+"For someone without a mailbox": "给没有信箱的人",
+"To someone without a mailbox": "写给没有信箱的人",
+"Write to someone without a mailbox": "写给没有信箱的人",
+"Lock it": "上锁",
+"Locking…": "正在上锁…",
+"That is too long for a link: about 4,000 letters is the most.": "对链接来说太长了：最多约 4,000 个字母。",
+"This device ran out of memory for that. Close other pages and try again.": "这台设备内存不足。请关闭其他页面后重试。",
+"They get a link that opens in any browser, and need nothing else. You tell them five secret words another way, such as a phone call.": "对方会收到一个能在任何浏览器打开的链接，不需要别的东西。你再通过其他方式（例如打电话）告诉对方五个暗语。",
+"Your letter is locked": "你的信已上锁",
+"Send them this link": "把这个链接发给对方",
+"Copy the link": "复制链接",
+"Tell them these five words another way": "用其他方式告诉对方这五个词",
+"Copy the words": "复制暗语",
+"Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone.": "不要把暗语和链接发在同一个地方。BRC Mail 不保存暗语：关闭后就没有了。",
+"The five words": "五个词",
+"It opens with five words. They should reach you another way, such as a phone call.": "用五个词打开。这五个词应当通过其他方式告诉你，例如打电话。",
+"Open it": "打开",
+"Rename or remove this label": "重命名或移除这个标签",
+"Label": "标签",
+"Remove the label": "移除标签",
+"Conversations stay where they are.": "对话仍留在原处。",
+"Files were added to this letter on another device. Add them here again, or finish it there.": "这封信的文件是在另一台设备上添加的。请在这里重新添加，或在那台设备上完成。",
+"Write a letter first.": "请先写信。",
+"This letter was made by a newer version of BRC Post, or its link is damaged.": "这封信由更新版本的 BRC Post 制作，或者链接已损坏。",
+"This link is damaged. Ask for it again, and copy all of it.": "这个链接已损坏。请让对方重新发送，并完整复制。",
+"Part of this link is missing. Ask for it again, and copy all of it.": "这个链接不完整。请让对方重新发送，并完整复制。",
+"Those words don't open this letter. Check each one and their order.": "这些密语打不开这封信。请检查每个单词和它们的顺序。",
+"This letter is damaged inside.": "这封信的内容已损坏。"
 },
 "p": [
 [
@@ -764,6 +792,9 @@
 "BRC Mail %R1 · {0}",
 "BRC Mail %R1 · {0}"
 ],
-["%N1 selected", "已选 %N1 个"]
+["%N1 selected", "已选 %N1 个"],
+["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],
+["Word %N1 isn't one BRC Post uses. Check its spelling.", "第 %N1 个单词不在 BRC Post 的词表里。请检查拼写。"],
+["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "第 %1 个词不在助记词列表中。请对照纸上的内容检查拼写。"]
 ]
 }
