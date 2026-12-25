@@ -81,6 +81,7 @@ function splitQuote(x) {
 function preview(m) {
   if (!m) return '';
   if (m.gone) return el('i', {}, 'Message taken back');
+  if (m.li) return el('span', {}, el('span', {}, 'List'), ': ', own(m.li.t || m.li.i.map((x) => x.x).join(', ').slice(0, 80)));
   const L = findLinks(m.x || ''), t = splitQuote(L.rest)[0].replace(/\s+/g, ' ').replace(/[*`]/g, '').slice(0, 120);
   if (t.trim()) return own(t);
   if (L.cards.length) return el('span', {}, { pay: 'A payment on the chain', block: 'A block on the chain', coin: 'A coin address', box: 'A mailbox', letter: 'A sealed letter from BRC Post', words: 'A letter with secret words', signed: 'A signed message' }[L.cards[0].k] || 'A damaged link');
@@ -190,11 +191,14 @@ function strips() {
   if (M.problem === 'gone') strip('r', el('span', {}, 'The relay no longer has this mailbox. It may have been deleted from another device.'), el('div', { class: 'row' }, wipe));
   for (const a of M.self.alerts || []) strip('', el('span', {}, 'A new device opened your mailbox.'), a.n ? own(a.n, 'b') : null, el('span', {}, 'If this wasn\'t you, remove it now and make a new mailbox: someone has your key file and password.'),
     el('div', { class: 'row wrap' }, a.ask ? btn('It\'s me: send it my mail', async () => { try { await M.sendHistory(a.d); toast('Your mail is on its way to that device.'); } catch (e) { oops(e); } }, 'sm') : null, btn('It\'s me', () => M.quiet(a.d), 'sm'), btn('Remove it', async () => { try { await M.removeDevice(a.d); toast('Removed.'); } catch (e) { oops(e); } }, 'sm warn')));
+  if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M.me) && S.nav === 'inbox') strip('b', el('span', {}, 'Open your mail with your face, a finger or this device\'s code, instead of typing your password?'), el('div', { class: 'row wrap' }, btn('Turn it on', () => { prefs.faceAsked = 1; savePrefs(); passkeyOn(); }, 'sm main'), btn('Not now', () => { prefs.faceAsked = 1; savePrefs(); draw(); }, 'sm')));
+  const kept = Math.max(M.self.savedAt || 0, M.self.saveAsk || 0, M.self.made || 0);
+  if (!demo && S.nav === 'inbox' && M.self.profile.devs.length === 1 && M.msgs.size > 40 && Date.now() - kept > 30 * 86400000) strip('b', el('span', {}, 'Your mail is only on this device. Save a locked copy now and then, or add your phone.'), el('div', { class: 'row wrap' }, btn('Save my mail', saveMail, 'sm main'), btn('Later', () => { M.self.saveAsk = Date.now(); M.saveSelf(); draw(); }, 'sm')));
   if (M.self.missed) strip('', el('span', {}, 'Some mail didn\'t reach this device: too much was waiting, or it was away for over a month. Look on your other devices.'), el('div', { class: 'row' }, btn('OK', () => { M.self.missed = 0; M.saveSelf(); draw(); }, 'sm')));
   if (M.self.asked && Date.now() - M.self.asked < 7 * 86400000) strip('b', el('span', {}, 'This device is new here. Open BRC Mail on your other device and choose “send it my mail” to bring your messages over.'), el('div', { class: 'row' }, btn('Not needed', () => { M.self.asked = 0; M.saveSelf(); draw(); }, 'sm')));
   return out;
 }
 async function wipeHere() {
   if (!(await ask('Remove everything on this device?', 'Messages and files kept on this device are removed. Other devices are not touched.', 'Remove', { danger: true }))) return;
-  const m = M; M = null; m.stop(); await m.saving; await m.store.wipe(); await forgetKept(); location.reload();
+  const m = M; M = null; m.stop(); await m.saving; await m.store.wipe(); await forgetKept(); forgetPasskey(); location.reload();
 }

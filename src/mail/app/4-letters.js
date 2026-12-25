@@ -35,7 +35,7 @@ async function forward(m) {
   const fs = [];
   try { for (const f of m.at || []) fs.push(await M.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) })); } catch (e) { oops(e); return; }
   if (m.kind === 'mail') { compose({ su: /^fwd:/i.test(m.su || '') ? m.su : `Fwd: ${m.su || ''}`, x: sign() + quote(m), files: fs }); return; }
-  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.x, files: fs, poll: m.poll, ev: m.ev, who: m.who, brc: m.brc }); openConv(id); });
+  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.li ? '' : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc }); openConv(id); });
 }
 function choose(title, fn, onlyPeople = false) {
   const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() });

@@ -158,7 +158,7 @@ function msgMenu(at, m, v) {
   const back = async () => { if (await ask('Take this message back?', 'It disappears for everyone. Someone may already have read or copied it.', 'Take it back', { danger: true })) M.removeForAll(m.id); };
   menu(at, [
     can && emoGrid(EMO, (e) => M.react(m.id, e)), can && v.kind !== 'letter' && ['reply', 'Reply', () => startReply(m)], !m.gone && m.x && ['copy', 'Copy text', () => copy(m.x)], !m.gone && !v.req && ['fwd', 'Forward', () => forward(m)],
-    ['star', m.star ? 'Remove the star' : 'Star', () => M.star(m.id)], can && v.kind !== 'letter' && ['pin', v.pin === m.id ? 'Unpin' : 'Pin in this chat', () => M.pin(m.id, v.pin !== m.id)], v.kind === 'letter' && !m.gone && ['print', 'Print this letter', () => printMail(v, m)], mine && can && m.x && Date.now() - m.ts < EDIT_WINDOW && v.kind !== 'letter' && ['edit', 'Edit', () => startEdit(m)], mine && v.kind !== 'self' && ['info', 'Who has seen it', () => seenSheet(m)], null,
+    ['star', m.star ? 'Remove the star' : 'Star', () => M.star(m.id)], can && v.kind !== 'letter' && ['pin', v.pin === m.id ? 'Unpin' : 'Pin in this chat', () => M.pin(m.id, v.pin !== m.id)], v.kind === 'letter' && !m.gone && ['print', 'Print this letter', () => printMail(v, m)], mine && can && m.x && !m.li && Date.now() - m.ts < EDIT_WINDOW && v.kind !== 'letter' && ['edit', 'Edit', () => startEdit(m)], mine && v.kind !== 'self' && ['info', 'Who has seen it', () => seenSheet(m)], null,
     mine && !m.gone && !v.left && v.kind !== 'self' && ['bin', 'Take back for everyone', back, 'bad'], ['bin', v.kind === 'self' ? 'Delete' : 'Delete here only', () => M.removeHere(m.id), 'bad'],
   ]);
 }
@@ -172,7 +172,7 @@ function files(m, big = false) {
     const key = `${m.from}|${f.l}`, img = /^image\/(png|jpeg|gif|webp|avif)$/.test(f.type), snd = /^audio\/(webm|mp4|ogg|mpeg|wav|aac)$/.test(f.type), u = urls.get(key);
     const dl = async () => { try { save(await M.file(m, f), f.name); } catch (e) { oops(e); } };
     if ((img || snd) && u !== 0) {
-      if (typeof u === 'string') return img ? el('img', { src: u, alt: f.name, tabindex: '0', role: 'button', style: f.w ? `aspect-ratio:${f.w}/${f.h};width:${Math.min(big ? 560 : 340, f.w)}px` : '', onclick: () => viewer(u, f, dl), onkeydown: (e) => { if (e.key === 'Enter') viewer(u, f, dl); } }) : el('audio', { controls: true, src: u, preload: 'metadata' });
+      if (typeof u === 'string') return img ? el('img', { src: u, alt: f.name, tabindex: '0', role: 'button', style: f.w ? `aspect-ratio:${f.w}/${f.h};width:${Math.min(big ? 560 : 340, f.w)}px` : '', onclick: () => viewer(u, f, dl), onkeydown: (e) => { if (e.key === 'Enter') viewer(u, f, dl); } }) : voice(key, u, f);
       if (u === undefined) { urls.set(key, 1); M.file(m, f).then((b) => urls.set(key, URL.createObjectURL(new Blob([b], { type: f.type })))).catch(() => urls.set(key, 0)).then(() => changed('msgs')); }
       return img ? el('div', { style: `width:${Math.min(340, f.w || 240)}px;max-width:100%;aspect-ratio:${f.w || 4}/${f.h || 3};border-radius:14px;background:var(--hairline)` }) : el('span', { class: 'small' }, 'Loading…');
     }
@@ -180,14 +180,16 @@ function files(m, big = false) {
   });
 }
 function viewer(u, f, dl) {
+  const pics = [...document.querySelectorAll('#pane img[role=button]')], at = pics.findIndex((x) => x.src === u), step = (d) => { const n = pics[at + d]; if (!n?.isConnected) return; b.remove(); n.click(); };
   const from = document.activeElement, close = () => { b.remove(); from?.focus?.({ preventScroll: true }); };
-  const b = el('div', { class: 'viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Photo', tabindex: '-1', onclick: (e) => { if (e.target === b || e.target.tagName === 'IMG') close(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } }, el('img', { src: u, alt: f.name }), el('div', { class: 'row' }, ib('down', 'Save', dl), ib('x', 'Close', close)));
+  const b = el('div', { class: 'viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Photo', tabindex: '-1', onclick: (e) => { if (e.target === b || e.target.tagName === 'IMG') close(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); } }, el('img', { src: u, alt: f.name }), pics[at - 1] ? ib('back', 'Photo before', () => step(-1), { class: 'ib pv' }) : null, pics[at + 1] ? ib('fwd2', 'Next photo', () => step(1), { class: 'ib nx' }) : null, el('div', { class: 'row' }, ib('down', 'Save', dl), ib('x', 'Close', close)));
   document.body.append(b); b.focus();
 }
 function cards(m) {
   const out = [];
   if (m.brc) out.push(el('div', { class: 'card2' }, el('span', { class: 'small muted' }, m.from === M.me ? 'You asked for' : 'Asks you for'), el('span', { class: 'amt', translate: 'no' }, `${m.brc.v} BRC`), m.brc.n ? own(m.brc.n) : null, el('span', { class: 'mono' }, m.brc.a), known.lookalikeOf(m.brc.a) ? el('span', { class: 'bad small' }, 'Careful: this address imitates an official BRC Works address.') : null,
     m.from === M.me ? null : el('span', { class: 'small muted' }, 'BRC Mail never sends coins. Pay from your own wallet, and only if you expected this.'), el('div', { class: 'row wrap' }, btn('Copy address', () => copy(m.brc.a), 'sm'), btn('Copy amount', () => copy(m.brc.v), 'sm'), m.from !== M.me && !m.got && !M.convs.get(m.conv)?.req ? btn('I\'ve paid', () => paidSheet(m), 'sm main') : null), m.got ? el('span', { class: 'tag g' }, icon('check'), m.from === M.me ? 'You marked this as paid' : 'They say it arrived') : m.from === M.me && !M.convs.get(m.conv)?.req ? linkBtn('Mark as paid', () => M.gotPaid(m.id)) : null));
+  if (m.li) out.push(listCard(m));
   if (m.ev) out.push(eventCard(m));
   else if (m.poll) {
     const c = m.poll.o.map((_, i) => Object.values(m.v || {}).filter((x) => x === i).length), n = c.reduce((a, b) => a + b, 0), closed = M.convs.get(m.conv)?.left || M.convs.get(m.conv)?.req;
@@ -201,7 +203,7 @@ const ONLY = /^(?:\p{Extended_Pictographic}\ufe0f?[\u{1f3fb}-\u{1f3ff}]?(?:\u200
 const waiting = (m) => m.when > Date.now() && Object.values(m.to || {}).some((s) => s === 'q');
 function bubble(m, v, { first, last }) {
   const mine = m.from === M.me, plain = !m.at && !m.re, q = m.re && M.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith('f')), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes('st');
-  const L = findLinks(m.x), x = L.rest, pics = !x && !m.re && (m.at || m.brc || m.poll || m.who || L.cards.length);
+  const L = findLinks(m.li ? '' : m.x), x = L.rest, pics = !x && !m.re && (m.at || m.brc || m.poll || m.who || m.li || L.cards.length);
   const body = m.gone ? el('div', { class: 'bub gone' }, mine ? 'You took this message back' : 'This message was taken back')
     : el('div', { class: 'bub' + (plain && ONLY.test(x) ? ' emo1' : '') + (pics ? ' pic' : '') }, m.re ? el('button', { type: 'button', class: 'q', onclick: () => { if (q) { showUpTo(v, m.re); drawPane(); } } }, q ? [own(meOr(q.from), 'b'), el('span', {}, preview(q))] : el('span', {}, 'An earlier message')) : null, files(m), cards(m), x ? rich(x, { links: !v.req, find: S.find?.conv === v.id ? S.find.q.trim() : '' }) : null, linkCards(m, L.cards));
   const rx = {}; for (const [a, e] of Object.entries(m.rx || {})) (rx[e] ??= []).push(a);
@@ -256,11 +258,11 @@ function drawComp(v) {
     t.addEventListener('keydown', (e) => {
       if (e.isComposing) return;
       if (e.key === 'Enter' && !e.shiftKey && matchMedia('(hover: hover)').matches) { e.preventDefault(); sendNow(); }
-      if (e.key === 'ArrowUp' && !t.value && !S.edit) { const m = [...M.list(v.id)].reverse().find((x) => x.from === M.me && x.x && !x.gone); if (m) { e.preventDefault(); startEdit(m); } }
+      if (e.key === 'ArrowUp' && !t.value && !S.edit) { const m = [...M.list(v.id)].reverse().find((x) => x.from === M.me && x.x && !x.gone && !x.li); if (m) { e.preventDefault(); startEdit(m); } }
     });
     t.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); addFiles(f); } });
     sendB.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(sendB, [['clock', 'Send later', later]]); });
-    const self = v.kind === 'self', plus = (e) => menu(e.currentTarget, [['clip', 'Photos and files', () => pickFiles()], ['quick', 'Saved replies', () => quickSheet((x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); fit(t); paint(); }, t.value.trim())], ['cal', self ? 'Something in the calendar' : 'Invite to something', () => eventSheet(v)], !self && ['poll', 'Ask a question', () => pollSheet(v)], !self && ['coin', 'Ask for BRC', () => brcSheet(v)], !self && ['people', 'Introduce someone', () => choose('Introduce someone', (id) => { const a = id.slice(2); S.stick = true; M.sendChat(v.id, { who: { a, n: M.contact(a)?.their || M.contact(a)?.name || '' } }); }, true)], !self && ['clock', 'Send later', () => (t.value.trim() || S.files.length ? later() : toast('Write the message first.'))], ['timer', 'Disappearing messages', () => ttlSheet(v)]]);
+    const self = v.kind === 'self', plus = (e) => menu(e.currentTarget, [['clip', 'Photos and files', () => pickFiles()], ['quick', 'Saved replies', () => quickSheet((x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); fit(t); paint(); }, t.value.trim())], ['cal', self ? 'Something in the calendar' : 'Invite to something', () => eventSheet(v)], ['list', self ? 'New list' : 'Share a list', () => listSheet(v)], !self && ['poll', 'Ask a question', () => pollSheet(v)], !self && ['coin', 'Ask for BRC', () => brcSheet(v)], !self && ['people', 'Introduce someone', () => choose('Introduce someone', (id) => { const a = id.slice(2); S.stick = true; M.sendChat(v.id, { who: { a, n: M.contact(a)?.their || M.contact(a)?.name || '' } }); }, true)], !self && ['clock', 'Send later', () => (t.value.trim() || S.files.length ? later() : toast('Write the message first.'))], ['timer', 'Disappearing messages', () => ttlSheet(v)]]);
     const smile = (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); paint(); })]);
     compNode = el('div', { class: 'comp' }, el('div', { class: 'cx' }), el('div', { class: 'bar' }, names, ib('plus', 'Add', plus), t, ib('smile', 'Emoji', smile), micB, sendB));
     compNode.paint = paint; slot.replaceChildren(compNode); fit(t);

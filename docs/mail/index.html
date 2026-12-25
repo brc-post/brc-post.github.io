@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gG99FPR5EbpMt5cyb5UmkR6jhRfeKBOnwDdYi9HvLT4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qyJsUudR3NO3pb2GycyOgNiObVzzAmTyrdcCMUZa7lY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -61,7 +61,7 @@
 }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
-html, body { height: 100%; } body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.5 var(--sans); overflow: hidden; }
+html, body { height: 100%; } body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); overflow: hidden; }
 button, input, textarea, select { font: inherit; color: inherit; } button { cursor: pointer; } a { color: var(--brand-deep); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; } ::selection { background: color-mix(in srgb, var(--brand) 25%, transparent); }
 h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.15; margin: 0; font-weight: 650; }
@@ -175,7 +175,12 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .comp .bar { position: relative; } .sug.at { left: 2.6rem; top: auto; bottom: calc(100% + 0.3rem); } .pane.up .sug.at { bottom: auto; top: calc(100% + 0.3rem); }
 /* on paper */
 #paper { display: none; }
-@media print { html, body { height: auto; overflow: visible; background: #fff; color: #000; } body > *:not(#paper) { display: none !important; } #paper { display: block; font: 11.500pt/1.5 var(--sans); } #paper h1 { font-size: 17pt; margin: 0 0 6mm; } #paper section { margin: 0 0 6mm; } #paper .who { margin: 0 0 2mm; color: #444; font-size: 9.500pt; break-after: avoid; } #paper img { max-width: 100%; max-height: 150mm; } #paper p { margin: 0 0 2mm; } }
+@media print { html, body { height: auto; overflow: visible; background: #fff; color: #000; } body > *:not(#paper) { display: none !important; } #paper { display: block; font: 11.500pt/1.5 var(--sans); } #paper h1 { font-size: 17pt; margin: 0 0 6mm; } #paper section { margin: 0 0 6mm; } #paper .by { margin: 0 0 2mm; color: #444; font-size: 9.500pt; break-after: avoid; } #paper img { max-width: 100%; max-height: 150mm; } #paper p { margin: 0 0 2mm; } }
+
+/* shared lists, voice, everything shared, opening by face */
+.li { min-width: min(17rem, 70vw); } .lis { display: grid; gap: 1px; } .lis .row { gap: 0; } .lis button.grow { appearance: none; border: 0; background: none; color: inherit; display: flex; align-items: center; gap: 0.6rem; text-align: left; min-height: 2.4rem; padding: 0.2rem 0; } .lis i { flex: none; width: 1.35rem; height: 1.35rem; border-radius: 7px; border: 2px solid var(--hairline-strong); display: grid; place-items: center; } .lis [aria-checked=true] i { background: #4f4cf0; border-color: #4f4cf0; color: #fff; } .lis [aria-checked=true] span { text-decoration: line-through; color: var(--muted); } .lis i .ic { width: 0.95rem; height: 0.95rem; stroke-width: 3; } .lis .ib { width: 2rem; height: 2rem; opacity: 0.55; } .lis .ib .ic { width: 0.95rem; } .li input[type=text] { min-height: 2.4rem; padding: 0.3rem 0.6rem; }
+.vo { display: flex; align-items: center; gap: 0.35rem; min-width: 14rem; } .vo .ib { color: inherit; } .vo .ib:hover { background: rgba(125,130,145,.2); color: inherit; } .vo input[type=range] { flex: 1; min-width: 0; accent-color: var(--brand); height: 1.5rem; } .me .vo input[type=range] { accent-color: #fff; } .vo .small { font-variant-numeric: tabular-nums; } .rate { appearance: none; border: 0; border-radius: 8px; background: rgba(125,130,145,.2); color: inherit; font-size: 0.78rem; font-weight: 650; min-width: 2.5rem; min-height: 1.9rem; }
+.lks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; } .lks a { overflow-wrap: anywhere; } .or { text-align: center; } .viewer .pv, .viewer .nx { position: absolute; top: 50%; } .viewer .pv { left: 0.7rem; } .viewer .nx { right: 0.7rem; }
 
 </style>
 </head>
@@ -17475,7 +17480,42 @@ zoo`.split("\n");
       "Where you met, birthdays, anything": "\u5728\u54EA\u8BA4\u8BC6\u3001\u751F\u65E5\uFF0C\u4EFB\u4F55\u5185\u5BB9",
       "Go to a person, group or folder": "\u524D\u5F80\u67D0\u4E2A\u4EBA\u3001\u7FA4\u6216\u6587\u4EF6\u5939",
       "Select this conversation": "\u9009\u62E9\u8FD9\u4E2A\u5BF9\u8BDD",
-      Open: "\u6253\u5F00"
+      Open: "\u6253\u5F00",
+      "One thing on each line": "\u6BCF\u884C\u5199\u4E00\u9879",
+      "New list": "\u65B0\u6E05\u5355",
+      "Share a list": "\u5171\u4EAB\u6E05\u5355",
+      "What is on it": "\u6E05\u5355\u5185\u5BB9",
+      "Everyone in the chat can tick things off and add more.": "\u804A\u5929\u4E2D\u7684\u6BCF\u4E2A\u4EBA\u90FD\u80FD\u52FE\u9009\u548C\u6DFB\u52A0\u3002",
+      "Write at least one thing.": "\u81F3\u5C11\u5199\u4E00\u9879\u3002",
+      "A list holds up to 50 things.": "\u4E00\u4E2A\u6E05\u5355\u6700\u591A 50 \u9879\u3002",
+      "Add something": "\u6DFB\u52A0\u4E00\u9879",
+      "People on an older version see it as plain text for now.": "\u4F7F\u7528\u65E7\u7248\u7684\u4EBA\u6682\u65F6\u770B\u5230\u7684\u662F\u7EAF\u6587\u5B57\u3002",
+      Play: "\u64AD\u653E",
+      Pause: "\u6682\u505C",
+      Position: "\u4F4D\u7F6E",
+      Speed: "\u901F\u5EA6",
+      "This voice message can't be played here.": "\u8FD9\u6761\u8BED\u97F3\u6D88\u606F\u65E0\u6CD5\u5728\u8FD9\u91CC\u64AD\u653E\u3002",
+      "Photos, files and links": "\u7167\u7247\u3001\u6587\u4EF6\u548C\u94FE\u63A5",
+      "Show all": "\u663E\u793A\u5168\u90E8",
+      "Photo before": "\u4E0A\u4E00\u5F20\u7167\u7247",
+      "Next photo": "\u4E0B\u4E00\u5F20\u7167\u7247",
+      "Done. Next time, open your mail with your face, finger or device code.": "\u5B8C\u6210\u3002\u4E0B\u6B21\u53EF\u7528\u9762\u5BB9\u3001\u6307\u7EB9\u6216\u8BBE\u5907\u5BC6\u7801\u6253\u5F00\u4FE1\u7BB1\u3002",
+      "This browser can't do that yet. Your password keeps working.": "\u8FD9\u4E2A\u6D4F\u89C8\u5668\u8FD8\u4E0D\u652F\u6301\u3002\u4F60\u7684\u5BC6\u7801\u4ECD\u7136\u53EF\u7528\u3002",
+      "Open with face, finger or device code": "\u7528\u9762\u5BB9\u3001\u6307\u7EB9\u6216\u8BBE\u5907\u5BC6\u7801\u6253\u5F00",
+      "or type your password": "\u6216\u8F93\u5165\u5BC6\u7801",
+      "That didn't work. Try again, or type your password.": "\u6CA1\u6709\u6210\u529F\u3002\u8BF7\u91CD\u8BD5\uFF0C\u6216\u8F93\u5165\u5BC6\u7801\u3002",
+      "Open your mail with your face, a finger or this device's code, instead of typing your password?": "\u7528\u9762\u5BB9\u3001\u6307\u7EB9\u6216\u672C\u8BBE\u5907\u5BC6\u7801\u6253\u5F00\u4FE1\u7BB1\uFF0C\u4E0D\u5FC5\u8F93\u5165\u5BC6\u7801\uFF1F",
+      "Turn it on": "\u5F00\u542F",
+      "Not now": "\u4EE5\u540E\u518D\u8BF4",
+      "Instead of typing the password. Whoever can unlock this device this way can then read your mail. The password keeps working.": "\u4E0D\u5FC5\u8F93\u5165\u5BC6\u7801\u3002\u80FD\u7528\u8FD9\u79CD\u65B9\u5F0F\u89E3\u9501\u672C\u8BBE\u5907\u7684\u4EBA\u5C31\u80FD\u9605\u8BFB\u4F60\u7684\u4FE1\u4EF6\u3002\u5BC6\u7801\u4ECD\u7136\u53EF\u7528\u3002",
+      "Off. You can also delete \u201CBRC Mail\u201D from this device's saved passkeys.": "\u5DF2\u5173\u95ED\u3002\u4F60\u4E5F\u53EF\u4EE5\u5728\u672C\u8BBE\u5907\u4FDD\u5B58\u7684\u901A\u884C\u5BC6\u94A5\u4E2D\u5220\u9664\u201CBRC Mail\u201D\u3002",
+      "Your mail is only on this device. Save a locked copy now and then, or add your phone.": "\u4F60\u7684\u4FE1\u4EF6\u53EA\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002\u8BF7\u4E0D\u65F6\u4FDD\u5B58\u4E00\u4EFD\u52A0\u9501\u7684\u526F\u672C\uFF0C\u6216\u6DFB\u52A0\u624B\u673A\u3002",
+      Later: "\u4EE5\u540E",
+      "Size of the text": "\u6587\u5B57\u5927\u5C0F",
+      Small: "\u5C0F",
+      Normal: "\u6B63\u5E38",
+      Large: "\u5927",
+      "Very large": "\u7279\u5927"
     },
     p: [
       [
@@ -21809,10 +21849,10 @@ ${body}`);
       else this.saveContact(this.touch(a, "out"));
     }
     /** Send into a chat or a group. */
-    sendChat(id, { text = "", files: files2 = [], re = null, brc = null, poll = null, who = null, ev = null, at = 0 }) {
+    sendChat(id, { text = "", files: files2 = [], re = null, brc = null, poll = null, who = null, ev = null, list = null, at = 0 }) {
       const v = this.convs.get(id);
       if (!v || v.left) throw new MailError("left");
-      const now = this.now(), x = cleanText(text);
+      const li = list && cleanList({ t: list.t, i: (list.i || []).map((y) => ({ k: newId().slice(0, 8), x: y })) }), now = this.now(), x = li ? listText(li) : cleanText(text);
       if (!x.trim() && !files2.length && !brc && !poll && !who) return null;
       const to = this.members(v);
       if (files2.length && !this.canAttach(to)) throw new MailError("files");
@@ -21823,6 +21863,7 @@ ${body}`);
       if (poll) m.poll = poll;
       if (who) m.who = who;
       if (ev) m.ev = ev;
+      if (li) m.li = li;
       if (at) m.when = at;
       const mn = v.kind === "group" ? this.mentioned(v, x) : [];
       if (v.ttl) {
@@ -21832,12 +21873,56 @@ ${body}`);
       v.draft = "";
       v.lastTy = 0;
       this.addMsg(m);
-      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re: this.wid(re) } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...who ? { who } : {}, ...ev ? { ev } : {}, ...mn.length ? { mn } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
+      const p = { t: "msg", id: m.id, ts: m.ts, x, ...re ? { re: this.wid(re) } : {}, ...files2.length ? { at: files2 } : {}, ...brc ? { brc } : {}, ...poll ? { poll } : {}, ...who ? { who } : {}, ...ev ? { ev } : {}, ...li ? { li } : {}, ...mn.length ? { mn } : {}, ...v.ttl ? { ttl: v.ttl } : {}, ...v.kind === "group" ? { g: v.gid } : {} };
       if (v.kind === "dm") this.writeTo(v.a);
       for (const a of to) this.queue(a, p, { mid: m.id, at });
+      if (v.kind === "self" && m.at && this.self.profile.devs.length > 1) {
+        m.own = 1;
+        this.shareOwn(m);
+      }
       this.syncMsg(m);
       this.onChange("msgs");
       return m;
+    }
+    /** Files in my notes: a locked copy waits in my own mailbox for my other devices. */
+    async shareOwn(m) {
+      if (m.busy || this.stopped) return;
+      Object.defineProperty(m, "busy", { value: 1, configurable: true });
+      try {
+        const at = [];
+        for (const f of m.at || []) {
+          const u = f.b ? f : await this.upload(this.me, f);
+          if (typeof u === "string") {
+            delete m.own;
+            this.save(["msgs", m.id, m]);
+            return;
+          }
+          at.push(u);
+        }
+        if (m.gone || !this.msgs.has(m.id)) return;
+        m.at = at;
+        delete m.own;
+        this.save(["msgs", m.id, m]);
+        this.syncMsg(m);
+      } catch {
+      } finally {
+        delete m.busy;
+      }
+    }
+    /** Ticking, adding or removing one thing on a shared list. The last word counts. */
+    listDo(mid, { k, d, x, gone }) {
+      const m = this.msgs.get(mid), v = m && this.convs.get(m.conv);
+      if (!m?.li || v.left || v.req) return;
+      if (!k) {
+        if (m.li.i.length >= 50) return;
+        k = newId().slice(0, 8);
+      }
+      const op = { k, ...gone ? { gone: 1 } : x != null ? { x: clean3(x, 120) } : { d: d ? 1 : 0 } };
+      if (!listApply(m, op, this.me)) return;
+      this.save(["msgs", mid, m]);
+      this.toThese(v, m, { t: "li", id: this.wid(mid), ...op });
+      this.syncMsg(m);
+      this.onChange("msgs");
     }
     /** What a member calls themselves. Never the name I gave them: that one is only mine. */
     publicName(v, a) {
@@ -22034,6 +22119,7 @@ ${body}`);
       delete m.v;
       delete m.who;
       delete m.ev;
+      delete m.li;
       this.save(["msgs", m.id, m]);
     }
     star(mid) {
@@ -22819,6 +22905,13 @@ ${body}`);
             const ev = cleanEvent(p.ev);
             if (ev) m.ev = ev;
           }
+          if (p.t === "msg") {
+            const li = cleanList(p.li);
+            if (li) {
+              m.li = li;
+              m.x = listText(li);
+            }
+          }
           if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me)) m.mn = 1;
           if (p.who && isAddress(p.who.a)) m.who = { a: p.who.a, n: clean3(p.who.n, 30) };
           if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
@@ -22880,7 +22973,7 @@ ${body}`);
         }
         case "ed": {
           const m = own2(p.id);
-          if (!m || m.from !== a || m.gone) return;
+          if (!m || m.from !== a || m.gone || m.li) return;
           const x = cleanText(p.x);
           if (!x.trim()) return;
           m.x = x;
@@ -22903,6 +22996,15 @@ ${body}`);
           this.saveConv(v);
           this.note(v, a, "ttl", { s: p.s }, ts);
           this.onChange("msgs");
+          break;
+        }
+        case "li": {
+          const m = own2(p.id);
+          if (!m?.li || m.gone || (p.g ? !inGroup : stranger)) return;
+          if (listApply(m, p, a)) {
+            this.save(["msgs", m.id, m]);
+            this.onChange("msgs");
+          }
           break;
         }
         case "pin": {
@@ -23210,6 +23312,10 @@ ${body}`);
           ch = true;
         }
       }
+      if (now - (this.lastOwn || 0) > 3e4 && this.online) {
+        this.lastOwn = now;
+        for (const m of this.list("n:self")) if (m.own) this.shareOwn(m);
+      }
       if (now - (this.lastEv || 0) > 2e4) {
         this.lastEv = now;
         for (const m of this.msgs.values()) if (m.ev && !m.evr && m.v?.[this.me] === 0 && m.ev.s - now < 18e5 && m.ev.s > now) {
@@ -23257,6 +23363,30 @@ ${body}`);
       }
     }
   };
+  var listText = (l) => cleanText([l.t, ...l.i.map((x) => `${x.d ? "\u2611" : "\u2610"} ${x.x}`)].filter(Boolean).join("\n"));
+  function cleanList(l) {
+    if (!l || typeof l !== "object" || !Array.isArray(l.i) || l.i.length > 50) return null;
+    const seen = /* @__PURE__ */ new Set(), i = l.i.filter((x) => x && /^[0-9a-f]{8}$/.test(x.k) && !seen.has(x.k) && seen.add(x.k)).map((x) => ({ k: x.k, x: clean3(x.x, 120) })).filter((x) => x.x);
+    return i.length ? { t: clean3(l.t, 100), i } : null;
+  }
+  function listApply(m, p, by) {
+    if (!/^[0-9a-f]{8}$/.test(p.k || "")) return false;
+    const i = m.li.i, at = i.findIndex((x) => x.k === p.k);
+    if (p.gone) {
+      if (at < 0) return false;
+      i.splice(at, 1);
+    } else if (typeof p.x === "string") {
+      const x = clean3(p.x, 120);
+      if (at >= 0 || !x || i.length >= 50) return false;
+      i.push({ k: p.k, x });
+    } else {
+      if (at < 0) return false;
+      if (p.d) i[at].d = by;
+      else delete i[at].d;
+    }
+    m.x = listText(m.li);
+    return true;
+  }
   function cleanEvent(e) {
     if (!e || typeof e !== "object" || !Number.isFinite(e.s) || e.s < 15e11 || e.s > 41e11) return null;
     const t = clean3(e.t, 100);
@@ -23968,6 +24098,65 @@ ${body}`);
     await drop(KEEP);
   }
 
+  // src/mail/passkey.js
+  init_define_RELAY_LIST();
+  var SLOT = "brc-mail:passkey";
+  var lockKey = (secret, salt, a) => hkdf(sha256, new Uint8Array(secret), salt, utf8(`BRC Mail v1 passkey ${a}`), 32);
+  function keptPasskey(a) {
+    try {
+      const o = JSON.parse(localStorage.getItem(SLOT));
+      return o && o.v === 1 && o.a === a && isAddress(o.a) && /^[0-9a-f]{64}$/.test(o.salt) && typeof o.id === "string" && typeof o.box === "string" ? o : null;
+    } catch {
+      return null;
+    }
+  }
+  function forgetPasskey() {
+    try {
+      const o = JSON.parse(localStorage.getItem(SLOT));
+      localStorage.removeItem(SLOT);
+      if (o?.id) PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: o.id.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") })?.catch?.(() => {
+      });
+    } catch {
+    }
+  }
+  async function passkeyHere() {
+    try {
+      return location.protocol !== "file:" && !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch {
+      return false;
+    }
+  }
+  async function secretOf(id, salt) {
+    const c = await navigator.credentials.get({ publicKey: { challenge: random(32), rpId: location.hostname, allowCredentials: [{ type: "public-key", id: unb64(id) }], userVerification: "required", timeout: 12e4, extensions: { prf: { eval: { first: salt } } } } });
+    if (!(new Uint8Array(c.response.authenticatorData)[32] & 4)) throw new Error("not checked");
+    return c.getClientExtensionResults().prf?.results?.first || null;
+  }
+  async function addPasskey(wallet2, label) {
+    const c = await navigator.credentials.create({ publicKey: { challenge: random(32), rp: { id: location.hostname, name: "BRC Mail" }, user: { id: random(16), name: label, displayName: label }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" }, timeout: 12e4, extensions: { prf: {} } } });
+    if (!c.getClientExtensionResults().prf?.enabled) return false;
+    const salt = random(32), id = b64(new Uint8Array(c.rawId)), secret = await secretOf(id, salt);
+    if (!secret || secret.byteLength < 32) return false;
+    const key = lockKey(secret, salt, wallet2.address), box = b64(sealBytes(key, wallet2.privateKey));
+    key.fill(0);
+    localStorage.setItem(SLOT, JSON.stringify({ v: 1, a: wallet2.address, id, salt: hex(salt), box }));
+    return true;
+  }
+  async function openPasskey(a) {
+    const o = keptPasskey(a);
+    if (!o) throw new Error("none");
+    const salt = unhex(o.salt, 32), secret = await secretOf(o.id, salt);
+    if (!secret) throw new Error("none");
+    const key = lockKey(secret, salt, a);
+    let privateKey;
+    try {
+      privateKey = openBytes(key, unb64(o.box));
+    } finally {
+      key.fill(0);
+    }
+    if (privateKey.length !== 32 || hex(ed25519.getPublicKey(privateKey)) !== a) throw new Error("wrong key");
+    return { privateKey, address: a, purpose: "mailbox" };
+  }
+
   // src/mail/stamp.js
   init_define_RELAY_LIST();
   var WORKER = true ? '(() => {\n  // node_modules/@noble/hashes/esm/utils.js\n  function isBytes(a) {\n    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";\n  }\n  function abytes(b, ...lengths) {\n    if (!isBytes(b))\n      throw new Error("Uint8Array expected");\n    if (lengths.length > 0 && !lengths.includes(b.length))\n      throw new Error("Uint8Array expected of length " + lengths + ", got length=" + b.length);\n  }\n  function aexists(instance, checkFinished = true) {\n    if (instance.destroyed)\n      throw new Error("Hash instance has been destroyed");\n    if (checkFinished && instance.finished)\n      throw new Error("Hash#digest() has already been called");\n  }\n  function aoutput(out, instance) {\n    abytes(out);\n    const min = instance.outputLen;\n    if (out.length < min) {\n      throw new Error("digestInto() expects output buffer of length at least " + min);\n    }\n  }\n  function clean(...arrays) {\n    for (let i = 0; i < arrays.length; i++) {\n      arrays[i].fill(0);\n    }\n  }\n  function createView(arr) {\n    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);\n  }\n  function rotr(word, shift) {\n    return word << 32 - shift | word >>> shift;\n  }\n  function utf8ToBytes(str) {\n    if (typeof str !== "string")\n      throw new Error("string expected");\n    return new Uint8Array(new TextEncoder().encode(str));\n  }\n  function toBytes(data) {\n    if (typeof data === "string")\n      data = utf8ToBytes(data);\n    abytes(data);\n    return data;\n  }\n  var Hash = class {\n  };\n  function createHasher(hashCons) {\n    const hashC = (msg) => hashCons().update(toBytes(msg)).digest();\n    const tmp = hashCons();\n    hashC.outputLen = tmp.outputLen;\n    hashC.blockLen = tmp.blockLen;\n    hashC.create = () => hashCons();\n    return hashC;\n  }\n\n  // node_modules/@noble/hashes/esm/_md.js\n  function setBigUint64(view, byteOffset, value, isLE) {\n    if (typeof view.setBigUint64 === "function")\n      return view.setBigUint64(byteOffset, value, isLE);\n    const _32n = BigInt(32);\n    const _u32_max = BigInt(4294967295);\n    const wh = Number(value >> _32n & _u32_max);\n    const wl = Number(value & _u32_max);\n    const h = isLE ? 4 : 0;\n    const l = isLE ? 0 : 4;\n    view.setUint32(byteOffset + h, wh, isLE);\n    view.setUint32(byteOffset + l, wl, isLE);\n  }\n  function Chi(a, b, c) {\n    return a & b ^ ~a & c;\n  }\n  function Maj(a, b, c) {\n    return a & b ^ a & c ^ b & c;\n  }\n  var HashMD = class extends Hash {\n    constructor(blockLen, outputLen, padOffset, isLE) {\n      super();\n      this.finished = false;\n      this.length = 0;\n      this.pos = 0;\n      this.destroyed = false;\n      this.blockLen = blockLen;\n      this.outputLen = outputLen;\n      this.padOffset = padOffset;\n      this.isLE = isLE;\n      this.buffer = new Uint8Array(blockLen);\n      this.view = createView(this.buffer);\n    }\n    update(data) {\n      aexists(this);\n      data = toBytes(data);\n      abytes(data);\n      const { view, buffer, blockLen } = this;\n      const len = data.length;\n      for (let pos = 0; pos < len; ) {\n        const take = Math.min(blockLen - this.pos, len - pos);\n        if (take === blockLen) {\n          const dataView = createView(data);\n          for (; blockLen <= len - pos; pos += blockLen)\n            this.process(dataView, pos);\n          continue;\n        }\n        buffer.set(data.subarray(pos, pos + take), this.pos);\n        this.pos += take;\n        pos += take;\n        if (this.pos === blockLen) {\n          this.process(view, 0);\n          this.pos = 0;\n        }\n      }\n      this.length += data.length;\n      this.roundClean();\n      return this;\n    }\n    digestInto(out) {\n      aexists(this);\n      aoutput(out, this);\n      this.finished = true;\n      const { buffer, view, blockLen, isLE } = this;\n      let { pos } = this;\n      buffer[pos++] = 128;\n      clean(this.buffer.subarray(pos));\n      if (this.padOffset > blockLen - pos) {\n        this.process(view, 0);\n        pos = 0;\n      }\n      for (let i = pos; i < blockLen; i++)\n        buffer[i] = 0;\n      setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);\n      this.process(view, 0);\n      const oview = createView(out);\n      const len = this.outputLen;\n      if (len % 4)\n        throw new Error("_sha2: outputLen should be aligned to 32bit");\n      const outLen = len / 4;\n      const state = this.get();\n      if (outLen > state.length)\n        throw new Error("_sha2: outputLen bigger than state");\n      for (let i = 0; i < outLen; i++)\n        oview.setUint32(4 * i, state[i], isLE);\n    }\n    digest() {\n      const { buffer, outputLen } = this;\n      this.digestInto(buffer);\n      const res = buffer.slice(0, outputLen);\n      this.destroy();\n      return res;\n    }\n    _cloneInto(to) {\n      to || (to = new this.constructor());\n      to.set(...this.get());\n      const { blockLen, buffer, length, finished, destroyed, pos } = this;\n      to.destroyed = destroyed;\n      to.finished = finished;\n      to.length = length;\n      to.pos = pos;\n      if (length % blockLen)\n        to.buffer.set(buffer);\n      return to;\n    }\n    clone() {\n      return this._cloneInto();\n    }\n  };\n  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([\n    1779033703,\n    3144134277,\n    1013904242,\n    2773480762,\n    1359893119,\n    2600822924,\n    528734635,\n    1541459225\n  ]);\n\n  // node_modules/@noble/hashes/esm/sha2.js\n  var SHA256_K = /* @__PURE__ */ Uint32Array.from([\n    1116352408,\n    1899447441,\n    3049323471,\n    3921009573,\n    961987163,\n    1508970993,\n    2453635748,\n    2870763221,\n    3624381080,\n    310598401,\n    607225278,\n    1426881987,\n    1925078388,\n    2162078206,\n    2614888103,\n    3248222580,\n    3835390401,\n    4022224774,\n    264347078,\n    604807628,\n    770255983,\n    1249150122,\n    1555081692,\n    1996064986,\n    2554220882,\n    2821834349,\n    2952996808,\n    3210313671,\n    3336571891,\n    3584528711,\n    113926993,\n    338241895,\n    666307205,\n    773529912,\n    1294757372,\n    1396182291,\n    1695183700,\n    1986661051,\n    2177026350,\n    2456956037,\n    2730485921,\n    2820302411,\n    3259730800,\n    3345764771,\n    3516065817,\n    3600352804,\n    4094571909,\n    275423344,\n    430227734,\n    506948616,\n    659060556,\n    883997877,\n    958139571,\n    1322822218,\n    1537002063,\n    1747873779,\n    1955562222,\n    2024104815,\n    2227730452,\n    2361852424,\n    2428436474,\n    2756734187,\n    3204031479,\n    3329325298\n  ]);\n  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);\n  var SHA256 = class extends HashMD {\n    constructor(outputLen = 32) {\n      super(64, outputLen, 8, false);\n      this.A = SHA256_IV[0] | 0;\n      this.B = SHA256_IV[1] | 0;\n      this.C = SHA256_IV[2] | 0;\n      this.D = SHA256_IV[3] | 0;\n      this.E = SHA256_IV[4] | 0;\n      this.F = SHA256_IV[5] | 0;\n      this.G = SHA256_IV[6] | 0;\n      this.H = SHA256_IV[7] | 0;\n    }\n    get() {\n      const { A, B, C, D, E, F, G, H } = this;\n      return [A, B, C, D, E, F, G, H];\n    }\n    // prettier-ignore\n    set(A, B, C, D, E, F, G, H) {\n      this.A = A | 0;\n      this.B = B | 0;\n      this.C = C | 0;\n      this.D = D | 0;\n      this.E = E | 0;\n      this.F = F | 0;\n      this.G = G | 0;\n      this.H = H | 0;\n    }\n    process(view, offset) {\n      for (let i = 0; i < 16; i++, offset += 4)\n        SHA256_W[i] = view.getUint32(offset, false);\n      for (let i = 16; i < 64; i++) {\n        const W15 = SHA256_W[i - 15];\n        const W2 = SHA256_W[i - 2];\n        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;\n        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;\n        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;\n      }\n      let { A, B, C, D, E, F, G, H } = this;\n      for (let i = 0; i < 64; i++) {\n        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);\n        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;\n        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);\n        const T2 = sigma0 + Maj(A, B, C) | 0;\n        H = G;\n        G = F;\n        F = E;\n        E = D + T1 | 0;\n        D = C;\n        C = B;\n        B = A;\n        A = T1 + T2 | 0;\n      }\n      A = A + this.A | 0;\n      B = B + this.B | 0;\n      C = C + this.C | 0;\n      D = D + this.D | 0;\n      E = E + this.E | 0;\n      F = F + this.F | 0;\n      G = G + this.G | 0;\n      H = H + this.H | 0;\n      this.set(A, B, C, D, E, F, G, H);\n    }\n    roundClean() {\n      clean(SHA256_W);\n    }\n    destroy() {\n      this.set(0, 0, 0, 0, 0, 0, 0, 0);\n      clean(this.buffer);\n    }\n  };\n  var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());\n\n  // src/mail/sandglass.js\n  var W = 1 << 17;\n  var MASK = W - 1;\n  var STEPS = 1 << 21;\n  var CHAINS = 4;\n  var PER = STEPS / CHAINS;\n  var GOLDEN = 2654435769;\n  function mix(x) {\n    x ^= x >>> 16;\n    x = Math.imul(x, 2146121005);\n    x ^= x >>> 15;\n    x = Math.imul(x, 2221713035);\n    x ^= x >>> 16;\n    return x >>> 0;\n  }\n  var buf = new Uint32Array(W);\n  function readU32be(b, off) {\n    return (b[off] << 24 | b[off + 1] << 16 | b[off + 2] << 8 | b[off + 3]) >>> 0;\n  }\n  function writeU32be(b, off, v) {\n    b[off] = v >>> 24 & 255;\n    b[off + 1] = v >>> 16 & 255;\n    b[off + 2] = v >>> 8 & 255;\n    b[off + 3] = v & 255;\n  }\n  function fillAndWalk(seed) {\n    const sw = new Uint32Array(8);\n    for (let i = 0; i < 8; i++) sw[i] = readU32be(seed, i * 4);\n    let h = mix((sw[0] ^ GOLDEN) >>> 0);\n    for (let i = 0; i < W; i++) {\n      h = mix(h + GOLDEN + sw[i & 7] >>> 0);\n      buf[i] = h;\n    }\n    let x = h;\n    x = mix((x ^ 1) >>> 0);\n    let a0 = mix((x ^ GOLDEN) >>> 0);\n    let i0 = x & MASK;\n    x = mix((x ^ 2) >>> 0);\n    let a1 = mix((x ^ GOLDEN) >>> 0);\n    let i1 = x & MASK;\n    x = mix((x ^ 3) >>> 0);\n    let a2 = mix((x ^ GOLDEN) >>> 0);\n    let i2 = x & MASK;\n    x = mix((x ^ 4) >>> 0);\n    let a3 = mix((x ^ GOLDEN) >>> 0);\n    let i3 = x & MASK;\n    for (let s = 0; s < PER; s++) {\n      a0 = mix((a0 ^ buf[i0]) >>> 0);\n      buf[i0] = a0 + s >>> 0;\n      i0 = a0 & MASK;\n      a1 = mix((a1 ^ buf[i1]) >>> 0);\n      buf[i1] = a1 + s >>> 0;\n      i1 = a1 & MASK;\n      a2 = mix((a2 ^ buf[i2]) >>> 0);\n      buf[i2] = a2 + s >>> 0;\n      i2 = a2 & MASK;\n      a3 = mix((a3 ^ buf[i3]) >>> 0);\n      buf[i3] = a3 + s >>> 0;\n      i3 = a3 & MASK;\n    }\n    return [h, a0, a1, a2, a3];\n  }\n  function sandglassHash(headerBytes) {\n    const seed = sha256(headerBytes);\n    const [h, a0, a1, a2, a3] = fillAndWalk(seed);\n    const fin = new Uint8Array(32 + 4 + 16);\n    fin.set(seed, 0);\n    writeU32be(fin, 32, h);\n    writeU32be(fin, 36, a0);\n    writeU32be(fin, 40, a1);\n    writeU32be(fin, 44, a2);\n    writeU32be(fin, 48, a3);\n    return sha256(fin);\n  }\n\n  // src/mail/wire.js\n  var te = new TextEncoder();\n  var utf8 = (s) => te.encode(s);\n  function concat(...parts) {\n    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));\n    let o = 0;\n    for (const p of parts) {\n      out.set(p, o);\n      o += p.length;\n    }\n    return out;\n  }\n  function hex(b) {\n    let s = "";\n    for (const x of b) s += x.toString(16).padStart(2, "0");\n    return s;\n  }\n  function unhex(s, len) {\n    if (typeof s !== "string" || !/^(?:[0-9a-f]{2})*$/.test(s) || len != null && s.length !== len * 2) throw new Error("bad hex");\n    const out = new Uint8Array(s.length / 2);\n    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);\n    return out;\n  }\n  function random(n) {\n    const b = new Uint8Array(n);\n    globalThis.crypto.getRandomValues(b);\n    return b;\n  }\n  var AUTH_WINDOW = 5 * 60 * 1e3;\n  var PROOFS = 4;\n  var STAMP_TAG = utf8("brc-post-stamp-v1");\n  var stampLimit = (price) => 2 ** 48 * PROOFS / Math.max(PROOFS, price);\n  function stampInput(to, root, day, proof, nonce) {\n    const tail = new Uint8Array(4 + 1 + 8), dv = new DataView(tail.buffer);\n    dv.setUint32(0, day);\n    dv.setUint8(4, proof);\n    tail.set(nonce, 5);\n    return concat(STAMP_TAG, unhex(to, 32), root, tail);\n  }\n  var stampValue = (digest) => {\n    let v = 0;\n    for (let i = 0; i < 6; i++) v = v * 256 + digest[i];\n    return v;\n  };\n  function mineProof(to, root, day, proof, price, start = random(4), more = null) {\n    const nonce = new Uint8Array(8), dv = new DataView(nonce.buffer), limit = stampLimit(price);\n    nonce.set(start, 0);\n    for (let i = 0; ; i++) {\n      dv.setUint32(4, i);\n      if (stampValue(sandglassHash(stampInput(to, root, day, proof, nonce))) < limit) return hex(nonce);\n      if (more && !more(i + 1)) return null;\n    }\n  }\n  function nameSkeleton(name) {\n    return name.replace(/_/g, "").replace(/rn/g, "m").replace(/vv/g, "w").replace(/[1li]/g, "i").replace(/0/g, "o").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z");\n  }\n  var HELD = ["admin", "administrator", "browsercoin", "brc", "brcworks", "brcpost", "brcmail", "brcvault", "brcpulse", "swompy", "support", "help", "helpdesk", "official", "security", "postmaster", "abuse", "root", "system", "mail", "relay", "giveaway", "cryptec", "tabpool", "fulgurpool", "moderator", "staff", "team", "anthropic", "claude"].map(nameSkeleton);\n  var LIMITS = Object.freeze({\n    devices: 5,\n    envelope: 180 * 1024,\n    items: 5,\n    queue: 2e3,\n    queueBytes: 25 * 1024 * 1024,\n    blob: 10 * 1024 * 1024,\n    blobs: 250 * 1024 * 1024,\n    keepDays: 30,\n    prekeys: 60,\n    passes: 60\n  });\n\n  // src/mail/stamp-worker.js\n  self.onmessage = (e) => {\n    const { to, root, day, proof, price } = e.data;\n    let last = Date.now(), done = 0;\n    const n = mineProof(to, unhex(root, 32), day, proof, price, void 0, (i) => {\n      const t = Date.now();\n      if (t - last > 200) {\n        self.postMessage({ proof, more: i - done });\n        done = i;\n        last = t;\n      }\n      return true;\n    });\n    self.postMessage({ proof, n });\n  };\n})();\n' : "";
@@ -24520,6 +24709,11 @@ ${message}`);
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
     tag: '<path d="M4 4h8l8 8-8 8-8-8zM8 8v.1"/>',
     timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 9.500v4M9.5 3.500h5"/>',
+    list: '<path d="m4 7 1.500 1.500L8.500 5.500M4 13l1.500 1.500 3-3M4 19l1.500 1.500 3-3M12 7h8M12 13h8M12 19h8"/>',
+    fwd2: '<path d="M9.500 5.500 16 12l-6.500 6.500"/>',
+    play: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>',
+    pause: '<path d="M8.500 6v12M15.500 6v12" stroke-width="3"/>',
+    face: '<path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16M9 9.500v1M15 9.500v1M12 9.500v3.500M9.500 15.500c1.500 1.200 3.500 1.200 5 0"/>',
     cal: '<rect x="4" y="5.5" width="16" height="14" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
     print: '<path d="M7 9V4h10v5M7 17H4.500v-6.500A1.500 1.500 0 0 1 6 9h12a1.500 1.500 0 0 1 1.500 1.500V17H17M7 14h10v6H7z"/>',
     quick: '<path d="M4 5.500h16v11H10l-4 3.500v-3.500H4zM8 9.500h8M8 12.500h5"/>',
@@ -24814,6 +25008,11 @@ ${message}`);
   }
   darkQ.addEventListener("change", paintTheme);
   paintTheme();
+  var SIZES = { s: 93.75, m: 100, l: 112.5, xl: 125 };
+  var paintSize = () => {
+    document.documentElement.style.fontSize = SIZES[prefs.size] && prefs.size !== "m" ? `${SIZES[prefs.size]}%` : "";
+  };
+  paintSize();
   var langBtn = () => el("button", { type: "button", class: "btn sm lt", "data-lang-toggle": true, lang: i18n.lang === "zh" ? "en" : "zh-CN" }, i18n.lang === "zh" ? "EN" : "\u4E2D\u6587");
   var wide = () => matchMedia("(min-width: 48rem) and (hover: hover)").matches;
   var hue = (a) => parseInt(a.slice(0, 4), 16) % 8;
@@ -25030,7 +25229,27 @@ ${message}`);
   }
   function unlockGate(box, { file = false } = {}) {
     const msg = el("p", { class: "bad small", role: "alert" }), go = el("button", { type: "submit", class: "btn main full" }, "Open my mail"), pf = pwField("Password", "un-pw", "current-password"), st = steps();
-    pf.querySelector("input").setAttribute("autofocus", "");
+    const pass = !file && keptPasskey(box.address), byFace = async () => {
+      msg.textContent = "";
+      quick.disabled = true;
+      let w;
+      try {
+        w = await openPasskey(box.address);
+      } catch {
+        quick.disabled = false;
+        msg.textContent = "That didn't work. Try again, or type your password.";
+        return;
+      }
+      try {
+        await enter(w, { onStep: st.tell });
+      } catch (err2) {
+        quick.disabled = false;
+        st.node.hidden = true;
+        msg.textContent = explain(err2);
+      }
+    }, quick = pass ? btn("Open with face, finger or device code", byFace, "main full", "face") : null;
+    if (pass) go.classList.remove("main");
+    else pf.querySelector("input").setAttribute("autofocus", "");
     const f = el("form", { class: "stack", onsubmit: async (e) => {
       e.preventDefault();
       go.disabled = true;
@@ -25056,7 +25275,7 @@ ${message}`);
         $("#un-pw")?.select();
       }
     } }, pf, stayBox(), msg, go);
-    gate(lockup(), el("h1", {}, "Welcome back"), el("p", {}, el("span", {}, "Mailbox"), " ", el("span", { class: "mono" }, `${box.address.slice(0, 8)}\u2026${box.address.slice(-6)}`)), f, st.node, el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("Use a different mailbox", () => openGate2()), linkBtn("Try it with pretend people", runDemo)));
+    gate(lockup(), el("h1", {}, "Welcome back"), el("p", {}, el("span", {}, "Mailbox"), " ", el("span", { class: "mono" }, `${box.address.slice(0, 8)}\u2026${box.address.slice(-6)}`)), quick, quick ? el("p", { class: "or small" }, "or type your password") : null, f, st.node, el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("Use a different mailbox", () => openGate2()), linkBtn("Try it with pretend people", runDemo)));
   }
   async function codeInPhoto(file) {
     let b;
@@ -25180,6 +25399,10 @@ ${message}`);
     namesFromPost();
     showApp();
     goHash();
+    passkeyHere().then((y) => {
+      S.canFace = y;
+      if (y && M2) changed("self");
+    });
   }
   function namesFromPost() {
     try {
@@ -25252,7 +25475,10 @@ ${message}`);
     prefs.stay = false;
     savePrefs();
     await forgetKept();
+    stopVoice();
     clearUrls();
+    letterOpen.clear();
+    $("#paper")?.remove();
     for (const id of ["nav", "list", "pane", "tabs"]) $("#" + id).replaceChildren();
     Object.assign(S, { conv: null, page: null, compose: null, q: "", nav: "inbox", files: [], reply: null, edit: null });
     compNode = null;
@@ -25403,6 +25629,7 @@ ${message}`);
   function preview(m) {
     if (!m) return "";
     if (m.gone) return el("i", {}, "Message taken back");
+    if (m.li) return el("span", {}, el("span", {}, "List"), ": ", own(m.li.t || m.li.i.map((x) => x.x).join(", ").slice(0, 80)));
     const L3 = findLinks(m.x || ""), t = splitQuote(L3.rest)[0].replace(/\s+/g, " ").replace(/[*`]/g, "").slice(0, 120);
     if (t.trim()) return own(t);
     if (L3.cards.length) return el("span", {}, { pay: "A payment on the chain", block: "A block on the chain", coin: "A coin address", box: "A mailbox", letter: "A sealed letter from BRC Post", words: "A letter with secret words", signed: "A signed message" }[L3.cards[0].k] || "A damaged link");
@@ -25584,6 +25811,21 @@ ${message}`);
         }
       }, "sm warn"))
     );
+    if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M2.me) && S.nav === "inbox") strip("b", el("span", {}, "Open your mail with your face, a finger or this device's code, instead of typing your password?"), el("div", { class: "row wrap" }, btn("Turn it on", () => {
+      prefs.faceAsked = 1;
+      savePrefs();
+      passkeyOn();
+    }, "sm main"), btn("Not now", () => {
+      prefs.faceAsked = 1;
+      savePrefs();
+      draw();
+    }, "sm")));
+    const kept = Math.max(M2.self.savedAt || 0, M2.self.saveAsk || 0, M2.self.made || 0);
+    if (!demo && S.nav === "inbox" && M2.self.profile.devs.length === 1 && M2.msgs.size > 40 && Date.now() - kept > 30 * 864e5) strip("b", el("span", {}, "Your mail is only on this device. Save a locked copy now and then, or add your phone."), el("div", { class: "row wrap" }, btn("Save my mail", saveMail, "sm main"), btn("Later", () => {
+      M2.self.saveAsk = Date.now();
+      M2.saveSelf();
+      draw();
+    }, "sm")));
     if (M2.self.missed) strip("", el("span", {}, "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices."), el("div", { class: "row" }, btn("OK", () => {
       M2.self.missed = 0;
       M2.saveSelf();
@@ -25604,6 +25846,7 @@ ${message}`);
     await m.saving;
     await m.store.wipe();
     await forgetKept();
+    forgetPasskey();
     location.reload();
   }
   var compNode = null;
@@ -25950,7 +26193,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       ["star", m.star ? "Remove the star" : "Star", () => M2.star(m.id)],
       can && v.kind !== "letter" && ["pin", v.pin === m.id ? "Unpin" : "Pin in this chat", () => M2.pin(m.id, v.pin !== m.id)],
       v.kind === "letter" && !m.gone && ["print", "Print this letter", () => printMail(v, m)],
-      mine && can && m.x && Date.now() - m.ts < EDIT_WINDOW && v.kind !== "letter" && ["edit", "Edit", () => startEdit(m)],
+      mine && can && m.x && !m.li && Date.now() - m.ts < EDIT_WINDOW && v.kind !== "letter" && ["edit", "Edit", () => startEdit(m)],
       mine && v.kind !== "self" && ["info", "Who has seen it", () => seenSheet(m)],
       null,
       mine && !m.gone && !v.left && v.kind !== "self" && ["bin", "Take back for everyone", back, "bad"],
@@ -25975,7 +26218,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       if ((img || snd) && u !== 0) {
         if (typeof u === "string") return img ? el("img", { src: u, alt: f.name, tabindex: "0", role: "button", style: f.w ? `aspect-ratio:${f.w}/${f.h};width:${Math.min(big2 ? 560 : 340, f.w)}px` : "", onclick: () => viewer(u, f, dl), onkeydown: (e) => {
           if (e.key === "Enter") viewer(u, f, dl);
-        } }) : el("audio", { controls: true, src: u, preload: "metadata" });
+        } }) : voice(key, u, f);
         if (u === void 0) {
           urls.set(key, 1);
           M2.file(m, f).then((b) => urls.set(key, URL.createObjectURL(new Blob([b], { type: f.type })))).catch(() => urls.set(key, 0)).then(() => changed("msgs"));
@@ -25986,6 +26229,12 @@ ${m.x || ""}${(m.at || []).map((f) => `
     });
   }
   function viewer(u, f, dl) {
+    const pics = [...document.querySelectorAll("#pane img[role=button]")], at = pics.findIndex((x) => x.src === u), step = (d) => {
+      const n = pics[at + d];
+      if (!n?.isConnected) return;
+      b.remove();
+      n.click();
+    };
     const from = document.activeElement, close = () => {
       b.remove();
       from?.focus?.({ preventScroll: true });
@@ -25997,7 +26246,9 @@ ${m.x || ""}${(m.at || []).map((f) => `
         e.stopPropagation();
         close();
       }
-    } }, el("img", { src: u, alt: f.name }), el("div", { class: "row" }, ib("down", "Save", dl), ib("x", "Close", close)));
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    } }, el("img", { src: u, alt: f.name }), pics[at - 1] ? ib("back", "Photo before", () => step(-1), { class: "ib pv" }) : null, pics[at + 1] ? ib("fwd2", "Next photo", () => step(1), { class: "ib nx" }) : null, el("div", { class: "row" }, ib("down", "Save", dl), ib("x", "Close", close)));
     document.body.append(b);
     b.focus();
   }
@@ -26015,6 +26266,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       el("div", { class: "row wrap" }, btn("Copy address", () => copy(m.brc.a), "sm"), btn("Copy amount", () => copy(m.brc.v), "sm"), m.from !== M2.me && !m.got && !M2.convs.get(m.conv)?.req ? btn("I've paid", () => paidSheet(m), "sm main") : null),
       m.got ? el("span", { class: "tag g" }, icon("check"), m.from === M2.me ? "You marked this as paid" : "They say it arrived") : m.from === M2.me && !M2.convs.get(m.conv)?.req ? linkBtn("Mark as paid", () => M2.gotPaid(m.id)) : null
     ));
+    if (m.li) out.push(listCard(m));
     if (m.ev) out.push(eventCard(m));
     else if (m.poll) {
       const c = m.poll.o.map((_, i) => Object.values(m.v || {}).filter((x) => x === i).length), n = c.reduce((a, b) => a + b, 0), closed = M2.convs.get(m.conv)?.left || M2.convs.get(m.conv)?.req;
@@ -26028,7 +26280,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   var waiting = (m) => m.when > Date.now() && Object.values(m.to || {}).some((s) => s === "q");
   function bubble(m, v, { first, last }) {
     const mine = m.from === M2.me, plain = !m.at && !m.re, q = m.re && M2.msgs.get(m.re), fail = mine && Object.values(m.to || {}).find((s) => String(s).startsWith("f")), can = !v.req && !m.gone && !v.left, st = Object.values(m.to || {}).includes("st");
-    const L3 = findLinks(m.x), x = L3.rest, pics = !x && !m.re && (m.at || m.brc || m.poll || m.who || L3.cards.length);
+    const L3 = findLinks(m.li ? "" : m.x), x = L3.rest, pics = !x && !m.re && (m.at || m.brc || m.poll || m.who || m.li || L3.cards.length);
     const body = m.gone ? el("div", { class: "bub gone" }, mine ? "You took this message back" : "This message was taken back") : el("div", { class: "bub" + (plain && ONLY.test(x) ? " emo1" : "") + (pics ? " pic" : "") }, m.re ? el("button", { type: "button", class: "q", onclick: () => {
       if (q) {
         showUpTo(v, m.re);
@@ -26169,7 +26421,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
           sendNow();
         }
         if (e.key === "ArrowUp" && !t.value && !S.edit) {
-          const m2 = [...M2.list(v.id)].reverse().find((x) => x.from === M2.me && x.x && !x.gone);
+          const m2 = [...M2.list(v.id)].reverse().find((x) => x.from === M2.me && x.x && !x.gone && !x.li);
           if (m2) {
             e.preventDefault();
             startEdit(m2);
@@ -26192,7 +26444,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
         t.focus();
         fit(t);
         paint();
-      }, t.value.trim())], ["cal", self2 ? "Something in the calendar" : "Invite to something", () => eventSheet(v)], !self2 && ["poll", "Ask a question", () => pollSheet(v)], !self2 && ["coin", "Ask for BRC", () => brcSheet(v)], !self2 && ["people", "Introduce someone", () => choose("Introduce someone", (id) => {
+      }, t.value.trim())], ["cal", self2 ? "Something in the calendar" : "Invite to something", () => eventSheet(v)], ["list", self2 ? "New list" : "Share a list", () => listSheet(v)], !self2 && ["poll", "Ask a question", () => pollSheet(v)], !self2 && ["coin", "Ask for BRC", () => brcSheet(v)], !self2 && ["people", "Introduce someone", () => choose("Introduce someone", (id) => {
         const a = id.slice(2);
         S.stick = true;
         M2.sendChat(v.id, { who: { a, n: M2.contact(a)?.their || M2.contact(a)?.name || "" } });
@@ -26561,7 +26813,7 @@ ${M2.self.settings.sign}` : "";
         toast(ERR.files);
         return;
       }
-      M2.sendChat(id, { text: m.x, files: fs, poll: m.poll, ev: m.ev, who: m.who, brc: m.brc });
+      M2.sendChat(id, { text: m.li ? "" : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
       openConv(id);
     });
   }
@@ -27299,9 +27551,9 @@ ${ev.w}`)) return;
   function printMail(v, only = null) {
     const l = (only ? [only] : M2.list(v.id)).filter((m) => m.kind !== "note" && !m.gone), title = convTitle(v), was = document.title;
     $("#paper")?.remove();
-    const node = el("div", { id: "paper" }, el("h1", { translate: "no" }, title), l.map((m) => el("section", {}, el("p", { class: "who" }, own(nameOf(m.from), "b"), " \xB7 ", own(full(m.ts)), m.kind === "mail" ? el("span", {}, " \xB7 ", el("span", {}, "to"), " ", own([...m.tos || [], ...m.cc || []].map((a) => meOr(a, "me")).join(", "))) : null), m.ev ? el("p", { translate: "no" }, [m.ev.t, evWhen(m.ev), m.ev.w].filter(Boolean).join(" \xB7 ")) : m.poll ? el("p", { translate: "no" }, `${m.poll.q} (${m.poll.o.join(" / ")})`) : null, m.brc ? el("p", { translate: "no" }, `${m.brc.v} BRC \u2192 ${m.brc.a}`) : null, m.x ? rich(m.x, { links: false }) : null, (m.at || []).map((f) => {
+    const node = el("div", { id: "paper" }, el("h1", { translate: "no" }, title), l.map((m) => el("section", {}, el("p", { class: "by" }, own(nameOf(m.from), "b"), " \xB7 ", own(full(m.ts)), m.kind === "mail" ? el("span", {}, " \xB7 ", el("span", {}, "to"), " ", own([...m.tos || [], ...m.cc || []].map((a) => meOr(a, "me")).join(", "))) : null), m.ev ? el("p", { translate: "no" }, [m.ev.t, evWhen(m.ev), m.ev.w].filter(Boolean).join(" \xB7 ")) : m.poll ? el("p", { translate: "no" }, `${m.poll.q} (${m.poll.o.join(" / ")})`) : null, m.brc ? el("p", { translate: "no" }, `${m.brc.v} BRC \u2192 ${m.brc.a}`) : null, m.x ? rich(m.x, { links: false }) : null, (m.at || []).map((f) => {
       const u = urls.get(`${m.from}|${f.l}`);
-      return typeof u === "string" && f.type.startsWith("image/") ? el("img", { src: u, alt: f.name }) : el("p", { class: "who" }, own(`${f.name}, ${size(f.size)}`));
+      return typeof u === "string" && f.type.startsWith("image/") ? el("img", { src: u, alt: f.name }) : el("p", { class: "by" }, own(`${f.name}, ${size(f.size)}`));
     }))));
     document.body.append(node);
     document.title = title.replace(/[\\/:*?"<>|]/g, " ").slice(0, 80);
@@ -27317,6 +27569,139 @@ ${ev.w}`)) return;
         if (matchMedia("(hover: hover)").matches) done();
       }, 6e4);
     }, 50);
+  }
+  function listSheet(v) {
+    const t = el("input", { type: "text", maxlength: 100, autofocus: true }), x = el("textarea", { rows: 6, maxlength: 6e3, placeholder: T("One thing on each line") });
+    const s = sheet(v.kind === "self" ? "New list" : "Share a list", el("label", { class: "field" }, el("span", {}, "What it is for"), t), el("label", { class: "field" }, el("span", {}, "What is on it"), x, v.kind === "self" ? null : el("small", {}, "Everyone in the chat can tick things off and add more.")), el("div", { class: "end" }, btn("Send", async () => {
+      const items = x.value.split("\n").map((l) => clean3(l.replace(/^\s*(?:[-*•☐☑]|\[.?\])\s*/, ""), 120)).filter(Boolean);
+      if (!items.length) {
+        toast("Write at least one thing.");
+        x.focus();
+        return;
+      }
+      if (items.length > 50) {
+        toast("A list holds up to 50 things.");
+        return;
+      }
+      if (!await secretOk(`${t.value}
+${x.value}`)) return;
+      S.stick = true;
+      M2.sendChat(v.id, { list: { t: clean3(t.value, 100), i: items } });
+      s.close();
+    }, "main")));
+  }
+  function listCard(m) {
+    const v = M2.convs.get(m.conv), off = !!(v?.left || v?.req || v?.invited), l = m.li, done = l.i.filter((x) => x.d).length, plain = v && M2.members(v).some((a) => !(M2.contact(a)?.fv >= 2));
+    const inp = el("input", { type: "text", maxlength: 120, placeholder: "Add something", "aria-label": "Add something", enterkeyhint: "done", "data-li": m.id }), add2 = () => {
+      const x = clean3(inp.value, 120);
+      if (!x) return;
+      S.liFocus = m.id;
+      M2.listDo(m.id, { x });
+    };
+    const old = document.querySelector(`[data-li="${m.id}"]`);
+    if (old) {
+      inp.value = S.liFocus === m.id ? "" : old.value;
+      if (document.activeElement === old || S.liFocus === m.id) queueMicrotask(() => {
+        if (inp.isConnected) inp.focus({ preventScroll: true });
+      });
+    }
+    if (S.liFocus === m.id) S.liFocus = null;
+    return el(
+      "div",
+      { class: "card2 li" },
+      el("div", { class: "row" }, icon("list"), own(l.t || T("List"), "b", { class: "grow" }), el("span", { class: "small muted", translate: "no" }, `${done} / ${l.i.length}`)),
+      el("div", { class: "lis" }, l.i.map((x) => el("div", { class: "row" }, el("button", { type: "button", role: "checkbox", class: "grow", "aria-checked": String(!!x.d), disabled: off, title: x.d ? meOr(x.d) : null, onclick: () => M2.listDo(m.id, { k: x.k, d: x.d ? 0 : 1 }) }, el("i", { "aria-hidden": "true" }, x.d ? icon("check") : null), own(x.x)), off ? null : ib("x", "Remove", () => M2.listDo(m.id, { k: x.k, gone: 1 }))))),
+      off || l.i.length >= 50 ? null : el("form", { class: "row", onsubmit: (e) => {
+        e.preventDefault();
+        add2();
+      } }, inp, ib("plus", "Add", add2)),
+      plain ? el("span", { class: "small muted" }, "People on an older version see it as plain text for now.") : null
+    );
+  }
+  var P0 = { key: null, a: null, rate: 1 };
+  var mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function voice(key, u, f) {
+    const here = () => P0.key === key, long = () => f.dur || (here() && Number.isFinite(P0.a.duration) ? P0.a.duration : 0), node = el("div", { class: "vo", role: "group", "aria-label": "Voice message", "data-vo": key }), play = ib("play", "Play", () => toggle()), bar = el("input", { type: "range", min: 0, max: 1e3, value: 0, "aria-label": "Position", oninput: () => {
+      if (here() && long()) {
+        try {
+          P0.a.currentTime = bar.value / 1e3 * long();
+        } catch {
+        }
+      }
+    } }), time = el("span", { class: "small", translate: "no" }), rate = el("button", { type: "button", class: "rate", "aria-label": "Speed", translate: "no", onclick: () => {
+      P0.rate = P0.rate === 1 ? 1.5 : P0.rate === 1.5 ? 2 : 1;
+      if (P0.a) P0.a.playbackRate = P0.rate;
+      paintVoice();
+    } });
+    const toggle = () => {
+      if (!here()) {
+        P0.a?.pause();
+        P0.a = new Audio(u);
+        P0.key = key;
+        P0.a.preload = "auto";
+        for (const e of ["timeupdate", "play", "pause", "ended"]) P0.a.addEventListener(e, paintVoice);
+        P0.a.addEventListener("error", () => toast("This voice message can't be played here."));
+      }
+      if (P0.a.paused) {
+        P0.a.playbackRate = P0.rate;
+        if (P0.a.ended) P0.a.currentTime = 0;
+        P0.a.play().catch(() => {
+        });
+      } else P0.a.pause();
+    };
+    node.paint = () => {
+      const on = here() && !P0.a.paused, t = here() ? P0.a.currentTime : 0;
+      play.replaceChildren(icon(on ? "pause" : "play"));
+      play.setAttribute("aria-label", T(on ? "Pause" : "Play"));
+      play.title = T(on ? "Pause" : "Play");
+      if (document.activeElement !== bar || on) bar.value = long() ? Math.min(1e3, t / long() * 1e3) : 0;
+      bar.setAttribute("aria-valuetext", mmss(t));
+      time.textContent = mmss(t || long());
+      rate.textContent = `${P0.rate}\xD7`;
+    };
+    node.append(play, bar, time, rate);
+    node.paint();
+    return node;
+  }
+  var paintVoice = () => {
+    for (const n of document.querySelectorAll("[data-vo]")) n.paint?.();
+  };
+  var stopVoice = () => {
+    P0.a?.pause();
+    P0.a = P0.key = null;
+  };
+  function sharedCard(id) {
+    const all = M2.list(id).filter((m) => !m.gone).reverse(), withFiles = all.filter((m) => m.at), n = S.sharedAll === id ? 200 : 12, links = [];
+    for (const m of all) for (const x of (m.x || "").match(/https?:\/\/[^\s<>"'`]+/g) || []) {
+      const u = x.replace(/[.,;:!?)\]]+$/, "");
+      if (!readLink(u) && !links.some((l) => l.u === u) && links.length < 40) links.push({ u, m });
+    }
+    if (!withFiles.length && !links.length) return null;
+    return cd(
+      "Photos, files and links",
+      withFiles.length ? el("div", { class: "row wrap" }, withFiles.slice(0, n).flatMap((m) => files(m))) : null,
+      withFiles.length > n ? linkBtn("Show all", () => {
+        S.sharedAll = id;
+        paneKey = "";
+        drawPane();
+      }) : null,
+      links.length ? el("ul", { class: "lks" }, links.slice(0, n).map(({ u, m }) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener noreferrer nofollow", translate: "no" }, u), " ", el("span", { class: "small muted", translate: "no" }, `${meOr(m.from)}, ${when(m.ts)}`)))) : null
+    );
+  }
+  async function passkeyOn(input = null) {
+    try {
+      if (await addPasskey(wallet, `${T("Mailbox")} ${M2.me.slice(0, 8)}`)) {
+        toast("Done. Next time, open your mail with your face, finger or device code.");
+        paneKey = "";
+        draw();
+        return true;
+      }
+      toast("This browser can't do that yet. Your password keeps working.");
+    } catch (e) {
+      if (e?.name !== "NotAllowedError" && e?.name !== "AbortError") toast("This browser can't do that yet. Your password keeps working.");
+    }
+    if (input) input.checked = false;
+    return false;
   }
   function openPage(p, who = null) {
     const back = S.conv || (S.page ? S.from : null);
@@ -27393,7 +27778,7 @@ ${ev.w}`)) return;
       M2.rename(a, name.value);
       toast("Saved", null, 1500);
     } });
-    const v = M2.convs.get("d:" + a), known2 = ["friend", "out"].includes(c.state), shared = [...M2.msgs.values()].filter((m) => m.at && m.conv === "d:" + a).sort((x, y) => y.ts - x.ts).slice(0, 12), groups = M2.groups().filter((g) => !g.left && !g.invited && g.members.some((m) => m.a === a));
+    const v = M2.convs.get("d:" + a), known2 = ["friend", "out"].includes(c.state), groups = M2.groups().filter((g) => !g.left && !g.invited && g.members.some((m) => m.a === a));
     const remove = async () => {
       if (await ask("Remove this person?", "Your chat is deleted from this device and they need a new stamp to write to you.", "Remove", { danger: true })) {
         S.from = null;
@@ -27414,7 +27799,7 @@ ${ev.w}`)) return;
       } }), el("p", { class: "small muted" }, "Only you see this.")) : null,
       cd("Check it's really them", el("p", {}, "Call or meet them. They open \u201CYour mailbox\u201D and read you their six words. They should be:"), wordsRow(a), !known2 ? null : c.verified ? el("div", { class: "row wrap" }, el("span", { class: "tag g" }, icon("shield"), "Checked"), el("span", { class: "small muted grow" }, full(c.verified)), btn("Undo", () => M2.verify(a, false), "sm")) : btn("They match", () => M2.verify(a, true), "sm")),
       v && known2 ? cd("This chat", sw(v.muted, "Mute", "No notifications from this chat.", (x) => M2.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), el("div", { class: "row" }, el("span", { class: "grow" }, "Disappearing messages"), btn(ttlName(v.ttl), () => ttlSheet(v), "sm"))) : null,
-      shared.length ? cd("Files", el("div", { class: "row wrap" }, shared.flatMap((m) => files(m)))) : null,
+      v ? sharedCard(v.id) : null,
       groups.length ? cd("Groups you share", groups.map((g) => el("button", { type: "button", class: "link", onclick: () => openConv(g.id) }, own(g.name)))) : null,
       cd(null, el("span", { class: "mono" }, a), el("div", { class: "row wrap" }, c.state === "blocked" ? btn("Unblock", () => M2.unblock(a), "sm") : btn("Block", () => blockAsk(a), "sm warn"), known2 ? btn("Remove and delete chat", remove, "sm warn") : null))
     ];
@@ -27436,6 +27821,7 @@ ${ev.w}`)) return;
       mine ? cd("Name of the group", name) : null,
       cd("People", v.members.map((m) => el("div", { class: "row" }, face(m.a, "s"), el("button", { type: "button", class: "link grow", style: "text-decoration:none;color:inherit", onclick: () => m.a !== M2.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el("span", { class: "tag b" }, "Made the group") : !m.in ? el("span", { class: "tag" }, "Invited") : null, mine && m.a !== M2.me ? ib("x", "Remove from the group", () => out(m.a)) : null)), mine && v.members.length < 25 ? btn("Invite someone", add2, "sm", "plus") : null),
       cd("This chat", sw(v.muted, "Mute", "No notifications from this group, except when someone writes your name with @.", (x) => M2.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), v.left ? null : el("div", { class: "row" }, el("span", { class: "grow" }, "Disappearing messages"), btn(ttlName(v.ttl), () => ttlSheet(v), "sm"))),
+      sharedCard(v.id),
       mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), btn("Choose someone", () => handSheet(v), "sm")) : null,
       el("p", { class: "small muted" }, "Each message is locked separately for each person. Only the person who made the group can change who is in it."),
       v.left ? null : btn("Leave the group", () => leaveAsk(v), "warn")
@@ -27458,6 +27844,14 @@ ${ev.w}`)) return;
       }
     } }, face(m.a, "s"), own(nameOf(m.a))))));
   }
+  async function saveMail() {
+    await M2.saving;
+    save(JSON.stringify(M2.exportBackup()), `brc-mail-${M2.me.slice(0, 8)}-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`, "application/json");
+    M2.self.savedAt = Date.now();
+    M2.saveSelf();
+    draw();
+    toast("Saved. Photos and files are not in it.");
+  }
   var PRICES = [[PRICE.light, "A light stamp", "A few seconds of their computer's work. Right for most people."], [PRICE.standard, "A standard stamp", "Four times as much work. Good if you get unwanted mail."], [PRICE.strong, "A strong stamp", "Minutes of work. Only people who really mean it."], [-1, "Nobody new", "Only people you know can write."]];
   function settingsPage() {
     const s = M2.self.settings, set = (k, x) => {
@@ -27474,11 +27868,6 @@ ${ev.w}`)) return;
     const seg = (label, opts2, cur, fn) => el("label", { class: "field" }, el("span", {}, label), el("select", { onchange: (e) => fn(e.target.value) }, opts2.map(([v, t]) => el("option", { value: v, ...String(v) === String(cur) ? { selected: true } : {} }, T(t)))));
     const dropDev = async (d) => {
       if (await ask("Remove that device?", "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.", "Remove", { danger: true })) M2.removeDevice(d).catch(oops);
-    };
-    const saveMail = async () => {
-      await M2.saving;
-      save(JSON.stringify(M2.exportBackup()), `brc-mail-${M2.me.slice(0, 8)}-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`, "application/json");
-      toast("Saved. Photos and files are not in it.");
     };
     const bring = () => {
       const p = $("#pick-one");
@@ -27517,7 +27906,11 @@ ${ev.w}`)) return;
         set("sound", x);
         if (x) ping();
       })),
-      cd("Look", seg("Light or dark", [["auto", "Same as this device"], ["light", "Light"], ["dark", "Dark"]], theme, setTheme), seg("Newest message in a chat", [["up", "At the top"], ["down", "At the bottom"]], prefs.up === false ? "down" : "up", (x) => {
+      cd("Look", seg("Light or dark", [["auto", "Same as this device"], ["light", "Light"], ["dark", "Dark"]], theme, setTheme), seg("Size of the text", [["s", "Small"], ["m", "Normal"], ["l", "Large"], ["xl", "Very large"]], prefs.size || "m", (x) => {
+        prefs.size = x;
+        savePrefs();
+        paintSize();
+      }), seg("Newest message in a chat", [["up", "At the top"], ["down", "At the bottom"]], prefs.up === false ? "down" : "up", (x) => {
         prefs.up = x === "up";
         savePrefs();
       }), el("div", { class: "row" }, el("span", { class: "grow" }, "Language"), langBtn())),
@@ -27527,7 +27920,13 @@ ${ev.w}`)) return;
         if (x) await keepSignedIn(wallet).catch(() => {
         });
         else await forgetKept();
-      }), seg("Lock by itself when I'm away", [[0, "Never"], [5, "After 5 minutes"], [30, "After 30 minutes"], [120, "After 2 hours"]], prefs.idle, (x) => {
+      }), S.canFace || keptPasskey(M2.me) ? sw(!!keptPasskey(M2.me), "Open with face, finger or device code", "Instead of typing the password. Whoever can unlock this device this way can then read your mail. The password keeps working.", (x, i) => {
+        if (x) passkeyOn(i);
+        else {
+          forgetPasskey();
+          toast("Off. You can also delete \u201CBRC Mail\u201D from this device's saved passkeys.");
+        }
+      }) : null, seg("Lock by itself when I'm away", [[0, "Never"], [5, "After 5 minutes"], [30, "After 30 minutes"], [120, "After 2 hours"]], prefs.idle, (x) => {
         prefs.idle = Number(x);
         savePrefs();
       }), btn("Lock now", () => lock(), "sm", "lock")),
@@ -27539,7 +27938,7 @@ ${ev.w}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "2d7034ba"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "6a3d12d4"))
     ];
   }
   function phoneSheet() {
@@ -27581,6 +27980,7 @@ ${ev.w}`)) return;
       prefs.deleted = a;
       savePrefs();
       await forgetKept();
+      forgetPasskey();
       location.reload();
     }, "warn");
     const s = sheet("Delete this mailbox?", el("p", {}, "This can't be undone. Type DELETE to go on."), i, said, el("div", { class: "end" }, btn("Keep it", () => s.close()), del));

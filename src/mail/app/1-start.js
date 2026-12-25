@@ -12,6 +12,7 @@ import { spokenHash } from '../ratchet.js';
 import { webNet } from '../net.js';
 import { PRICE, nameAllowed, isAddress, utf8 } from '../wire.js';
 import { IdbStore, keepSignedIn, keptKey, forgetKept } from '../store.js';
+import { keptPasskey, forgetPasskey, passkeyHere, addPasskey, openPasskey } from '../passkey.js';
 import { makeStamp } from '../stamp.js';
 import { startDemo } from '../demo.js';
 import { findLinks, readLink, openSealed, readPayLink, payUrl, POST, PULSE, VAULT } from '../links.js';
@@ -43,6 +44,8 @@ function paintTheme() {
 function setTheme(t) { theme = t; ls.set('brcworks:theme', t === 'auto' ? null : t); paintTheme(); }
 darkQ.addEventListener('change', paintTheme);
 paintTheme();
+const SIZES = { s: 93.75, m: 100, l: 112.5, xl: 125 }, paintSize = () => { document.documentElement.style.fontSize = SIZES[prefs.size] && prefs.size !== 'm' ? `${SIZES[prefs.size]}%` : ''; };
+paintSize();
 const langBtn = () => el('button', { type: 'button', class: 'btn sm lt', 'data-lang-toggle': true, lang: i18n.lang === 'zh' ? 'en' : 'zh-CN' }, i18n.lang === 'zh' ? 'EN' : '中文');
 const wide = () => matchMedia('(min-width: 48rem) and (hover: hover)').matches;
 
@@ -190,7 +193,12 @@ function makeGate() {
 }
 function unlockGate(box, { file = false } = {}) {
   const msg = el('p', { class: 'bad small', role: 'alert' }), go = el('button', { type: 'submit', class: 'btn main full' }, 'Open my mail'), pf = pwField('Password', 'un-pw', 'current-password'), st = steps();
-  pf.querySelector('input').setAttribute('autofocus', '');
+  const pass = !file && keptPasskey(box.address), byFace = async () => {
+    msg.textContent = ''; quick.disabled = true; let w;
+    try { w = await openPasskey(box.address); } catch { quick.disabled = false; msg.textContent = 'That didn\'t work. Try again, or type your password.'; return; }
+    try { await enter(w, { onStep: st.tell }); } catch (err) { quick.disabled = false; st.node.hidden = true; msg.textContent = explain(err); }
+  }, quick = pass ? btn('Open with face, finger or device code', byFace, 'main full', 'face') : null;
+  if (pass) go.classList.remove('main'); else pf.querySelector('input').setAttribute('autofocus', '');
   const f = el('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault(); go.disabled = true; go.textContent = 'Opening…'; msg.textContent = '';
     try {
@@ -202,7 +210,7 @@ function unlockGate(box, { file = false } = {}) {
       await enter(w, { onStep: st.tell });
     } catch (err) { go.disabled = false; go.textContent = 'Open my mail'; st.node.hidden = true; msg.textContent = explain(err); $('#un-pw')?.select(); }
   } }, pf, stayBox(), msg, go);
-  gate(lockup(), el('h1', {}, 'Welcome back'), el('p', {}, el('span', {}, 'Mailbox'), ' ', el('span', { class: 'mono' }, `${box.address.slice(0, 8)}…${box.address.slice(-6)}`)), f, st.node, el('div', { class: 'row wrap', style: 'gap:1.2rem' }, linkBtn('Use a different mailbox', () => openGate()), linkBtn('Try it with pretend people', runDemo)));
+  gate(lockup(), el('h1', {}, 'Welcome back'), el('p', {}, el('span', {}, 'Mailbox'), ' ', el('span', { class: 'mono' }, `${box.address.slice(0, 8)}…${box.address.slice(-6)}`)), quick, quick ? el('p', { class: 'or small' }, 'or type your password') : null, f, st.node, el('div', { class: 'row wrap', style: 'gap:1.2rem' }, linkBtn('Use a different mailbox', () => openGate()), linkBtn('Try it with pretend people', runDemo)));
 }
 /** The text in a photo of a square code, or ''. Tried at a few sizes, because phone photos are huge. */
 async function codeInPhoto(file) {
@@ -257,6 +265,7 @@ async function enter(w, { name = '', onStep = () => {} } = {}) {
   if (prefs.notify) pushOn().catch(() => {});
   namesFromPost();
   showApp(); goHash();
+  passkeyHere().then((y) => { S.canFace = y; if (y && M) changed('self'); });
 }
 /** Names given to mailboxes in BRC Post are used here too. */
 function namesFromPost() {
@@ -287,7 +296,7 @@ async function lock() {
   flushDraft(); S.recHold?.();
   const m = M; M = null; closeSheets(); closeMenu(); m.stop(); await m.saving; m.store.close?.();
   if (!demo) vault.wipeWallet(wallet);
-  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); clearUrls();
+  wallet = null; release?.(); prefs.stay = false; savePrefs(); await forgetKept(); stopVoice(); clearUrls(); letterOpen.clear(); $('#paper')?.remove();
   for (const id of ['nav', 'list', 'pane', 'tabs']) $('#' + id).replaceChildren();
   Object.assign(S, { conv: null, page: null, compose: null, q: '', nav: 'inbox', files: [], reply: null, edit: null }); compNode = null; paneKey = '';
   document.title = 'BRC Mail'; welcome();
