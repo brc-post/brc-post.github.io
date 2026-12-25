@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5+DhuzIfIFduoM6AGQLPaVIG1LYem3sAhgizYD+5HJ8='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ae/pOjvWEQXIMRdJ0Rfe/aAzKIALGa+gGzRtU3UIPp0='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -182,12 +182,14 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .vo { display: flex; align-items: center; gap: 0.35rem; min-width: 14rem; } .vo .ib { color: inherit; } .vo .ib:hover { background: rgba(125,130,145,.2); color: inherit; } .vo input[type=range] { flex: 1; min-width: 0; accent-color: var(--brand); height: 1.5rem; } .me .vo input[type=range] { accent-color: #fff; } .vo .small { font-variant-numeric: tabular-nums; } .rate { appearance: none; border: 0; border-radius: 8px; background: rgba(125,130,145,.2); color: inherit; font-size: 0.78rem; font-weight: 650; min-width: 2.5rem; min-height: 1.9rem; }
 .lks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; } .lks a { overflow-wrap: anywhere; } .or { text-align: center; } .viewer .pv, .viewer .nx { position: absolute; top: 50%; } .viewer .pv { left: 0.7rem; } .viewer .nx { right: 0.7rem; }
 .chipbar { display: none; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; } .finding .chipbar { display: flex; } .chipbar button { appearance: none; flex: none; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink-2); border-radius: 99px; min-height: 2.1rem; padding: 0 0.8rem; font-size: 0.86rem; font-weight: 550; } .chipbar button[aria-pressed=true] { background: #4f4cf0; border-color: transparent; color: #fff; }
+.pickm { cursor: pointer; } .pickm > *:not(.tick) { pointer-events: none; } .pickm .act { display: none !important; } .pickm > .tick { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; background: var(--surface); z-index: 2; } .pickm.me > .tick { left: -2.2rem; } .pickm:not(.me) > .tick { right: -2.2rem; } .pickm > .tick .ic { width: 70%; height: 70%; color: #fff; }
+.news { display: grid; gap: 0.9rem; } .news .row { align-items: flex-start; } .news .ic { color: var(--brand-deep); margin-top: 0.15rem; } .news p { font-size: 0.9rem; }
 
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="307.6 90.0 1316.0 1316.0"><rect x="361.5" y="143.9" width="1208.2" height="1208.2" rx="198.7" fill="none" stroke="currentColor" stroke-width="107.8"/><path d="M544.8 430.0L965.6 790.0L1386.4 430.0" fill="none" stroke="currentColor" stroke-width="107.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="965.6" cy="820.0" r="190.0" fill="var(--brand)"/></symbol></svg>
-<div id="gate" class="gate" hidden></div>
+<div id="gate" class="gate" role="main" hidden></div>
 <div id="app" class="app" hidden>
   <nav id="nav" class="nav" aria-label="Mail"></nav>
   <section id="list" class="list" aria-label="List"></section>
@@ -17535,7 +17537,29 @@ zoo`.split("\n");
       "is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "\u4F1A\u5148\u6536\u5230\u8BE2\u95EE\u3002\u5982\u679C\u5BF9\u65B9\u540C\u610F\uFF0C\u5C31\u7531\u5BF9\u65B9\u51B3\u5B9A\u8C01\u5728\u7FA4\u91CC\uFF0C\u4F60\u81EA\u5DF1\u65E0\u6CD5\u64A4\u9500\u3002",
       "Ask them": "\u8BE2\u95EE\u5BF9\u65B9",
       "Some people haven't answered your invitation yet. Wait for them, or take the invitation back first.": "\u6709\u4EBA\u8FD8\u6CA1\u6709\u56DE\u5E94\u4F60\u7684\u9080\u8BF7\u3002\u8BF7\u7B49\u4ED6\u4EEC\u56DE\u5E94\uFF0C\u6216\u5148\u64A4\u56DE\u9080\u8BF7\u3002",
-      "said yes, but the group changed in the meantime. Ask again.": "\u540C\u610F\u4E86\uFF0C\u4F46\u671F\u95F4\u7FA4\u6709\u53D8\u5316\u3002\u8BF7\u518D\u8BE2\u95EE\u4E00\u6B21\u3002"
+      "said yes, but the group changed in the meantime. Ask again.": "\u540C\u610F\u4E86\uFF0C\u4F46\u671F\u95F4\u7FA4\u6709\u53D8\u5316\u3002\u8BF7\u518D\u8BE2\u95EE\u4E00\u6B21\u3002",
+      "Someone wants to write with you privately.": "\u6709\u4EBA\u60F3\u548C\u4F60\u79C1\u4E0B\u901A\u4FE1\u3002",
+      "Make a mailbox: a name and a password, about a minute. Then your chat with them opens by itself. No email address, no phone number, nothing to install.": "\u521B\u5EFA\u4E00\u4E2A\u4FE1\u7BB1\uFF1A\u4E00\u4E2A\u540D\u5B57\u548C\u4E00\u4E2A\u5BC6\u7801\uFF0C\u5927\u7EA6\u4E00\u5206\u949F\u3002\u4E4B\u540E\u4F60\u4EEC\u7684\u804A\u5929\u4F1A\u81EA\u52A8\u6253\u5F00\u3002\u4E0D\u9700\u8981\u90AE\u7BB1\u5730\u5740\u6216\u7535\u8BDD\u53F7\u7801\uFF0C\u4E5F\u4E0D\u7528\u5B89\u88C5\u3002",
+      "Select messages": "\u9009\u62E9\u6D88\u606F",
+      "Delete these here?": "\u5728\u8FD9\u91CC\u5220\u9664\u8FD9\u4E9B\u6D88\u606F\uFF1F",
+      "They are removed from your devices. The others keep their copies.": "\u4F1A\u4ECE\u4F60\u7684\u8BBE\u5907\u4E0A\u79FB\u9664\u3002\u5176\u4ED6\u4EBA\u4ECD\u4FDD\u7559\u4ED6\u4EEC\u7684\u526F\u672C\u3002",
+      "Copy the link to your payment there, and paste it here.": "\u5728\u90A3\u91CC\u590D\u5236\u4F60\u4ED8\u6B3E\u7684\u94FE\u63A5\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002",
+      "{0} and tap the block number of your payment.": "{0}\uFF0C\u70B9\u6309\u4F60\u4ED8\u6B3E\u7684\u533A\u5757\u53F7\u3002",
+      "What's new": "\u65B0\u529F\u80FD",
+      "Swipe a conversation": "\u6ED1\u52A8\u5BF9\u8BDD",
+      "Left to archive, right for unread. Hold it to choose several.": "\u5411\u5DE6\u5F52\u6863\uFF0C\u5411\u53F3\u6807\u4E3A\u672A\u8BFB\u3002\u957F\u6309\u53EF\u9009\u62E9\u591A\u4E2A\u3002",
+      "Tap + in a chat. Everyone ticks things off and adds more.": "\u5728\u804A\u5929\u4E2D\u70B9 +\u3002\u6BCF\u4E2A\u4EBA\u90FD\u80FD\u52FE\u9009\u548C\u6DFB\u52A0\u3002",
+      "They answer with one tap, and it goes into any calendar.": "\u5BF9\u65B9\u4E00\u70B9\u5373\u53EF\u56DE\u7B54\uFF0C\u8FD8\u80FD\u52A0\u5165\u4EFB\u4F55\u65E5\u5386\u3002",
+      "Open with your face or finger": "\u7528\u9762\u5BB9\u6216\u6307\u7EB9\u6253\u5F00",
+      "In Settings, under This device.": "\u5728\u201C\u8BBE\u7F6E\u201D\u7684\u201C\u8FD9\u53F0\u8BBE\u5907\u201D\u4E2D\u3002",
+      "Answer \u201CAsk for BRC\u201D": "\u56DE\u5E94\u201C\u8BF7\u6C42\u652F\u4ED8 BRC\u201D",
+      "Send the payment itself. Both of you can check it on BRC Pulse.": "\u76F4\u63A5\u53D1\u9001\u90A3\u7B14\u4ED8\u6B3E\u3002\u53CC\u65B9\u90FD\u80FD\u5728 BRC Pulse \u4E0A\u6838\u5B9E\u3002",
+      "Tap Write. Forward anything there to keep it.": "\u70B9\u201C\u5199\u201D\u3002\u60F3\u7559\u4E0B\u7684\u5185\u5BB9\u90FD\u53EF\u4EE5\u8F6C\u53D1\u5230\u90A3\u91CC\u3002",
+      "The bell under a letter, or the menu of a chat.": "\u4FE1\u4EF6\u4E0B\u65B9\u7684\u94C3\u94DB\uFF0C\u6216\u804A\u5929\u7684\u83DC\u5355\u3002",
+      "Write something once, use it in every chat and letter.": "\u5199\u4E00\u6B21\uFF0C\u5728\u6BCF\u4E2A\u804A\u5929\u548C\u4FE1\u4EF6\u91CC\u4F7F\u7528\u3002",
+      Good: "\u597D\u7684",
+      "BRC Mail can do more now: shared lists, invitations, swiping, opening with your face.": "BRC Mail \u6709\u4E86\u66F4\u591A\u529F\u80FD\uFF1A\u5171\u4EAB\u6E05\u5355\u3001\u9080\u8BF7\u3001\u6ED1\u52A8\u64CD\u4F5C\u3001\u7528\u9762\u5BB9\u6253\u5F00\u3002",
+      "Show me": "\u770B\u770B"
     },
     p: [
       [
@@ -21826,7 +21850,7 @@ ${body}`);
     addMsg(m, { unread: unread2 = false } = {}) {
       this.index(m);
       const v = this.convs.get(m.conv);
-      if (m.ts > (v.last || 0)) v.last = m.ts;
+      if (m.ts > (v.last || 0)) v.last = m.when > this.now() + 6e4 ? this.now() : m.ts;
       if (m.from !== this.me && m.kind !== "note") {
         delete v.nudge;
         delete v.nudged;
@@ -22527,6 +22551,11 @@ ${body}`);
               this.sentLog.set(id, e);
               this.save(["sent", id, e]);
             }
+          }
+          const sent = o.mid && this.msgs.get(o.mid), at = sent && this.convs.get(sent.conv);
+          if (at && sent.ts > (at.last || 0) && sent.ts <= this.now() + this.skew + 6e4) {
+            at.last = sent.ts;
+            this.saveConv(at);
           }
           this.mark(o, "s");
           return this.done(o);
@@ -24397,6 +24426,11 @@ ${body}`);
         await later(700);
         b.read(v.id);
         await later(500);
+        if (m.li) {
+          await later(1400);
+          b.listDo(m.id, { k: m.li.i[0].k, d: 1 });
+          return;
+        }
         if (m.ev) {
           await later(1200);
           b.vote(m.id, 0);
@@ -25257,10 +25291,11 @@ ${message}`);
       unlockGate(box);
       return;
     }
+    const asked = live && /^#to=/.test(location.hash);
     gate(
       lockup(),
-      el("h1", {}, "Mail only you and they can read."),
-      el("p", {}, "Letters and chats, locked on your device before they leave it. No email address, no phone number."),
+      el("h1", {}, asked ? "Someone wants to write with you privately." : "Mail only you and they can read."),
+      el("p", {}, asked ? "Make a mailbox: a name and a password, about a minute. Then your chat with them opens by itself. No email address, no phone number, nothing to install." : "Letters and chats, locked on your device before they leave it. No email address, no phone number."),
       live ? el("p", { class: "strip", style: "margin:0" }, "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.") : null,
       el("ul", {}, li("The relay that carries your mail can't open it, and isn't told who sent it."), li("Strangers need a stamp: a few seconds of their computer's work. That makes spam expensive."), li("People you accept write to you for free.")),
       gone ? el("p", { class: "strip b", role: "status", style: "margin:0" }, "Your mailbox was deleted from the relay and this device.") : null,
@@ -25644,6 +25679,8 @@ ${message}`);
     $("#gate").replaceChildren();
     $("#app").hidden = false;
     if (M2.self.first) {
+      prefs.news = NEWS;
+      savePrefs();
       M2.self.first = false;
       M2.saveSelf();
       S.page = "you";
@@ -25660,7 +25697,10 @@ ${message}`);
   var convs = () => [...M2.convs.values()];
   var active = (v) => !v.bin && !v.archived && !v.req && !v.invited && !v.snooze;
   var requests = () => convs().filter((v) => (v.req || v.invited) && !v.bin && M2.contact(v.req || v.admin)?.state !== "blocked");
-  var lastOf = (v) => M2.list(v.id).findLast((m) => m.kind !== "note") || null;
+  var lastOf = (v) => {
+    const l = M2.list(v.id), now = Date.now() + 6e4;
+    return l.findLast((m) => m.kind !== "note" && !(m.when > now)) || l.findLast((m) => m.kind !== "note") || null;
+  };
   var NAV = {
     inbox: ["inbox", "Inbox", (v) => active(v) && (v.kind !== "letter" || M2.list(v.id).some((m) => m.from !== M2.me))],
     chats: ["chat", "Chats", (v) => active(v) && v.kind !== "letter"],
@@ -25706,7 +25746,7 @@ ${message}`);
       el("hr"),
       item("people"),
       ...labels().map((l) => el("button", { type: "button", class: "ni", title: l, "aria-current": S.label === l ? "page" : null, onclick: () => goNav("label", l) }, icon("tag"), own(l))),
-      el("div", { class: "foot" }, el("button", { type: "button", class: "who", "aria-label": "Settings", onclick: () => openPage("settings") }, face(M2.me), el("div", { class: "grow" }, own(M2.self.at ? "@" + M2.self.at : nameOf(M2.me), "b"), el("small", {}, el("i", { class: "dot" + (M2.online ? " on" : "") }), el("span", {}, demo ? "Practice mode" : M2.online ? "Connected" : "Connecting\u2026"))), icon("gear")))
+      el("div", { class: "foot" }, el("button", { type: "button", class: "who", "aria-label": `${T("Settings")}: ${M2.self.at ? "@" + M2.self.at : nameOf(M2.me)} ${T(demo ? "Practice mode" : M2.online ? "Connected" : "Connecting\u2026")}`, onclick: () => openPage("settings") }, face(M2.me), el("div", { class: "grow" }, own(M2.self.at ? "@" + M2.self.at : nameOf(M2.me), "b"), el("small", {}, el("i", { class: "dot" + (M2.online ? " on" : "") }), el("span", {}, demo ? "Practice mode" : M2.online ? "Connected" : "Connecting\u2026"))), icon("gear")))
     );
     const tab = (k, ic, t, on, go) => el("button", { type: "button", "aria-current": on ? "page" : null, onclick: go }, icon(ic), el("span", {}, t), unread(k) ? el("span", { class: "badge" }, String(unread(k))) : null);
     $("#tabs").replaceChildren(
@@ -25947,7 +25987,12 @@ ${message}`);
         }
       }, "sm warn"))
     );
-    if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M2.me) && S.nav === "inbox") strip("b", el("span", {}, "Open your mail with your face, a finger or this device's code, instead of typing your password?"), el("div", { class: "row wrap" }, btn("Turn it on", () => {
+    if (!demo && S.nav === "inbox" && prefs.news !== NEWS && M2.msgs.size > 3) strip("b", el("span", {}, "BRC Mail can do more now: shared lists, invitations, swiping, opening with your face."), el("div", { class: "row" }, btn("Show me", newsSheet, "sm main"), btn("Close", () => {
+      prefs.news = NEWS;
+      savePrefs();
+      draw();
+    }, "sm")));
+    else if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M2.me) && S.nav === "inbox") strip("b", el("span", {}, "Open your mail with your face, a finger or this device's code, instead of typing your password?"), el("div", { class: "row wrap" }, btn("Turn it on", () => {
       prefs.faceAsked = 1;
       savePrefs();
       passkeyOn();
@@ -26004,7 +26049,7 @@ ${message}`);
     flushDraft();
     S.recHold?.();
     const fresh = v.unread && !v.req ? M2.list(id).find((m) => m.from !== M2.me && !m.rd && m.kind !== "note") : null;
-    Object.assign(S, { conv: id, page: null, compose: null, reply: null, edit: null, files: [], find: null, shown: 60, jump: null, stick: true, fresh: fresh?.id || null });
+    Object.assign(S, { conv: id, page: null, compose: null, reply: null, edit: null, files: [], find: null, shown: 60, jump: null, stick: true, fresh: fresh?.id || null, msel: null });
     if (at) showUpTo(v, at);
     if (!v.req) M2.read(id);
     draw();
@@ -26096,7 +26141,37 @@ ${message}`);
     const v = S.conv && M2.convs.get(S.conv), n = $("#pane .ph small");
     if (v && n) n.replaceChildren(...subText(v));
   }
+  function pickedBar(v) {
+    const l = M2.list(v.id).filter((m) => S.msel.has(m.id)), done = () => {
+      S.msel = null;
+      drawPane();
+    }, off = !l.length, say = l.filter((m) => m.x && !m.gone);
+    const text = () => say.map((m) => say.length > 1 ? `${nameOf(m.from)}, ${full(m.ts)}:
+${m.x}` : m.x).join("\n\n");
+    const drop2 = async () => {
+      if (await ask("Delete these here?", "They are removed from your devices. The others keep their copies.", "Delete", { danger: true })) {
+        for (const m of l) M2.removeHere(m.id);
+        done();
+      }
+    };
+    const send = async () => {
+      const list = l.filter((m) => !m.gone);
+      done();
+      await forwardAll(list);
+    };
+    return [ib("x", "Stop selecting", done), el("b", { class: "grow", role: "status", style: "padding-left:.3rem" }, `${l.length} selected`), ib("copy", "Copy text", () => {
+      copy(text());
+      done();
+    }, { disabled: !say.length }), ib("fwd", "Forward", send, { disabled: off || l.every((m) => m.gone) }), ib("star", "Star", () => {
+      for (const m of l) if (!m.star) M2.star(m.id);
+      done();
+    }, { disabled: off }), ib("bin", "Delete here only", drop2, { disabled: off })];
+  }
   function drawHead(v) {
+    if (S.msel) {
+      $("#pane .ph").replaceChildren(...pickedBar(v));
+      return;
+    }
     const info = () => v.kind === "self" ? null : v.kind === "dm" ? openPerson(v.a) : v.kind === "group" ? openPage("group", v.id) : openPage("thread", v.id);
     const find = () => {
       S.find = S.find ? null : { conv: v.id, q: "", i: 0 };
@@ -26337,6 +26412,10 @@ ${m.x || ""}${(m.at || []).map((f) => `
       can && v.kind !== "letter" && ["reply", "Reply", () => startReply(m)],
       !m.gone && m.x && ["copy", "Copy text", () => copy(m.x)],
       !m.gone && !v.req && ["fwd", "Forward", () => forward(m)],
+      !v.req && ["select", "Select messages", () => {
+        S.msel = /* @__PURE__ */ new Set([m.id]);
+        drawPane();
+      }],
       ["star", m.star ? "Remove the star" : "Star", () => M2.star(m.id)],
       can && v.kind !== "letter" && ["pin", v.pin === m.id ? "Unpin" : "Pin in this chat", () => M2.pin(m.id, v.pin !== m.id)],
       v.kind === "letter" && !m.gone && ["print", "Print this letter", () => printMail(v, m)],
@@ -26447,6 +26526,24 @@ ${m.x || ""}${(m.at || []).map((f) => `
       meta ? el("div", { class: "meta" }, m.star ? icon("star") : null, waiting(m) ? [icon("clock"), el("span", {}, full(m.when)), linkBtn("Change", (e) => whenMenu(e.currentTarget, m))] : [el("span", {}, hm(m.ts)), m.ed && !m.gone ? el("span", {}, "edited") : null, m.mn ? el("span", { class: "tag b" }, "Names you") : null, m.ttl ? icon("timer") : null, fail ? [el("span", { class: "bad" }, failText(fail)), linkBtn("Try again", () => M2.retrySend(m.id))] : mine ? stampOr(m) : null]) : null,
       el("div", { class: "act" }, can ? [ib("smile", "React", (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x2) => M2.react(m.id, x2))])), ib("reply", "Reply", () => startReply(m))] : null, ib("more", "More", (e) => msgMenu(e.currentTarget, m, v)))
     );
+    if (S.msel) {
+      const on = S.msel.has(m.id), flip = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!S.msel.delete(m.id)) S.msel.add(m.id);
+        drawPane();
+      };
+      n.classList.add("pickm");
+      n.setAttribute("role", "checkbox");
+      n.setAttribute("aria-checked", String(on));
+      n.tabIndex = 0;
+      n.addEventListener("click", flip, true);
+      n.addEventListener("keydown", (e) => {
+        if (e.key === " " || e.key === "Enter") flip(e);
+      });
+      n.prepend(el("span", { class: "av tick" + (on ? " on" : ""), "aria-hidden": "true" }, on ? icon("check") : null));
+      return n;
+    }
     hold(n.querySelector(".bub"), (p) => msgMenu(p, m, v));
     if (can) swipe(n, () => startReply(m));
     return n;
@@ -26852,7 +26949,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
     const i = el("input", { type: "text", "aria-label": "Payment link", placeholder: "https://pb-hash.github.io/brc-pulse/#block=\u2026&p=\u2026", autocomplete: "off", autocapitalize: "none", spellcheck: "false", autofocus: true }), said = el("p", { class: "bad small", role: "alert" });
     const s = sheet(
       "Show that you paid",
-      el("ol", { class: "small steps" }, el("li", {}, "Pay from your own wallet, and wait until the payment is in a block."), el("li", {}, [el("a", { href: `${PULSE}#my=${m.brc.a}`, target: "_blank", rel: "noopener noreferrer" }, "Open their address on BRC Pulse"), " and choose the block with your payment."]), el("li", {}, "Tap your payment there, copy its link, and paste it here.")),
+      el("ol", { class: "small steps" }, el("li", {}, "Pay from your own wallet, and wait until the payment is in a block."), el("li", {}, [el("a", { href: `${PULSE}#my=${m.brc.a}`, target: "_blank", rel: "noopener noreferrer" }, "Open their address on BRC Pulse"), " and tap the block number of your payment."]), el("li", {}, "Copy the link to your payment there, and paste it here.")),
       i,
       said,
       el("div", { class: "end" }, btn("Send", () => {
@@ -26966,6 +27063,31 @@ ${M2.self.settings.sign}` : "";
         return;
       }
       M2.sendChat(id, { text: m.li ? "" : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
+      openConv(id);
+    });
+  }
+  async function forwardAll(list) {
+    if (list.length === 1) {
+      forward(list[0]);
+      return;
+    }
+    const got = [];
+    try {
+      for (const m of list) {
+        const fs = [];
+        for (const f of m.at || []) fs.push(await M2.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M2.file(m, f) }));
+        got.push([m, fs]);
+      }
+    } catch (e) {
+      oops(e);
+      return;
+    }
+    choose("Forward to", (id) => {
+      if (got.some(([, f]) => f.length) && !M2.canAttach(M2.members(M2.convs.get(id)))) {
+        toast(ERR.files);
+        return;
+      }
+      for (const [m, fs] of got) M2.sendChat(id, { text: m.li ? "" : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
       openConv(id);
     });
   }
@@ -27840,6 +27962,16 @@ ${x.value}`)) return;
       links.length ? el("ul", { class: "lks" }, links.slice(0, n).map(({ u, m }) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener noreferrer nofollow", translate: "no" }, u), " ", el("span", { class: "small muted", translate: "no" }, `${meOr(m.from)}, ${when(m.ts)}`)))) : null
     );
   }
+  var NEWS = "0.4";
+  var NEW = [["arch", "Swipe a conversation", "Left to archive, right for unread. Hold it to choose several."], ["list", "Share a list", "Tap + in a chat. Everyone ticks things off and adds more."], ["cal", "Invite to something", "They answer with one tap, and it goes into any calendar."], ["face", "Open with your face or finger", "In Settings, under This device."], ["coin", "Answer \u201CAsk for BRC\u201D", "Send the payment itself. Both of you can check it on BRC Pulse."], ["draft", "Notes to myself", "Tap Write. Forward anything there to keep it."], ["bell", "Remind me if nobody answers", "The bell under a letter, or the menu of a chat."], ["quick", "Saved replies", "Write something once, use it in every chat and letter."]];
+  var newsSheet = () => {
+    prefs.news = NEWS;
+    savePrefs();
+    const s = sheet("What's new", el("div", { class: "news" }, NEW.map(([ic, t, d]) => el("div", { class: "row" }, icon(ic), el("div", {}, el("b", {}, t), el("p", {}, d))))), el("div", { class: "end" }, btn("Good", () => {
+      s.close();
+      draw();
+    }, "main")));
+  };
   async function passkeyOn(input = null) {
     try {
       if (await addPasskey(wallet, `${T("Mailbox")} ${M2.me.slice(0, 8)}`)) {
@@ -28091,10 +28223,10 @@ ${x.value}`)) return;
       cd("Backup", el("p", {}, "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox."), el("div", { class: "row wrap" }, demo ? null : btn("Save key file", saveKey, "sm", "down"), btn("Save my mail", saveMail, "sm", "down"), btn("Bring mail back", bring, "sm")), M2.usage ? el("p", { class: "small muted" }, `Waiting files use ${size(M2.usage.files)} of ${size(M2.usage.limit)} on the relay.`) : null, M2.usage?.files ? btn("Clear waiting files", async () => {
         if (await ask("Clear waiting files?", "Files you haven't opened yet are lost. Ones you have opened stay on this device.", "Clear", { danger: true })) M2.clearFiles().then(() => toast("Cleared.")).catch(oops);
       }, "sm") : null),
-      cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
+      cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "383ca98c"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "73825f34"))
     ];
   }
   function phoneSheet() {
@@ -28226,6 +28358,11 @@ ${x.value}`)) return;
     }
     if (picking()) {
       pickEnd();
+      return;
+    }
+    if (S.msel) {
+      S.msel = null;
+      drawPane();
       return;
     }
     if (S.edit || S.reply) {

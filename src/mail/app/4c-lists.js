@@ -41,6 +41,10 @@ function sharedCard(id) {
     links.length ? el('ul', { class: 'lks' }, links.slice(0, n).map(({ u, m }) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer nofollow', translate: 'no' }, u), ' ', el('span', { class: 'small muted', translate: 'no' }, `${meOr(m.from)}, ${when(m.ts)}`)))) : null);
 }
 
+// ---------------------------------------------------------------- what is new, once after an update
+const NEWS = '0.4', NEW = [['arch', 'Swipe a conversation', 'Left to archive, right for unread. Hold it to choose several.'], ['list', 'Share a list', 'Tap + in a chat. Everyone ticks things off and adds more.'], ['cal', 'Invite to something', 'They answer with one tap, and it goes into any calendar.'], ['face', 'Open with your face or finger', 'In Settings, under This device.'], ['coin', 'Answer “Ask for BRC”', 'Send the payment itself. Both of you can check it on BRC Pulse.'], ['draft', 'Notes to myself', 'Tap Write. Forward anything there to keep it.'], ['bell', 'Remind me if nobody answers', 'The bell under a letter, or the menu of a chat.'], ['quick', 'Saved replies', 'Write something once, use it in every chat and letter.']];
+const newsSheet = () => { prefs.news = NEWS; savePrefs(); const s = sheet('What\'s new', el('div', { class: 'news' }, NEW.map(([ic, t, d]) => el('div', { class: 'row' }, icon(ic), el('div', {}, el('b', {}, t), el('p', {}, d))))), el('div', { class: 'end' }, btn('Good', () => { s.close(); draw(); }, 'main'))); };
+
 // ---------------------------------------------------------------- face or fingerprint
 async function passkeyOn(input = null) {
   try {

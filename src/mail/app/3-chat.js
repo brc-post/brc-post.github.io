@@ -9,7 +9,7 @@ function openConv(id, at = null) {
   const v = M.convs.get(id); if (!v) return;
   flushDraft(); S.recHold?.();
   const fresh = v.unread && !v.req ? M.list(id).find((m) => m.from !== M.me && !m.rd && m.kind !== 'note') : null;
-  Object.assign(S, { conv: id, page: null, compose: null, reply: null, edit: null, files: [], find: null, shown: 60, jump: null, stick: true, fresh: fresh?.id || null });
+  Object.assign(S, { conv: id, page: null, compose: null, reply: null, edit: null, files: [], find: null, shown: 60, jump: null, stick: true, fresh: fresh?.id || null, msel: null });
   if (at) showUpTo(v, at);
   if (!v.req) M.read(id);
   draw();
@@ -63,7 +63,16 @@ function subText(v) {
   return [c?.state === 'request' ? 'New to you' : c?.state === 'blocked' ? 'Blocked' : c?.verified ? 'Six words checked' : c?.state === 'out' ? 'Waiting for their first answer' : 'Locked for the two of you'];
 }
 function paintSub() { const v = S.conv && M.convs.get(S.conv), n = $('#pane .ph small'); if (v && n) n.replaceChildren(...subText(v)); }
+/** Several messages at once: copy, forward, star, or remove from this device. */
+function pickedBar(v) {
+  const l = M.list(v.id).filter((m) => S.msel.has(m.id)), done = () => { S.msel = null; drawPane(); }, off = !l.length, say = l.filter((m) => m.x && !m.gone);
+  const text = () => say.map((m) => (say.length > 1 ? `${nameOf(m.from)}, ${full(m.ts)}:\n${m.x}` : m.x)).join('\n\n');
+  const drop = async () => { if (await ask('Delete these here?', 'They are removed from your devices. The others keep their copies.', 'Delete', { danger: true })) { for (const m of l) M.removeHere(m.id); done(); } };
+  const send = async () => { const list = l.filter((m) => !m.gone); done(); await forwardAll(list); };
+  return [ib('x', 'Stop selecting', done), el('b', { class: 'grow', role: 'status', style: 'padding-left:.3rem' }, `${l.length} selected`), ib('copy', 'Copy text', () => { copy(text()); done(); }, { disabled: !say.length }), ib('fwd', 'Forward', send, { disabled: off || l.every((m) => m.gone) }), ib('star', 'Star', () => { for (const m of l) if (!m.star) M.star(m.id); done(); }, { disabled: off }), ib('bin', 'Delete here only', drop, { disabled: off })];
+}
 function drawHead(v) {
+  if (S.msel) { $('#pane .ph').replaceChildren(...pickedBar(v)); return; }
   const info = () => (v.kind === 'self' ? null : v.kind === 'dm' ? openPerson(v.a) : v.kind === 'group' ? openPage('group', v.id) : openPage('thread', v.id));
   const find = () => { S.find = S.find ? null : { conv: v.id, q: '', i: 0 }; drawPane(); $('.find input')?.focus(); };
   $('#pane .ph').replaceChildren(...[backBtn(), el('button', { type: 'button', class: 'id', onclick: info }, convFace(v), el('span', { class: 'grow' }, el('h2', { translate: 'no' }, convName(v)), el('small', {}, subText(v)))), v.ttl ? el('span', { class: 'tag b' }, icon('timer'), el('span', {}, ttlName(v.ttl))) : null,
@@ -163,7 +172,7 @@ function msgMenu(at, m, v) {
   const back = async () => { if (await ask('Take this message back?', 'It disappears for everyone. Someone may already have read or copied it.', 'Take it back', { danger: true })) M.removeForAll(m.id); };
   menu(at, [
     can && emoGrid(EMO, (e) => M.react(m.id, e)), can && v.kind !== 'letter' && ['reply', 'Reply', () => startReply(m)], !m.gone && m.x && ['copy', 'Copy text', () => copy(m.x)], !m.gone && !v.req && ['fwd', 'Forward', () => forward(m)],
-    ['star', m.star ? 'Remove the star' : 'Star', () => M.star(m.id)], can && v.kind !== 'letter' && ['pin', v.pin === m.id ? 'Unpin' : 'Pin in this chat', () => M.pin(m.id, v.pin !== m.id)], v.kind === 'letter' && !m.gone && ['print', 'Print this letter', () => printMail(v, m)], mine && can && m.x && !m.li && Date.now() - m.ts < EDIT_WINDOW && v.kind !== 'letter' && ['edit', 'Edit', () => startEdit(m)], mine && v.kind !== 'self' && ['info', 'Who has seen it', () => seenSheet(m)], null,
+    !v.req && ['select', 'Select messages', () => { S.msel = new Set([m.id]); drawPane(); }], ['star', m.star ? 'Remove the star' : 'Star', () => M.star(m.id)], can && v.kind !== 'letter' && ['pin', v.pin === m.id ? 'Unpin' : 'Pin in this chat', () => M.pin(m.id, v.pin !== m.id)], v.kind === 'letter' && !m.gone && ['print', 'Print this letter', () => printMail(v, m)], mine && can && m.x && !m.li && Date.now() - m.ts < EDIT_WINDOW && v.kind !== 'letter' && ['edit', 'Edit', () => startEdit(m)], mine && v.kind !== 'self' && ['info', 'Who has seen it', () => seenSheet(m)], null,
     mine && !m.gone && !v.left && v.kind !== 'self' && ['bin', 'Take back for everyone', back, 'bad'], ['bin', v.kind === 'self' ? 'Delete' : 'Delete here only', () => M.removeHere(m.id), 'bad'],
   ]);
 }
@@ -218,6 +227,10 @@ function bubble(m, v, { first, last }) {
     !mine && SCAM.test(m.x) ? el('div', { class: 'meta' }, icon('warn', 'bad'), el('span', { class: 'bad' }, 'Never send anyone a key, password or recovery words.')) : null,
     meta ? el('div', { class: 'meta' }, m.star ? icon('star') : null, waiting(m) ? [icon('clock'), el('span', {}, full(m.when)), linkBtn('Change', (e) => whenMenu(e.currentTarget, m))] : [el('span', {}, hm(m.ts)), m.ed && !m.gone ? el('span', {}, 'edited') : null, m.mn ? el('span', { class: 'tag b' }, 'Names you') : null, m.ttl ? icon('timer') : null, fail ? [el('span', { class: 'bad' }, failText(fail)), linkBtn('Try again', () => M.retrySend(m.id))] : mine ? stampOr(m) : null]) : null,
     el('div', { class: 'act' }, can ? [ib('smile', 'React', (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x) => M.react(m.id, x))])), ib('reply', 'Reply', () => startReply(m))] : null, ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v))));
+  if (S.msel) {
+    const on = S.msel.has(m.id), flip = (e) => { e.preventDefault(); e.stopPropagation(); if (!S.msel.delete(m.id)) S.msel.add(m.id); drawPane(); };
+    n.classList.add('pickm'); n.setAttribute('role', 'checkbox'); n.setAttribute('aria-checked', String(on)); n.tabIndex = 0; n.addEventListener('click', flip, true); n.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') flip(e); }); n.prepend(el('span', { class: 'av tick' + (on ? ' on' : ''), 'aria-hidden': 'true' }, on ? icon('check') : null)); return n;
+  }
   hold(n.querySelector('.bub'), (p) => msgMenu(p, m, v)); if (can) swipe(n, () => startReply(m));
   return n;
 }

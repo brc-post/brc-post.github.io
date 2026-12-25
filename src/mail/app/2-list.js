@@ -15,14 +15,14 @@ function changed(what) {
 }
 function showApp() {
   $('#gate').hidden = true; $('#gate').replaceChildren(); $('#app').hidden = false;
-  if (M.self.first) { M.self.first = false; M.saveSelf(); S.page = 'you'; }
+  if (M.self.first) { prefs.news = NEWS; savePrefs(); M.self.first = false; M.saveSelf(); S.page = 'you'; }
   draw();
 }
 function draw() { if (!M) return; drawNav(); drawList(); drawPane(); $('#app').classList.toggle('open', !!(S.conv || S.page || S.compose)); }
 
 const convs = () => [...M.convs.values()], active = (v) => !v.bin && !v.archived && !v.req && !v.invited && !v.snooze;
 const requests = () => convs().filter((v) => (v.req || v.invited) && !v.bin && M.contact(v.req || v.admin)?.state !== 'blocked');
-const lastOf = (v) => M.list(v.id).findLast((m) => m.kind !== 'note') || null;
+const lastOf = (v) => { const l = M.list(v.id), now = Date.now() + 60000; return l.findLast((m) => m.kind !== 'note' && !(m.when > now)) || l.findLast((m) => m.kind !== 'note') || null; };
 const NAV = {
   inbox: ['inbox', 'Inbox', (v) => active(v) && (v.kind !== 'letter' || M.list(v.id).some((m) => m.from !== M.me))],
   chats: ['chat', 'Chats', (v) => active(v) && v.kind !== 'letter'],
@@ -49,7 +49,7 @@ function drawNav() {
   const focus = document.activeElement?.closest?.('#nav, #tabs') ? [...document.activeElement.parentElement.children].indexOf(document.activeElement) : -1, inNav = !!document.activeElement?.closest?.('#nav');
   $('#nav').replaceChildren(el('div', { class: 'brand' }, mark(), word()), btn('Write', (e) => writeMenu(e.currentTarget), 'main', 'pen'),
     ...folders().map(item), el('hr'), item('people'), ...labels().map((l) => el('button', { type: 'button', class: 'ni', title: l, 'aria-current': S.label === l ? 'page' : null, onclick: () => goNav('label', l) }, icon('tag'), own(l))),
-    el('div', { class: 'foot' }, el('button', { type: 'button', class: 'who', 'aria-label': 'Settings', onclick: () => openPage('settings') }, face(M.me), el('div', { class: 'grow' }, own(M.self.at ? '@' + M.self.at : nameOf(M.me), 'b'), el('small', {}, el('i', { class: 'dot' + (M.online ? ' on' : '') }), el('span', {}, demo ? 'Practice mode' : M.online ? 'Connected' : 'Connecting…'))), icon('gear'))));
+    el('div', { class: 'foot' }, el('button', { type: 'button', class: 'who', 'aria-label': `${T('Settings')}: ${M.self.at ? '@' + M.self.at : nameOf(M.me)} ${T(demo ? 'Practice mode' : M.online ? 'Connected' : 'Connecting…')}`, onclick: () => openPage('settings') }, face(M.me), el('div', { class: 'grow' }, own(M.self.at ? '@' + M.self.at : nameOf(M.me), 'b'), el('small', {}, el('i', { class: 'dot' + (M.online ? ' on' : '') }), el('span', {}, demo ? 'Practice mode' : M.online ? 'Connected' : 'Connecting…'))), icon('gear'))));
   const tab = (k, ic, t, on, go) => el('button', { type: 'button', 'aria-current': on ? 'page' : null, onclick: go }, icon(ic), el('span', {}, t), unread(k) ? el('span', { class: 'badge' }, String(unread(k))) : null);
   $('#tabs').replaceChildren(tab('inbox', 'inbox', 'Inbox', S.nav === 'inbox', () => goNav('inbox')), tab('requests', 'ask', 'Requests', S.nav === 'requests', () => goNav('requests')), tab('people', 'people', 'People', S.nav === 'people', () => goNav('people')),
     tab('more', 'more', 'More', !['inbox', 'requests', 'people'].includes(S.nav), (e) => menu(e.currentTarget, [...folders().filter((k) => !['inbox', 'requests'].includes(k)).map((k) => [NAV[k][0], NAV[k][1], () => goNav(k)]), ...labels().map((l) => ['tag', l, () => goNav('label', l)]), null, ['gear', 'Settings', () => openPage('settings')]])));
@@ -193,7 +193,8 @@ function strips() {
   if (M.problem === 'gone') strip('r', el('span', {}, 'The relay no longer has this mailbox. It may have been deleted from another device.'), el('div', { class: 'row' }, wipe));
   for (const a of M.self.alerts || []) strip('', el('span', {}, 'A new device opened your mailbox.'), a.n ? own(a.n, 'b') : null, el('span', {}, 'If this wasn\'t you, remove it now and make a new mailbox: someone has your key file and password.'),
     el('div', { class: 'row wrap' }, a.ask ? btn('It\'s me: send it my mail', async () => { try { await M.sendHistory(a.d); toast('Your mail is on its way to that device.'); } catch (e) { oops(e); } }, 'sm') : null, btn('It\'s me', () => M.quiet(a.d), 'sm'), btn('Remove it', async () => { try { await M.removeDevice(a.d); toast('Removed.'); } catch (e) { oops(e); } }, 'sm warn')));
-  if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M.me) && S.nav === 'inbox') strip('b', el('span', {}, 'Open your mail with your face, a finger or this device\'s code, instead of typing your password?'), el('div', { class: 'row wrap' }, btn('Turn it on', () => { prefs.faceAsked = 1; savePrefs(); passkeyOn(); }, 'sm main'), btn('Not now', () => { prefs.faceAsked = 1; savePrefs(); draw(); }, 'sm')));
+  if (!demo && S.nav === 'inbox' && prefs.news !== NEWS && M.msgs.size > 3) strip('b', el('span', {}, 'BRC Mail can do more now: shared lists, invitations, swiping, opening with your face.'), el('div', { class: 'row' }, btn('Show me', newsSheet, 'sm main'), btn('Close', () => { prefs.news = NEWS; savePrefs(); draw(); }, 'sm')));
+  else if (S.canFace && !demo && !prefs.stay && !prefs.faceAsked && !keptPasskey(M.me) && S.nav === 'inbox') strip('b', el('span', {}, 'Open your mail with your face, a finger or this device\'s code, instead of typing your password?'), el('div', { class: 'row wrap' }, btn('Turn it on', () => { prefs.faceAsked = 1; savePrefs(); passkeyOn(); }, 'sm main'), btn('Not now', () => { prefs.faceAsked = 1; savePrefs(); draw(); }, 'sm')));
   const kept = Math.max(M.self.savedAt || 0, M.self.saveAsk || 0, M.self.made || 0);
   if (!demo && S.nav === 'inbox' && M.self.profile.devs.length === 1 && M.msgs.size > 40 && Date.now() - kept > 30 * 86400000) strip('b', el('span', {}, 'Your mail is only on this device. Save a locked copy now and then, or add your phone.'), el('div', { class: 'row wrap' }, btn('Save my mail', saveMail, 'sm main'), btn('Later', () => { M.self.saveAsk = Date.now(); M.saveSelf(); draw(); }, 'sm')));
   if (M.self.missed) strip('', el('span', {}, 'Some mail didn\'t reach this device: too much was waiting, or it was away for over a month. Look on your other devices.'), el('div', { class: 'row' }, btn('OK', () => { M.self.missed = 0; M.saveSelf(); draw(); }, 'sm')));

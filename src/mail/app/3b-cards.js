@@ -33,7 +33,7 @@ function linkCards(m, list) {
 /** Answering "Ask for BRC" with the payment itself. Paying happens in their own wallet, never here. */
 function paidSheet(m) {
   const i = el('input', { type: 'text', 'aria-label': 'Payment link', placeholder: 'https://pb-hash.github.io/brc-pulse/#block=…&p=…', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', autofocus: true }), said = el('p', { class: 'bad small', role: 'alert' });
-  const s = sheet('Show that you paid', el('ol', { class: 'small steps' }, el('li', {}, 'Pay from your own wallet, and wait until the payment is in a block.'), el('li', {}, [el('a', { href: `${PULSE}#my=${m.brc.a}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open their address on BRC Pulse'), ' and choose the block with your payment.']), el('li', {}, 'Tap your payment there, copy its link, and paste it here.')), i, said,
+  const s = sheet('Show that you paid', el('ol', { class: 'small steps' }, el('li', {}, 'Pay from your own wallet, and wait until the payment is in a block.'), el('li', {}, [el('a', { href: `${PULSE}#my=${m.brc.a}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open their address on BRC Pulse'), ' and tap the block number of your payment.']), el('li', {}, 'Copy the link to your payment there, and paste it here.')), i, said,
     el('div', { class: 'end' }, btn('Send', () => {
       const l = readPayLink(i.value.trim()); if (!l) { said.textContent = 'That isn\'t a payment link from BRC Pulse. It ends in something like #block=123456&p=7.'; i.focus(); return; }
       S.stick = true; M.sendChat(m.conv, { text: payUrl(l), re: m.id }); s.close();

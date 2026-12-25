@@ -328,7 +328,7 @@ export class Mail {
   addMsg(m, { unread = false } = {}) {
     this.index(m);
     const v = this.convs.get(m.conv);
-    if (m.ts > (v.last || 0)) v.last = m.ts;
+    if (m.ts > (v.last || 0)) v.last = m.when > this.now() + 60000 ? this.now() : m.ts; // one that waits doesn't date the conversation in the future
     if (m.from !== this.me && m.kind !== 'note') { delete v.nudge; delete v.nudged; }
     if (unread) { v.unread = (v.unread || 0) + 1; if (m.mn) v.ment = 1; if (!v.muted && v.archived) v.archived = false; if (v.bin) v.bin = 0; if (v.snooze) v.snooze = 0; }
     this.save(['msgs', m.id, m], ['convs', v.id, v]);
@@ -599,6 +599,7 @@ export class Mail {
       if (res.status === 200) {
         if (!this.out.has(o.id)) return;
         if (o.mid || o.p.t !== 'rc') for (const it of o.items) { const id = w.hex(sha256(w.unb64(it.e))).slice(0, 32), e = { a: o.a, p: o.p, ts: this.now() }; if (WORTH_A_STAMP.has(o.p.t) || ['ed', 'del', 're', 'ttl'].includes(o.p.t)) { this.sentLog.set(id, e); this.save(['sent', id, e]); } }
+        const sent = o.mid && this.msgs.get(o.mid), at = sent && this.convs.get(sent.conv); if (at && sent.ts > (at.last || 0) && sent.ts <= this.now() + this.skew + 60000) { at.last = sent.ts; this.saveConv(at); }
         this.mark(o, 's'); return this.done(o);
       }
       const known = this.contacts.get(o.a)?.prof?.ver;
