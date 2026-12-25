@@ -7,6 +7,7 @@ import * as vault from '../../vault-core.js';
 import * as known from '../../known-core.js';
 import { createI18n } from '../../i18n.js';
 import zh from '../zh.json';
+import es from '../es.json';
 import { Mail, MailError, MAX_FILES, FEATURES, EDIT_WINDOW, clean } from '../engine.js';
 import { spokenHash } from '../ratchet.js';
 import { webNet } from '../net.js';
@@ -20,7 +21,7 @@ import { findLinks, forgetLinks, readLink, openSealed, readPayLink, payUrl, want
 import { $, el, own, icon, ib, btn, mark, toast, sheet, topSheet, closeSheets, ask, menu, closeMenu, copy, save, rich } from '../ui.js';
 
 const RELAYS = __RELAY_LIST__, SITE = 'https://brc-post.github.io/mail/', KEYBOX = 'brc-post:mailbox', PREFS = 'brc-mail:prefs';
-const i18n = createI18n({ dict: zh });
+const i18n = createI18n({ dict: zh, more: { es } });
 const T = (s) => i18n.t(s);
 const EMBEDDED = (() => { try { return window.top !== window.self || !!window.opener; } catch { return true; } })();
 const ls = {
@@ -47,7 +48,7 @@ darkQ.addEventListener('change', paintTheme);
 paintTheme();
 const SIZES = { s: 93.75, m: 100, l: 112.5, xl: 125 }, paintSize = () => { document.documentElement.style.fontSize = SIZES[prefs.size] && prefs.size !== 'm' ? `${SIZES[prefs.size]}%` : ''; };
 paintSize();
-const langBtn = () => el('button', { type: 'button', class: 'btn sm lt', 'data-lang-toggle': true, lang: i18n.lang === 'zh' ? 'en' : 'zh-CN' }, i18n.lang === 'zh' ? 'EN' : '中文');
+const langBtn = () => el('span', { class: 'row langs', translate: 'no' }, ...[['en', 'English', 'en'], ['es', 'Español', 'es'], ['zh', '中文', 'zh-CN']].map(([l, n, tag]) => el('button', { type: 'button', class: 'btn sm lt', 'data-lang-set': l, lang: tag, hidden: i18n.lang === l }, n)));
 const wide = () => matchMedia('(min-width: 48rem) and (hover: hover)').matches;
 
 // ---------------------------------------------------------------- names, times, faces
@@ -76,7 +77,8 @@ function convFace(v, cls) {
   return face(m ? m.from : v.people[0] || M.me, cls);
 }
 const convName = (v) => (v.kind === 'self' ? T('Notes to myself') : v.kind === 'dm' ? nameOf(v.a) : v.kind === 'group' ? v.name : v.su || T('(no subject)'));
-const loc = () => (i18n.lang === 'zh' ? 'zh-CN' : undefined), day = (t) => new Date(t).toDateString();
+const toMe = () => (i18n.lang === 'es' ? 'mí' : 'me'); // "para mí", but "yo" as the writer
+const loc = () => (i18n.lang === 'zh' ? 'zh-CN' : i18n.lang === 'es' ? (/^es/i.test(navigator.language) ? navigator.language : 'es-419') : undefined), day = (t) => new Date(t).toDateString();
 const hm = (t) => new Date(t).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' });
 function when(t) {
   const d = Date.now() - t;

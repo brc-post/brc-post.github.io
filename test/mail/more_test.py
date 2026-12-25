@@ -1,5 +1,5 @@
 """BRC Mail in practice mode: language, contrast, names, sizes, the smaller features."""
-import os, re, sys, time
+import json, os, re, sys, time
 from playwright.sync_api import sync_playwright, expect
 F = 'file://' + os.path.abspath('dist/brc-mail.html'); OUT = os.environ.get('SHOTS', 'build/mail-shots'); os.makedirs(OUT, exist_ok=True); expect.set_options(timeout=15000)
 n = 0; bad = []
@@ -10,7 +10,7 @@ const w=document.createTreeWalker(document.body,4);let t;while(t=w.nextNode()){i
 NAMES = "()=>[...document.querySelectorAll('button,input,textarea,select,a')].filter(e=>e.offsetParent&&!((e.getAttribute('aria-label')||e.innerText||e.placeholder||(e.labels&&e.labels.length&&e.labels[0].innerText)||'').trim())).map(e=>e.outerHTML.slice(0,90))"
 def demo(b, lang='en', w=1280, h=800, **kw):
     c = b.new_context(viewport={'width': w, 'height': h}, **kw); p = c.new_page(); p.on('pageerror', lambda e: bad.append(str(e))); p.add_init_script("window.__miss=new Set();window.__brcI18nCollect=s=>window.__miss.add(s)")
-    p.goto(F + ('?lang=zh' if lang == 'zh' else '')); p.locator('#gate .btn.full').last.click(); p.wait_for_selector('#app:not([hidden])', timeout=90000); p.wait_for_function("document.querySelectorAll('#list .it').length>=5", timeout=30000); return p
+    p.goto(F + ('' if lang == 'en' else '?lang=' + lang)); p.locator('#gate .btn.full').last.click(); p.wait_for_selector('#app:not([hidden])', timeout=90000); p.wait_for_function("document.querySelectorAll('#list .it').length>=5", timeout=30000); return p
 def tour(p, visit):
     nav = p.locator('#nav .ni'); visit('inbox')
     for i in range(nav.count()): p.evaluate(f"document.querySelectorAll('#nav .ni')[{i}].click()"); time.sleep(.08); visit(f'nav{i}')
@@ -22,9 +22,13 @@ def tour(p, visit):
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     z = demo(b, 'zh'); miss = set(); eng = []
-    def vz(_): time.sleep(.06); eng.extend(z.evaluate(r"()=>{const o=[],w=document.createTreeWalker(document.body,4);let t;while(t=w.nextNode()){const e=t.parentElement;if(e.offsetParent&&!e.closest('[translate=no],.mono,.wordmark,script,style,time,[data-lang-toggle]')&&/[A-Za-z]{3}/.test(t.data)&&!/[\u4e00-\u9fff]/.test(t.data))o.push(t.data.trim())}return o}"))
+    def vz(_): time.sleep(.06); eng.extend(z.evaluate(r"()=>{const o=[],w=document.createTreeWalker(document.body,4);let t;while(t=w.nextNode()){const e=t.parentElement;if(e.offsetParent&&!e.closest('[translate=no],.mono,.wordmark,script,style,time,[data-lang-set]')&&/[A-Za-z]{3}/.test(t.data)&&!/[\u4e00-\u9fff]/.test(t.data))o.push(t.data.trim())}return o}"))
     tour(z, vz); eng = sorted(set(x for x in eng if x not in ('BRC Mail', 'Esc', 'Ctrl + Enter') and not re.match(r'BRC Mail \d', x))); assert not eng, eng; z.keyboard.press('Escape'); z.locator('#list .it').first.click(); z.screenshot(path=OUT + '/zh.png'); ok('every screen is in Chinese when Chinese is on')
-    z.locator('.who').click(); z.locator('[data-lang-toggle]').last.click(); expect(z.locator('#nav .ni').first).to_contain_text('Inbox'); ok('and back to English')
+    z.locator('.who').click(); z.locator('[data-lang-set=es]').last.click(); expect(z.locator('#nav .ni').first).to_contain_text('Recibidos'); assert not re.search(r'[\u4e00-\u9fff]', z.evaluate("[...document.querySelectorAll('#app :not([translate=no])')].flatMap(e=>[...e.childNodes]).filter(n=>n.nodeType===3&&!n.parentElement.closest('[translate=no]')).map(n=>n.data).join(' ')")); z.locator('[data-lang-set=en]').last.click(); expect(z.locator('#nav .ni').first).to_contain_text('Inbox'); ok('Chinese to Spanish and back to English')
+    D = json.load(open('src/mail/es.json')); ZH = json.load(open('src/mail/zh.json')); assert list(D['t']) == list(ZH['t']) and [x[0] for x in D['p']] == [x[0] for x in ZH['p']], 'Spanish and Chinese hold the same phrases'
+    e = demo(b, 'es'); left = []; keys = [k for k, v in D['t'].items() if k != v]
+    def ve(_): time.sleep(.06); left.extend(e.evaluate("(ks)=>{const K=new Set(ks),o=[],w=document.createTreeWalker(document.body,4);let t;while(t=w.nextNode()){const e=t.parentElement;if(e.offsetParent&&!e.closest('[translate=no],.mono,.wordmark,script,style')&&K.has(t.data.trim()))o.push(t.data.trim())}return o}", keys))
+    tour(e, ve); assert not left, sorted(set(left)); e.keyboard.press('Escape'); e.locator('#list .it').first.click(); e.screenshot(path=OUT + '/es.png'); e.context.close(); ok('every screen is in Spanish when Spanish is on')
     p = demo(b); low = []; un = []
     def v(name): low.extend(f'{name}: {x}' for x in p.evaluate(CONTRAST)); un.extend(f'{name}: {x}' for x in p.evaluate(NAMES))
     tour(p, v); assert not low, sorted(set(low))[:15]; assert not un, un[:8]; ok('light: every text is readable, every control has a name')

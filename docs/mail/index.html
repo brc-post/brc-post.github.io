@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tXSrEzWOFOpKwD2rPrl5fo7MrOhVJlV08pyrkcOA0K4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Sjn7q1qdOIi28EmOtk+kjBUXfR8vHK/Ii3b29zNBEW4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -16488,27 +16488,34 @@ zoo`.split("\n");
   var LETTER = /[A-Za-z]/;
   var KEY = "brcworks:lang";
   var norm = (s) => s.replace(/\s+/g, " ").trim();
-  function createI18n({ dict } = {}) {
+  function createI18n({ dict, more = {} } = {}) {
+    const BOOKS = {}, dicts = { zh: dict, ...more }, TAG = { en: "en", zh: "zh-CN" };
     const C2 = typeof window !== "undefined" && typeof window.__brcI18nCollect === "function" ? window.__brcI18nCollect : null;
-    const T2 = new Map(Object.entries(dict.t || {}));
-    const R = /* @__PURE__ */ new Map();
-    for (const [en, zh] of T2) if (!R.has(zh)) R.set(zh, en);
-    const P3 = (dict.p || []).map(([src, zh]) => {
-      const parts = src.split(/(%[NR]?\d)/);
-      let re = "^", lit = "";
-      const order = [];
-      for (const part of parts) {
-        const m = /^%([NR]?\d)$/.exec(part);
-        if (m) {
-          re += m[1][0] === "N" ? "(-?\\d[\\d,.]*)" : "([\\s\\S]*?)";
-          order.push(m[1]);
-        } else {
-          re += part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          if (part.length > lit.length) lit = part;
+    function book(l) {
+      if (BOOKS[l]) return BOOKS[l];
+      const dict2 = dicts[l];
+      const T3 = new Map(Object.entries(dict2.t || {}));
+      const R2 = /* @__PURE__ */ new Map();
+      for (const [en, zh] of T3) if (!R2.has(zh)) R2.set(zh, en);
+      const P4 = (dict2.p || []).map(([src, zh]) => {
+        const parts = src.split(/(%[NR]?\d)/);
+        let re = "^", lit = "";
+        const order = [];
+        for (const part of parts) {
+          const m = /^%([NR]?\d)$/.exec(part);
+          if (m) {
+            re += m[1][0] === "N" ? "(-?\\d[\\d,.]*)" : "([\\s\\S]*?)";
+            order.push(m[1]);
+          } else {
+            re += part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            if (part.length > lit.length) lit = part;
+          }
         }
-      }
-      return { re: new RegExp(re + "$"), zh, order, lit };
-    });
+        return { re: new RegExp(re + "$"), zh, order, lit };
+      });
+      return BOOKS[l] = { T: T3, R: R2, P: P4 };
+    }
+    let { T: T2, R, P: P3 } = book("zh");
     let lang = "en";
     const orig = /* @__PURE__ */ new WeakMap();
     const mine = /* @__PURE__ */ new WeakMap();
@@ -16554,7 +16561,7 @@ zoo`.split("\n");
     }
     function doText(node) {
       const cur = node.data;
-      if (lang === "zh") {
+      if (lang !== "en") {
         if (mine.get(node) === cur) return;
         const zh = lookup(cur);
         if (zh == null) return;
@@ -16599,7 +16606,7 @@ zoo`.split("\n");
         if (!same) {
           tplMade.delete(el2);
           tplKids.delete(el2);
-        } else if (lang === "zh") return true;
+        } else if (lang !== "en") return true;
         else {
           el2.replaceChildren(...tplKids.get(el2));
           tplMade.delete(el2);
@@ -16607,7 +16614,7 @@ zoo`.split("\n");
           return false;
         }
       }
-      if (lang !== "zh") {
+      if (lang === "en") {
         if (C2) {
           const c = sentence(el2);
           if (c) {
@@ -16651,7 +16658,7 @@ zoo`.split("\n");
         if (!el2.hasAttribute(a)) continue;
         const v = el2.getAttribute(a);
         let store2 = attrOrig.get(el2);
-        if (lang === "zh") {
+        if (lang !== "en") {
           if (store2 && store2[a] && store2[a].zh === v) continue;
           const zh = lookup(v);
           if (zh == null) continue;
@@ -16669,7 +16676,7 @@ zoo`.split("\n");
         }
       }
       if (el2.tagName === "INPUT" && (el2.type === "button" || el2.type === "submit") && el2.value) {
-        const zh = lang === "zh" ? lookup(el2.value) : back(el2.value);
+        const zh = lang !== "en" ? lookup(el2.value) : back(el2.value);
         if (zh != null) el2.value = zh;
       }
     }
@@ -16742,7 +16749,7 @@ zoo`.split("\n");
     let titleEn = document.title, lastTitle = document.title, hasZh = false;
     function title() {
       if (document.title !== lastTitle) titleEn = document.title;
-      const t = lang === "zh" ? lookup(titleEn) ?? titleEn : titleEn;
+      const t = lang !== "en" ? lookup(titleEn) ?? titleEn : titleEn;
       if (document.title !== t) document.title = t;
       lastTitle = document.title;
     }
@@ -16753,11 +16760,23 @@ zoo`.split("\n");
         b.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "\u5207\u6362\u5230\u4E2D\u6587");
         b.title = lang === "zh" ? "English" : "\u4E2D\u6587\uFF08\u7B80\u4F53\uFF09";
       }
+      for (const b of document.querySelectorAll("[data-lang-set]")) b.hidden = b.dataset.langSet === lang;
     }
     function set(next, { save: save2 = true } = {}) {
-      lang = next === "zh" ? "zh" : "en";
-      if (lang === "zh") hasZh = true;
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      next = dicts[next] ? next : "en";
+      if (lang !== "en" && next !== "en" && next !== lang) {
+        lang = "en";
+        run(() => {
+          walk(document.body);
+          title();
+        });
+      }
+      lang = next;
+      if (lang !== "en") {
+        hasZh = true;
+        ({ T: T2, R, P: P3 } = book(lang));
+      }
+      document.documentElement.lang = TAG[lang] || lang;
       document.documentElement.dataset.lang = lang;
       if (save2) {
         try {
@@ -16780,16 +16799,17 @@ zoo`.split("\n");
     function initial() {
       try {
         const q = new URLSearchParams(location.search).get("lang");
-        if (q === "zh" || q === "en") return q;
+        if (q === "en" || Object.hasOwn(dicts, q)) return q;
       } catch {
       }
       try {
         const s = localStorage.getItem(KEY);
-        if (s === "zh" || s === "en") return s;
+        if (s === "en" || Object.hasOwn(dicts, s)) return s;
       } catch {
       }
       const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-      return /^zh\b/i.test(langs[0] || "") ? "zh" : "en";
+      const own2 = String(langs[0] || "").slice(0, 3).toLowerCase().replace(/[^a-z]/g, "");
+      return Object.hasOwn(dicts, own2) ? own2 : "en";
     }
     const listeners = [];
     function start() {
@@ -16801,9 +16821,14 @@ zoo`.split("\n");
           e.preventDefault();
           set(lang === "zh" ? "en" : "zh");
         }
+        const c = e.target.closest && e.target.closest("[data-lang-set]");
+        if (c) {
+          e.preventDefault();
+          set(c.dataset.langSet);
+        }
       });
       const first = initial();
-      if (first === "zh") set("zh", { save: false });
+      if (first !== "en") set(first, { save: false });
       else {
         paintToggle();
         if (C2) run(() => walk(document.body));
@@ -16816,7 +16841,7 @@ zoo`.split("\n");
         return lang;
       },
       /** Translate a phrase for code that shows text outside the page (alerts, share sheets). */
-      t: (s) => lang === "zh" ? lookup(s) ?? s : s,
+      t: (s) => lang !== "en" ? lookup(s) ?? s : s,
       onChange: (fn) => listeners.push(fn)
     };
   }
@@ -17641,6 +17666,814 @@ zoo`.split("\n");
       ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"],
       ["Everyone in this group (%N1)", "\u8FD9\u4E2A\u7FA4\u91CC\u7684\u6240\u6709\u4EBA\uFF08%N1 \u4EBA\uFF09"],
       ["%N1 added from", "\u5DF2\u52A0\u5165 %N1 \u4EBA\uFF0C\u6765\u81EA"]
+    ]
+  };
+
+  // src/mail/es.json
+  var es_default = {
+    t: {
+      You: "T\xFA",
+      Today: "Hoy",
+      Yesterday: "Ayer",
+      "No connection to the relay right now. Try again in a moment.": "No hay conexi\xF3n con el rel\xE9 en este momento. Int\xE9ntalo de nuevo en un momento.",
+      "Too many tries. Wait a few minutes.": "Demasiados intentos. Espera unos minutos.",
+      "The relay is busy. Try again in a moment.": "El rel\xE9 est\xE1 ocupado. Int\xE9ntalo de nuevo en un momento.",
+      "This address has no mailbox here yet. Send them your link so they can open one.": "Esta direcci\xF3n todav\xEDa no tiene buz\xF3n aqu\xED. Env\xEDale tu enlace para que pueda abrir uno.",
+      "Nobody has that @name.": "Nadie tiene ese @nombre.",
+      "That isn't an address, a mailbox link or an @name.": "Eso no es una direcci\xF3n, un enlace de buz\xF3n ni un @nombre.",
+      "Files can go once they have accepted you. Send a few words first.": "Podr\xE1s enviar archivos cuando te haya aceptado. Escr\xEDbele unas palabras primero.",
+      "That file is too big. The limit is 10 MB.": "Ese archivo es demasiado grande. El l\xEDmite es de 10 MB.",
+      "That is too many people.": "Son demasiadas personas.",
+      "Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.": "Usa de 3 a 20 letras, n\xFAmeros o _ y empieza con una letra. Algunos nombres est\xE1n reservados.",
+      "This mailbox is already open on 5 devices. Remove one first.": "Este buz\xF3n ya est\xE1 abierto en 5 dispositivos. Quita uno primero.",
+      "The relay refused that.": "El rel\xE9 lo rechaz\xF3.",
+      "This file is no longer available. Files are kept for 30 days.": "Este archivo ya no est\xE1 disponible. Los archivos se guardan 30 d\xEDas.",
+      "That backup belongs to a different mailbox.": "Esa copia es de otro buz\xF3n.",
+      "That isn't a BRC Mail backup, or it is damaged.": "Eso no es una copia de BRC Mail, o est\xE1 da\xF1ada.",
+      "You're no longer in this group.": "Ya no est\xE1s en este grupo.",
+      "That device is no longer in your mailbox.": "Ese dispositivo ya no est\xE1 en tu buz\xF3n.",
+      "This device was removed from the mailbox.": "Este dispositivo se quit\xF3 del buz\xF3n.",
+      "Something went wrong. Try again.": "Algo sali\xF3 mal. Int\xE9ntalo de nuevo.",
+      "That file holds a wallet with coins, not a mailbox. BRC Mail never opens those.": "Ese archivo guarda una billetera con monedas, no un buz\xF3n. BRC Mail nunca las abre.",
+      "Light or dark": "Claro u oscuro",
+      "Mail only you and they can read.": "Correo que solo t\xFA y la otra persona pueden leer.",
+      "Letters and chats, locked on your device before they leave it. No email address, no phone number.": "Cartas y chats que se cierran con llave en tu dispositivo antes de salir. Sin correo electr\xF3nico ni n\xFAmero de tel\xE9fono.",
+      "The relay that carries your mail can't open it, and isn't told who sent it.": "El rel\xE9 que lleva tu correo no puede abrirlo, y nadie le dice qui\xE9n lo envi\xF3.",
+      "Strangers need a stamp: a few seconds of their computer's work. That makes spam expensive.": "Los desconocidos necesitan un sello: unos segundos de trabajo de su computadora. As\xED el spam sale caro.",
+      "People you accept write to you for free.": "Las personas que aceptas te escriben gratis.",
+      "Make a mailbox": "Crear un buz\xF3n",
+      "I already have one": "Ya tengo uno",
+      "This copy isn't connected to a relay, so real mail is off. Practice mode has everything, with pretend people.": "Esta copia no est\xE1 conectada a un rel\xE9, as\xED que no hay correo real. El modo de pr\xE1ctica lo tiene todo, con personas ficticias.",
+      "Try it with pretend people": "Probar con personas ficticias",
+      "Stay signed in on this device": "Mantener la sesi\xF3n en este dispositivo",
+      "Anyone who can open this browser can then read your mail.": "Cualquiera que pueda abrir este navegador podr\xE1 leer tu correo.",
+      "Locking your key with your password\u2026": "Protegiendo tu clave con tu contrase\xF1a\u2026",
+      "Asking the relay for a mailbox\u2026": "Pidiendo un buz\xF3n al rel\xE9\u2026",
+      "Making the stamp that opens it\u2026": "Haciendo el sello que lo abre\u2026",
+      "Adding this device\u2026": "Agregando este dispositivo\u2026",
+      text: "texto",
+      "Make my mailbox": "Crear mi buz\xF3n",
+      "The backup did not check out. Try again.": "La copia no pas\xF3 la comprobaci\xF3n. Int\xE9ntalo de nuevo.",
+      "This browser didn't keep the mailbox. Your backup file opens it next time.": "Este navegador no guard\xF3 el buz\xF3n. Tu archivo de copia lo abrir\xE1 la pr\xF3xima vez.",
+      "Your name": "Tu nombre",
+      "People you write to see it. You can change it later.": "Lo ven las personas a las que escribes. Puedes cambiarlo despu\xE9s.",
+      "Password (12 characters or more)": "Contrase\xF1a (12 caracteres o m\xE1s)",
+      "The same password again": "La misma contrase\xF1a otra vez",
+      "Make your mailbox": "Crea tu buz\xF3n",
+      "Your browser will save a backup file. Keep it and your password: nobody, including us, can get a lost mailbox back.": "Tu navegador guardar\xE1 un archivo de copia. Cons\xE9rvalo junto con tu contrase\xF1a: nadie, ni siquiera nosotros, puede recuperar un buz\xF3n perdido.",
+      Back: "Atr\xE1s",
+      "Open my mail": "Abrir mi correo",
+      Password: "Contrase\xF1a",
+      "Opening\u2026": "Abriendo\u2026",
+      "Welcome back": "Hola de nuevo",
+      Mailbox: "Buz\xF3n",
+      "Use a different mailbox": "Usar otro buz\xF3n",
+      "Paper code": "C\xF3digo en papel",
+      "That is an unlocked key. BRC Mail opens only a mailbox backup made by BRC Post or BRC Mail.": "Esa clave no tiene contrase\xF1a. BRC Mail solo abre copias de buz\xF3n hechas por BRC Post o BRC Mail.",
+      "Open your mailbox": "Abre tu buz\xF3n",
+      "Choose the backup file you saved (brc-mailbox-key-\u2026.json). It works for mailboxes made in BRC Post too.": "Elige el archivo de copia que guardaste (brc-mailbox-key-\u2026.json). Tambi\xE9n sirve para buzones creados en BRC Post.",
+      "Choose the backup file": "Elegir el archivo de copia",
+      Continue: "Continuar",
+      "Make a new mailbox": "Crear un buz\xF3n nuevo",
+      "This browser is blocking storage, so mail can't be kept here. Private windows often do that.": "Este navegador bloquea el almacenamiento, as\xED que el correo no se puede guardar aqu\xED. Suele pasar en ventanas privadas.",
+      "Setting up practice mode": "Preparando el modo de pr\xE1ctica",
+      "Making real keys and real stamps for a few pretend people. Nothing leaves this page.": "Haciendo claves y sellos reales para unas personas ficticias. Nada sale de esta p\xE1gina.",
+      "That didn't work": "Eso no funcion\xF3",
+      "Your mail moved to another tab": "Tu correo pas\xF3 a otra pesta\xF1a",
+      "Use it here instead": "Usarlo aqu\xED",
+      "Already open in another tab": "Ya est\xE1 abierto en otra pesta\xF1a",
+      "Your mail can be open in one tab at a time.": "Tu correo solo puede estar abierto en una pesta\xF1a a la vez.",
+      Inbox: "Recibidos",
+      Chats: "Chats",
+      Letters: "Cartas",
+      Requests: "Solicitudes",
+      Starred: "Destacados",
+      "Sent letters": "Cartas enviadas",
+      Drafts: "Borradores",
+      Reminders: "Recordatorios",
+      Archive: "Archivo",
+      Bin: "Papelera",
+      People: "Personas",
+      Write: "Escribir",
+      Settings: "Ajustes",
+      "Practice mode": "Modo de pr\xE1ctica",
+      Connected: "Conectado",
+      "Connecting\u2026": "Conectando\u2026",
+      More: "M\xE1s",
+      "Not sent": "No enviado",
+      "Making a stamp": "Haciendo un sello",
+      "Waiting to go": "Por enviar",
+      Read: "Le\xEDdo",
+      Delivered: "Entregado",
+      Sent: "Enviado",
+      "Message taken back": "Mensaje retirado",
+      "Asks for BRC": "Pide BRC",
+      "Introduces someone": "Presenta a alguien",
+      Photo: "Foto",
+      "Voice message": "Mensaje de voz",
+      "A file": "Un archivo",
+      me: "yo",
+      "typing\u2026": "escribiendo\u2026",
+      Draft: "Borrador",
+      "Invites you to a group": "Te invita a un grupo",
+      Checked: "Comprobado",
+      "Waiting for their first answer": "Esperando su primera respuesta",
+      "All quiet": "Todo tranquilo",
+      "New letters and chats arrive here. Share your link so people can write to you.": "Aqu\xED llegan las cartas y los chats nuevos. Comparte tu enlace para que puedan escribirte.",
+      "Show my link": "Mostrar mi enlace",
+      "No chats yet": "Todav\xEDa no hay chats",
+      "Start one with someone you know.": "Empieza uno con alguien que conozcas.",
+      "New chat": "Nuevo chat",
+      "No letters yet": "Todav\xEDa no hay cartas",
+      "Letters are for longer things, with a subject and several people.": "Las cartas son para cosas m\xE1s largas, con asunto y varias personas.",
+      "Write a letter": "Escribir una carta",
+      "No requests": "No hay solicitudes",
+      "When someone new writes, their first message waits here until you decide.": "Cuando te escribe alguien nuevo, su primer mensaje espera aqu\xED hasta que decidas.",
+      "Nothing starred": "Nada destacado",
+      "Star a message to find it again here.": "Destaca un mensaje para encontrarlo aqu\xED.",
+      "Nothing sent yet": "Todav\xEDa no has enviado nada",
+      "No drafts": "No hay borradores",
+      "Letters you start are kept here until you send them.": "Las cartas que empiezas se guardan aqu\xED hasta que las env\xEDes.",
+      "No reminders": "No hay recordatorios",
+      "Choose \u201CRemind me later\u201D on a conversation and it comes back to the top at that time.": "Elige \u201CRecord\xE1rmelo despu\xE9s\u201D en una conversaci\xF3n y volver\xE1 arriba a esa hora.",
+      "Archive is empty": "El archivo est\xE1 vac\xEDo",
+      "Archived conversations come back by themselves when someone writes.": "Las conversaciones archivadas vuelven solas cuando alguien escribe.",
+      "The bin is empty": "La papelera est\xE1 vac\xEDa",
+      "Things stay here for 30 days.": "Las cosas se quedan aqu\xED 30 d\xEDas.",
+      "Nothing with this label": "Nada con esta etiqueta",
+      "No people yet": "Todav\xEDa no hay personas",
+      "Add someone by their @name, address or mailbox link, or send them yours.": "Agrega a alguien con su @nombre, direcci\xF3n o enlace de buz\xF3n, o env\xEDale el tuyo.",
+      "Add someone": "Agregar a alguien",
+      "Nothing found": "No se encontr\xF3 nada",
+      "You can also use from:maya, has:file, has:link, before:2026-12-01 or in:trip.": "Tambi\xE9n puedes usar from:maya, has:file, has:link, before:2026-12-01 o in:trip.",
+      Messages: "Mensajes",
+      Blocked: "Bloqueado",
+      "Nobody yet": "Nadie todav\xEDa",
+      "Search everything": "Buscar en todo",
+      Search: "Buscar",
+      "Empty the bin?": "\xBFVaciar la papelera?",
+      "Everything in it is removed from this device for good.": "Todo lo que hay en ella se borra de este dispositivo para siempre.",
+      "Empty the bin": "Vaciar la papelera",
+      Empty: "Vaciar",
+      "Mark all as read": "Marcar todo como le\xEDdo",
+      "Remove everything here": "Quitar todo lo de aqu\xED",
+      "Practice mode: pretend people, real encryption. Nothing leaves this page and nothing is kept.": "Modo de pr\xE1ctica: personas ficticias, cifrado real. Nada sale de esta p\xE1gina y nada se guarda.",
+      "This device couldn't save your mail. Free some space, then reload. New mail stays on the relay until then.": "Este dispositivo no pudo guardar tu correo. Libera espacio y vuelve a cargar. El correo nuevo se queda en el rel\xE9 hasta entonces.",
+      "This device was removed from your mailbox. What is here stays readable, but nothing new arrives.": "Este dispositivo se quit\xF3 de tu buz\xF3n. Lo que hay aqu\xED se puede leer, pero no llega nada nuevo.",
+      "The relay no longer has this mailbox. It may have been deleted from another device.": "El rel\xE9 ya no tiene este buz\xF3n. Puede que se haya borrado desde otro dispositivo.",
+      "A new device opened your mailbox.": "Un dispositivo nuevo abri\xF3 tu buz\xF3n.",
+      "If this wasn't you, remove it now and make a new mailbox: someone has your key file and password.": "Si no fuiste t\xFA, qu\xEDtalo ahora y crea un buz\xF3n nuevo: alguien tiene tu archivo de clave y tu contrase\xF1a.",
+      "It's me: send it my mail": "Soy yo: env\xEDale mi correo",
+      "Your mail is on its way to that device.": "Tu correo va en camino a ese dispositivo.",
+      "It's me": "Soy yo",
+      "Remove it": "Quitarlo",
+      "Removed.": "Quitado.",
+      "This device is new here. Open BRC Mail on your other device and choose \u201Csend it my mail\u201D to bring your messages over.": "Este dispositivo es nuevo aqu\xED. Abre BRC Mail en tu otro dispositivo y elige \u201Cenv\xEDale mi correo\u201D para traer tus mensajes.",
+      "Not needed": "No hace falta",
+      "Remove everything on this device?": "\xBFQuitar todo de este dispositivo?",
+      "Messages and files kept on this device are removed. Other devices are not touched.": "Se quitan los mensajes y archivos guardados en este dispositivo. Los dem\xE1s no se tocan.",
+      Remove: "Quitar",
+      "Pick something to read": "Elige algo para leer",
+      "Or press C to write.": "O pulsa C para escribir.",
+      "Newest message": "Mensaje m\xE1s reciente",
+      "is typing\u2026": "est\xE1 escribiendo\u2026",
+      "You're not in this group any more": "Ya no est\xE1s en este grupo",
+      "New to you": "Persona nueva para ti",
+      "Six words checked": "Seis palabras comprobadas",
+      "Locked for the two of you": "Cerrado con llave para ustedes dos",
+      "Back to inbox": "Volver a Recibidos",
+      "Take out of the bin": "Sacar de la papelera",
+      "Move to bin": "Mover a la papelera",
+      "Search this chat": "Buscar en este chat",
+      Archived: "Archivado",
+      Undo: "Deshacer",
+      "Moved to the bin": "Movido a la papelera",
+      "It comes back to your inbox then.": "Volver\xE1 a Recibidos entonces.",
+      "Remind me later": "Record\xE1rmelo despu\xE9s",
+      "The conversation leaves your inbox and comes back at the top at this time.": "La conversaci\xF3n sale de Recibidos y vuelve arriba a esta hora.",
+      "Remind me then": "Record\xE1rmelo entonces",
+      Off: "No",
+      "Disappearing messages": "Mensajes que desaparecen",
+      "New messages in this chat are removed from everyone's device this long after they are read, and from yours this long after you send them. Someone can still take a photo of the screen.": "Los mensajes nuevos de este chat se borran del dispositivo de cada persona cuando pasa este tiempo desde que los lee, y del tuyo cuando pasa desde que los env\xEDas. Aun as\xED, alguien puede tomar una foto de la pantalla.",
+      "New label": "Etiqueta nueva",
+      Labels: "Etiquetas",
+      Add: "Agregar",
+      Done: "Listo",
+      "Leave this group?": "\xBFSalir de este grupo?",
+      "You stop getting its messages. What is already here stays.": "Dejar\xE1s de recibir sus mensajes. Lo que ya est\xE1 aqu\xED se queda.",
+      Leave: "Salir",
+      "Delete this for good?": "\xBFBorrar esto para siempre?",
+      "It is removed from this device. The others keep their copies.": "Se borra de este dispositivo. Los dem\xE1s conservan sus copias.",
+      Delete: "Borrar",
+      "About this person": "Sobre esta persona",
+      "About this group": "Sobre este grupo",
+      Unpin: "Dejar de fijar",
+      "Pin to the top": "Fijar arriba",
+      Unmute: "Activar avisos",
+      Mute: "Silenciar",
+      "Mark as unread": "Marcar como no le\xEDdo",
+      "Back to inbox now": "Volver a Recibidos ahora",
+      "Save as a text file": "Guardar como archivo de texto",
+      "Delete for good": "Borrar para siempre",
+      "Leave the group": "Salir del grupo",
+      Block: "Bloquear",
+      "Block this person?": "\xBFBloquear a esta persona?",
+      "Their messages stop arriving. They aren't told, though they may notice. Everyone else can keep writing to you as before.": "Sus mensajes dejan de llegar. No se le avisa, aunque puede notarlo. Los dem\xE1s pueden seguir escribi\xE9ndote como antes.",
+      "Careful: this address imitates an official BRC Works address.": "Cuidado: esta direcci\xF3n imita una direcci\xF3n oficial de BRC Works.",
+      "{0} isn't in your people yet. The name is what they call themselves.": "{0} todav\xEDa no est\xE1 entre tus personas. El nombre es el que usa para s\xED.",
+      "You already know someone with this name. This is a different mailbox.": "Ya conoces a alguien con este nombre. Este es otro buz\xF3n.",
+      "They paid a stamp to reach you.": "Pag\xF3 un sello para llegar a ti.",
+      Accept: "Aceptar",
+      "They can't tell whether you have read this.": "No puede saber si has le\xEDdo esto.",
+      "{0} invites you to this group. Everyone in it can write to you there for free.": "{0} te invita a este grupo. Todos los que est\xE1n en \xE9l pueden escribirte ah\xED gratis.",
+      Join: "Unirme",
+      "No thanks": "No, gracias",
+      "The person who made this group has left, so nobody can add or remove people now.": "La persona que cre\xF3 este grupo sali\xF3, as\xED que ya nadie puede agregar ni quitar personas.",
+      "Older match": "Resultado anterior",
+      "Close search": "Cerrar la b\xFAsqueda",
+      "set messages to disappear after": "hizo que los mensajes desaparezcan despu\xE9s de",
+      "turned disappearing messages off": "desactiv\xF3 los mensajes que desaparecen",
+      "made the group": "cre\xF3 el grupo",
+      joined: "se uni\xF3",
+      left: "sali\xF3",
+      "named the group": "llam\xF3 al grupo",
+      invited: "invit\xF3 a",
+      removed: "quit\xF3 a",
+      "You were removed from the group": "Te quitaron del grupo",
+      "Show earlier messages": "Mostrar mensajes anteriores",
+      "Only you and {0} can read this chat.": "Solo t\xFA y {0} pueden leer este chat.",
+      "Take this message back?": "\xBFRetirar este mensaje?",
+      "It disappears for everyone. Someone may already have read or copied it.": "Desaparece para todos. Puede que alguien ya lo haya le\xEDdo o copiado.",
+      "Take it back": "Retirarlo",
+      Reply: "Responder",
+      "Copy text": "Copiar texto",
+      Forward: "Reenviar",
+      "Remove the star": "Quitar de destacados",
+      Star: "Destacar",
+      Edit: "Editar",
+      "Who has seen it": "Qui\xE9n lo ha visto",
+      "Take back for everyone": "Retirar para todos",
+      "Delete here only": "Borrar solo aqu\xED",
+      "Only takes mail from people they know": "Solo recibe correo de personas que conoce",
+      "Has no mailbox here": "No tiene buz\xF3n aqu\xED",
+      "Files not accepted yet": "Todav\xEDa no acepta archivos",
+      "File too big": "Archivo demasiado grande",
+      "Hidden copy": "Copia oculta",
+      "Loading\u2026": "Cargando\u2026",
+      Save: "Guardar",
+      Close: "Cerrar",
+      "You asked for": "Pediste",
+      "Asks you for": "Te pide",
+      "BRC Mail never sends coins. Pay from your own wallet, and only if you expected this.": "BRC Mail nunca env\xEDa monedas. Paga desde tu propia billetera, y solo si esperabas esto.",
+      "Copy address": "Copiar direcci\xF3n",
+      "Copy amount": "Copiar cantidad",
+      "Write to them": "Escribirle",
+      "A file came with this. Files from people you haven't accepted aren't opened.": "Esto tra\xEDa un archivo. No se abren archivos de personas que no has aceptado.",
+      "You took this message back": "Retiraste este mensaje",
+      "This message was taken back": "Este mensaje se retir\xF3",
+      "An earlier message": "Un mensaje anterior",
+      "Never send anyone a key, password or recovery words.": "Nunca env\xEDes a nadie una clave, contrase\xF1a o palabras de recuperaci\xF3n.",
+      Cancel: "Cancelar",
+      edited: "editado",
+      "Try again": "Intentar de nuevo",
+      React: "Reaccionar",
+      "You blocked this person.": "Bloqueaste a esta persona.",
+      Unblock: "Desbloquear",
+      Message: "Mensaje",
+      Send: "Enviar",
+      "Record a voice message": "Grabar un mensaje de voz",
+      "Send later": "Enviar despu\xE9s",
+      "Photos and files": "Fotos y archivos",
+      "Ask a question": "Hacer una pregunta",
+      "Ask for BRC": "Pedir BRC",
+      "Introduce someone": "Presentar a alguien",
+      "Write the message first.": "Escribe el mensaje primero.",
+      Emoji: "Emoji",
+      Editing: "Editando",
+      "This looks like a secret key": "Esto parece una clave secreta",
+      "Your message seems to contain a private key or recovery words. Anyone who has them can take the coins, and nobody honest ever asks for them. It was not sent.": "Tu mensaje parece contener una clave privada o palabras de recuperaci\xF3n. Quien las tenga puede llevarse las monedas, y nadie honesto las pide jam\xE1s. No se envi\xF3.",
+      OK: "Entendido",
+      "It goes when its time comes, while BRC Mail is open.": "Saldr\xE1 a su hora, mientras BRC Mail est\xE9 abierto.",
+      "This photo couldn't be cleaned, so details such as the place it was taken may still be in it.": "No se pudo limpiar esta foto, as\xED que puede conservar datos como el lugar donde se tom\xF3.",
+      "Up to 10 files at a time.": "Hasta 10 archivos a la vez.",
+      "The microphone isn't allowed. You can change that in your browser's site settings.": "El micr\xF3fono no est\xE1 permitido. Puedes cambiarlo en los ajustes del sitio de tu navegador.",
+      "Answer 1": "Respuesta 1",
+      "Answer 2": "Respuesta 2",
+      "Answer 3": "Respuesta 3",
+      "Answer 4": "Respuesta 4",
+      "Answer 5": "Respuesta 5",
+      Question: "Pregunta",
+      "Answers to choose from": "Respuestas para elegir",
+      "Write a question and at least two answers.": "Escribe una pregunta y al menos dos respuestas.",
+      "They get your coin address and the amount, and pay from their own wallet. BRC Mail never touches coins.": "Recibe tu direcci\xF3n de monedas y la cantidad, y paga desde su propia billetera. BRC Mail nunca toca monedas.",
+      "Amount in BRC": "Cantidad en BRC",
+      "Your coin address": "Tu direcci\xF3n de monedas",
+      "Use your wallet's address, not this mailbox's.": "Usa la direcci\xF3n de tu billetera, no la de este buz\xF3n.",
+      "What it is for": "Para qu\xE9 es",
+      "That amount doesn't look right.": "Esa cantidad no parece correcta.",
+      "A coin address has 64 letters and numbers.": "Una direcci\xF3n de monedas tiene 64 letras y n\xFAmeros.",
+      "64 letters and numbers": "64 letras y n\xFAmeros",
+      "That is this mailbox's address, which isn't for coins. Use your wallet's address.": "Esa es la direcci\xF3n de este buz\xF3n, que no es para monedas. Usa la de tu billetera.",
+      "It waits on this device and goes when the time comes, as long as BRC Mail is open. If it isn't, it goes the next time you open it.": "Espera en este dispositivo y sale a su hora, siempre que BRC Mail est\xE9 abierto. Si no lo est\xE1, sale la pr\xF3xima vez que lo abras.",
+      "Send at this time": "Enviar a esta hora",
+      When: "Cu\xE1ndo",
+      "Pick a time that is still to come.": "Elige una hora que a\xFAn no haya pasado.",
+      "This evening, 6 pm": "Esta tarde, a las 6",
+      "Tomorrow morning, 8 am": "Ma\xF1ana, a las 8 de la ma\xF1ana",
+      to: "para",
+      "This letter was taken back.": "Esta carta se retir\xF3.",
+      "Stop and edit": "Detener y editar",
+      "Reply to all": "Responder a todos",
+      "Too late: it has already gone.": "Demasiado tarde: ya sali\xF3.",
+      "Forward to": "Reenviar a",
+      "Nobody found.": "No se encontr\xF3 a nadie.",
+      "Name, @name, address or link": "Nombre, @nombre, direcci\xF3n o enlace",
+      "That is your own mailbox.": "Ese es tu propio buz\xF3n.",
+      "Needs a stamp: you haven't written to each other yet": "Necesita un sello: todav\xEDa no se han escrito",
+      "Needs 1 stamp: a few seconds of work.": "Necesita 1 sello: unos segundos de trabajo.",
+      To: "Para",
+      Copy: "Copia",
+      Hidden: "Oculta",
+      "Add copies": "Agregar copias",
+      Subject: "Asunto",
+      Letter: "Carta",
+      "Write your letter": "Escribe tu carta",
+      "Who is it for?": "\xBFPara qui\xE9n es?",
+      "The letter is empty.": "La carta est\xE1 vac\xEDa.",
+      "Send without a file?": "\xBFEnviar sin archivo?",
+      "Your letter mentions an attachment, but nothing is attached.": "Tu carta menciona un adjunto, pero no hay nada adjunto.",
+      "Send it anyway": "Enviarla de todos modos",
+      "Letter sent": "Carta enviada",
+      "Throw this letter away?": "\xBFTirar esta carta?",
+      "The draft is deleted.": "El borrador se borra.",
+      "Throw away": "Tirar",
+      "New letter": "Nueva carta",
+      "Add files": "Agregar archivos",
+      Bold: "Negrita",
+      Italic: "Cursiva",
+      "New group": "Nuevo grupo",
+      "Invite someone": "Invitar a alguien",
+      "@name, address or mailbox link": "@nombre, direcci\xF3n o enlace de buz\xF3n",
+      Who: "Qui\xE9n",
+      "Or send them a sealed letter with BRC Post.": "O env\xEDale una carta sellada con BRC Post.",
+      Start: "Empezar",
+      Find: "Buscar",
+      "Your first message carries a stamp. It takes a few seconds to make.": "Tu primer mensaje lleva un sello. Hacerlo toma unos segundos.",
+      "Groups are made from people who have accepted you. Add someone first.": "Los grupos se hacen con personas que te han aceptado. Agrega a alguien primero.",
+      "Name of the group": "Nombre del grupo",
+      "Who is in it (up to 25)": "Qui\xE9n est\xE1 en \xE9l (hasta 25)",
+      "Make the group": "Crear el grupo",
+      "Choose at least one person.": "Elige al menos a una persona.",
+      Group: "Grupo",
+      "QR code": "C\xF3digo QR",
+      "Your mailbox": "Tu buz\xF3n",
+      "Who is in this letter": "Qui\xE9n est\xE1 en esta carta",
+      "Write to me privately on BRC Mail:": "Escr\xEDbeme en privado por BRC Mail:",
+      "Give up this name?": "\xBFRenunciar a este nombre?",
+      "Someone else can then take it, and people who type it would reach them.": "Otra persona podr\xE1 tomarlo, y quienes lo escriban llegar\xE1n a ella.",
+      "Give it up": "Renunciar",
+      "Let people write to you": "Deja que te escriban",
+      "Send this link to anyone. It opens a mailbox for them if they need one, and starts a chat with you.": "Env\xEDa este enlace a quien quieras. Le abre un buz\xF3n si lo necesita y empieza un chat contigo.",
+      "Copy link": "Copiar enlace",
+      Share: "Compartir",
+      "Your @name": "Tu @nombre",
+      "People can find you as {0}.": "Te pueden encontrar como {0}.",
+      "Your six words": "Tus seis palabras",
+      "Read them to someone on the phone. If they see the same six words for you, nobody is in the middle.": "L\xE9eselas a alguien por tel\xE9fono. Si ve las mismas seis palabras para ti, no hay nadie en medio.",
+      "Take it": "Tomarlo",
+      "Easier to say than an address. Optional, public, and first come first served.": "M\xE1s f\xE1cil de decir que una direcci\xF3n. Opcional, p\xFAblico y para quien llegue primero.",
+      "It's yours.": "Es tuyo.",
+      Name: "Nombre",
+      "What you call them": "C\xF3mo le dices t\xFA",
+      Saved: "Guardado",
+      "Remove this person?": "\xBFQuitar a esta persona?",
+      "Your chat is deleted from this device and they need a new stamp to write to you.": "Tu chat se borra de este dispositivo y necesitar\xE1 un sello nuevo para escribirte.",
+      "Calls themselves": "Se hace llamar",
+      Chat: "Chat",
+      "Only you see this.": "Solo t\xFA ves esto.",
+      "Check it's really them": "Comprueba que es esa persona",
+      "Call or meet them. They open \u201CYour mailbox\u201D and read you their six words. They should be:": "Ll\xE1mala o v\xE9anse. Que abra \u201CTu buz\xF3n\u201D y te lea sus seis palabras. Deben ser:",
+      "They match": "Coinciden",
+      "This chat": "Este chat",
+      "No notifications from this chat.": "Sin notificaciones de este chat.",
+      Files: "Archivos",
+      "Groups you share": "Grupos en com\xFAn",
+      "Remove and delete chat": "Quitar y borrar el chat",
+      "Invite to the group": "Invitar al grupo",
+      "Everyone you know is already in it.": "Todas las personas que conoces ya est\xE1n.",
+      "Remove them from the group?": "\xBFQuitar a esta persona del grupo?",
+      "They stop getting new messages. They keep the ones they have.": "Deja de recibir mensajes nuevos. Conserva los que tiene.",
+      "Made the group": "Cre\xF3 el grupo",
+      Invited: "Invitaci\xF3n enviada",
+      "Remove from the group": "Quitar del grupo",
+      "No notifications from this group.": "Sin notificaciones de este grupo.",
+      "Each message is locked separately for each person. Only the person who made the group can change who is in it.": "Cada mensaje se cierra por separado para cada persona. Solo quien cre\xF3 el grupo puede cambiar qui\xE9n est\xE1 en \xE9l.",
+      "A light stamp": "Un sello ligero",
+      "A few seconds of their computer's work. Right for most people.": "Unos segundos de trabajo de su computadora. Bien para casi todos.",
+      "A standard stamp": "Un sello normal",
+      "Four times as much work. Good if you get unwanted mail.": "Cuatro veces m\xE1s trabajo. Bueno si recibes correo no deseado.",
+      "A strong stamp": "Un sello fuerte",
+      "Minutes of work. Only people who really mean it.": "Minutos de trabajo. Solo para quien de verdad lo quiera.",
+      "Nobody new": "Nadie nuevo",
+      "Only people you know can write.": "Solo pueden escribir las personas que conoces.",
+      "People see it with your next message.": "Lo ver\xE1n con tu pr\xF3ximo mensaje.",
+      Signature: "Firma",
+      "Remove that device?": "\xBFQuitar ese dispositivo?",
+      "It gets no more mail. What it already has stays on it.": "No recibe m\xE1s correo. Lo que ya tiene se queda en \xE9l.",
+      "Saved. Photos and files are not in it.": "Guardado. No incluye fotos ni archivos.",
+      "This browser doesn't have it. Use the file you saved when you made the mailbox.": "Este navegador no lo tiene. Usa el archivo que guardaste al crear el buz\xF3n.",
+      "Your link, @name and six words": "Tu enlace, @nombre y seis palabras",
+      "People you write to see it.": "Lo ven las personas a las que escribes.",
+      "What a stranger needs to reach you": "Qu\xE9 necesita un desconocido para llegar a ti",
+      "Reading and typing": "Leer y escribir",
+      "Tell people when I've read their message": "Avisar cuando he le\xEDdo un mensaje",
+      "Show when I'm typing": "Mostrar cuando estoy escribiendo",
+      "Time to undo a sent letter": "Tiempo para deshacer una carta enviada",
+      None: "Nada",
+      "5 seconds": "5 segundos",
+      "10 seconds": "10 segundos",
+      "30 seconds": "30 segundos",
+      Notifications: "Notificaciones",
+      "Tell me about new mail": "Avisarme del correo nuevo",
+      "Shows a name, never the text. On a phone, add BRC Mail to the home screen first.": "Muestra un nombre, nunca el texto. En un tel\xE9fono, agrega primero BRC Mail a la pantalla de inicio.",
+      "Play a soft sound": "Hacer un sonido suave",
+      Look: "Aspecto",
+      "Same as this device": "Igual que este dispositivo",
+      Light: "Claro",
+      Dark: "Oscuro",
+      Language: "Idioma",
+      "This device": "Este dispositivo",
+      "Lock by itself when I'm away": "Bloquearse solo cuando no estoy",
+      Never: "Nunca",
+      "After 5 minutes": "Despu\xE9s de 5 minutos",
+      "After 30 minutes": "Despu\xE9s de 30 minutos",
+      "After 2 hours": "Despu\xE9s de 2 horas",
+      "Lock now": "Bloquear ahora",
+      "Your devices": "Tus dispositivos",
+      "Another device": "Otro dispositivo",
+      "To add one, open BRC Mail there and choose \u201CI already have one\u201D with your backup file and password. Up to 5 devices.": "Para agregar uno, abre BRC Mail en \xE9l y elige \u201CYa tengo uno\u201D con tu archivo de copia y tu contrase\xF1a. Hasta 5 dispositivos.",
+      Backup: "Copia de seguridad",
+      "Two things to keep: the mailbox key file, and a copy of your mail. The copy opens only with this mailbox.": "Dos cosas que conservar: el archivo de clave del buz\xF3n y una copia de tu correo. La copia solo se abre con este buz\xF3n.",
+      "Save key file": "Guardar archivo de clave",
+      "Save my mail": "Guardar mi correo",
+      "Bring mail back": "Recuperar correo",
+      "Good to know": "Conviene saber",
+      "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom.": "El rel\xE9 ve para qu\xE9 buz\xF3n es un mensaje, cu\xE1ndo y m\xE1s o menos qu\xE9 tama\xF1o tiene. No puede leerlo, y nadie le dice qui\xE9n lo envi\xF3. Como cualquier sitio web, ve la direcci\xF3n de internet desde la que te conectas, y con eso podr\xEDa adivinar qui\xE9n le escribe a qui\xE9n.",
+      "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it.": "Si pierdes el archivo de clave o la contrase\xF1a, tu buz\xF3n se pierde para siempre. Nadie puede restablecerlo.",
+      "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose.": "Esta es una versi\xF3n de prueba. Ning\xFAn experto externo en seguridad la ha revisado, as\xED que no le conf\xEDes nada que sea peligroso perder.",
+      "Leave practice mode": "Salir del modo de pr\xE1ctica",
+      "Delete this mailbox": "Borrar este buz\xF3n",
+      "Type DELETE": "Escribe DELETE",
+      "Delete this mailbox?": "\xBFBorrar este buz\xF3n?",
+      "This can't be undone. Type DELETE to go on.": "Esto no se puede deshacer. Escribe DELETE para continuar.",
+      "Keep it": "Conservarlo",
+      "Keyboard shortcuts": "Atajos de teclado",
+      "Next, previous": "Siguiente, anterior",
+      "Send a letter": "Enviar una carta",
+      "This list": "Esta lista",
+      "On an iPhone, first add BRC Mail to the home screen: Share, then Add to Home Screen.": "En un iPhone, agrega primero BRC Mail a la pantalla de inicio: Compartir y luego Agregar a inicio.",
+      "Notifications are blocked for this page in your browser's settings.": "Las notificaciones de esta p\xE1gina est\xE1n bloqueadas en los ajustes de tu navegador.",
+      "A message request": "Una solicitud de mensaje",
+      "New message": "Mensaje nuevo",
+      "Write to this mailbox?": "\xBFEscribir a este buz\xF3n?",
+      Copied: "Copiado",
+      "(no subject)": "(sin asunto)",
+      "1 hour": "1 hora",
+      "1 day": "1 d\xEDa",
+      "1 week": "1 semana",
+      "30 days": "30 d\xEDas",
+      "1 message brought back.": "Se recuper\xF3 1 mensaje.",
+      "The two passwords do not match.": "Las dos contrase\xF1as no coinciden.",
+      "Use at least 12 characters.": "Usa al menos 12 caracteres.",
+      "That password is too repetitive. Use a mix of words or characters.": "Esa contrase\xF1a es demasiado repetitiva. Mezcla palabras o caracteres.",
+      "Wrong password, or the backup has been changed or damaged.": "Contrase\xF1a incorrecta, o la copia se cambi\xF3 o se da\xF1\xF3.",
+      "Nothing to read yet.": "Todav\xEDa no hay nada que leer.",
+      List: "Lista",
+      Sections: "Secciones",
+      Mail: "Correo",
+      "Earlier text": "Texto anterior",
+      "Already open on 5 devices": "Ya est\xE1 abierto en 5 dispositivos",
+      "Sign out all of them and use only this one? Mail kept on them stays there, but they get nothing new.": "\xBFCerrar sesi\xF3n en todos y usar solo este? El correo guardado en ellos se queda ah\xED, pero no reciben nada nuevo.",
+      "Use only this one": "Usar solo este",
+      "This device couldn't save your mail, so nothing was sent.": "Este dispositivo no pudo guardar tu correo, as\xED que no se envi\xF3 nada.",
+      "Their mailbox looks out of date on the relay": "Su buz\xF3n parece desactualizado en el rel\xE9",
+      "Someone else you know has the same name. Look at their six words if you aren't sure who this is.": "Otra persona que conoces tiene el mismo nombre. Mira sus seis palabras si no sabes con certeza qui\xE9n es.",
+      "now goes by": "ahora se llama",
+      "Clear waiting files": "Borrar archivos en espera",
+      "Clear waiting files?": "\xBFBorrar los archivos en espera?",
+      "Files you haven't opened yet are lost. Ones you have opened stay on this device.": "Se pierden los archivos que a\xFAn no has abierto. Los que ya abriste se quedan en este dispositivo.",
+      "Cleared.": "Borrados.",
+      "It gets no more mail, friends stop hearing from it, and what it already has stays on it. If it was lost or stolen, make a new mailbox instead: it also holds your key.": "No recibe m\xE1s correo, tus amigos dejan de recibir cosas de \xE9l, y lo que ya tiene se queda en \xE9l. Si se perdi\xF3 o lo robaron, mejor crea un buz\xF3n nuevo: tambi\xE9n guarda tu clave.",
+      "Some mail didn't reach this device: too much was waiting, or it was away for over a month. Look on your other devices.": "Parte del correo no lleg\xF3 a este dispositivo: hab\xEDa demasiado en espera o estuvo m\xE1s de un mes sin conectarse. Mira en tus otros dispositivos.",
+      "Early version: no outside security expert has checked it yet. Don't use it for anything dangerous to lose.": "Versi\xF3n inicial: ning\xFAn experto externo en seguridad la ha revisado todav\xEDa. No la uses para nada que sea peligroso perder.",
+      Show: "Mostrar",
+      Hide: "Ocultar",
+      "Save this password. Nobody can reset it, not even us. If your password manager offers to save it, say yes.": "Guarda esta contrase\xF1a. Nadie puede restablecerla, ni siquiera nosotros. Si tu gestor de contrase\xF1as ofrece guardarla, acepta.",
+      "Your password": "Tu contrase\xF1a",
+      "Is your password saved?": "\xBFGuardaste tu contrase\xF1a?",
+      "Your mailbox is made and its backup file is in your downloads. Opening it on another day needs this password.": "Tu buz\xF3n est\xE1 listo y su archivo de copia est\xE1 en tus descargas. Para abrirlo otro d\xEDa hace falta esta contrase\xF1a.",
+      "Check that it is in your password manager under brc-post.github.io, or write it down.": "Comprueba que est\xE1 en tu gestor de contrase\xF1as como brc-post.github.io, o an\xF3tala.",
+      "It's saved: open my mail": "Est\xE1 guardada: abrir mi correo",
+      "Opening your mailbox": "Abriendo tu buz\xF3n",
+      "Type the word DELETE first.": "Escribe primero la palabra DELETE.",
+      "Deleting\u2026": "Borrando\u2026",
+      "Your mailbox was deleted from the relay and this device.": "Tu buz\xF3n se borr\xF3 del rel\xE9 y de este dispositivo.",
+      "Paste or type the paper code instead": "Mejor pegar o escribir el c\xF3digo en papel",
+      "Looking for the code\u2026": "Buscando el c\xF3digo\u2026",
+      "There is no square code in that photo. On your computer, open Settings, choose Add your phone, and photograph the code it shows.": "No hay ning\xFAn c\xF3digo cuadrado en esa foto. En tu computadora, abre Ajustes, elige Agregar tu tel\xE9fono y fotograf\xEDa el c\xF3digo que aparece.",
+      "Take a photo of the code on your computer": "Tomar una foto del c\xF3digo en tu computadora",
+      "On a phone? Open BRC Mail on your computer, then Settings, then Add your phone. Point your phone's camera at the code.": "\xBFEst\xE1s en un tel\xE9fono? Abre BRC Mail en tu computadora, luego Ajustes y Agregar tu tel\xE9fono. Apunta la c\xE1mara al c\xF3digo.",
+      "Add your phone": "Agregar tu tel\xE9fono",
+      "Point your phone's camera at a code here, then type your password on the phone. No file to move.": "Apunta la c\xE1mara de tu tel\xE9fono a un c\xF3digo que aparece aqu\xED y escribe tu contrase\xF1a en el tel\xE9fono. No hay que mover ning\xFAn archivo.",
+      "Show the code": "Mostrar el c\xF3digo",
+      "Open the camera on your phone and point it at this code.": "Abre la c\xE1mara de tu tel\xE9fono y ap\xFAntala a este c\xF3digo.",
+      "Tap the link that appears.": "Toca el enlace que aparece.",
+      "Type your mailbox password on the phone.": "Escribe la contrase\xF1a de tu buz\xF3n en el tel\xE9fono.",
+      "The code holds your mailbox, still locked with your password. Even so, don't show it to anyone or post a picture of it.": "El c\xF3digo contiene tu buz\xF3n, todav\xEDa cerrado con tu contrase\xF1a. Aun as\xED, no se lo muestres a nadie ni publiques una foto.",
+      "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either.": "Quita tu buz\xF3n y el correo en espera del rel\xE9, y todo el correo de este dispositivo. Nadie m\xE1s puede tomar tu @nombre durante 90 d\xEDas, y tampoco un buz\xF3n nuevo tuyo.",
+      "That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.": "Ese nombre est\xE1 ocupado, se dej\xF3 hace menos de 90 d\xEDas o se parece demasiado a otro que est\xE1 ocupado.",
+      "This isn't the mailbox you know": "Este no es el buz\xF3n que conoces",
+      "now leads to a different mailbox than the one you know as": "ahora lleva a un buz\xF3n distinto del que conoces como",
+      "Write anyway": "Escribir de todos modos",
+      "It may be the same person with a new mailbox, or someone else. Ask them another way first, or compare your six words.": "Puede ser la misma persona con un buz\xF3n nuevo, u otra. Preg\xFAntale primero por otro medio, o comparen sus seis palabras.",
+      "A new version of BRC Mail is ready.": "Hay una versi\xF3n nueva de BRC Mail.",
+      Reload: "Volver a cargar",
+      "Newest message in a chat": "Mensaje m\xE1s reciente en un chat",
+      "At the top": "Arriba",
+      "At the bottom": "Abajo",
+      "A payment on the chain": "Un pago en la cadena",
+      "You sent this as the payment they asked for.": "Enviaste esto como el pago que te pidi\xF3.",
+      "They say this is the payment you asked for. Check it before you count on it.": "Dice que este es el pago que pediste. Compru\xE9balo antes de contar con \xE9l.",
+      "BRC Mail can't see the chain. BRC Pulse shows who paid whom, and how much.": "BRC Mail no puede ver la cadena. BRC Pulse muestra qui\xE9n pag\xF3 a qui\xE9n, y cu\xE1nto.",
+      "Check it on BRC Pulse": "Comprobarlo en BRC Pulse",
+      "It arrived": "Lleg\xF3",
+      "A block on the chain": "Un bloque de la cadena",
+      "See it on BRC Pulse": "Verlo en BRC Pulse",
+      "A coin address": "Una direcci\xF3n de monedas",
+      "A mailbox": "Un buz\xF3n",
+      "This is your own mailbox.": "Este es tu propio buz\xF3n.",
+      "A sealed letter from BRC Post": "Una carta sellada de BRC Post",
+      "This letter is damaged. Ask for it again.": "Esta carta est\xE1 da\xF1ada. P\xEDdela de nuevo.",
+      "Signed by {0}": "Firmada por {0}",
+      "Signed by": "Firmada por",
+      "The signature inside is not genuine.": "La firma que trae no es aut\xE9ntica.",
+      "Not signed: it doesn't say who wrote it.": "Sin firma: no dice qui\xE9n la escribi\xF3.",
+      "Sealed for your mailbox.": "Sellada para tu buz\xF3n.",
+      "Only this mailbox can open it:": "Solo este buz\xF3n puede abrirla:",
+      "Open it here": "Abrirla aqu\xED",
+      "Close it": "Cerrarla",
+      "A letter with secret words": "Una carta con palabras secretas",
+      "It opens in BRC Post with five words. They should reach you another way, such as a phone call.": "Se abre en BRC Post con cinco palabras. Deben llegarte por otro medio, como una llamada.",
+      "Open in BRC Post": "Abrir en BRC Post",
+      "A signed message": "Un mensaje firmado",
+      "Genuine: signed by {0}": "Aut\xE9ntico: firmado por {0}",
+      "It contains hidden characters.": "Contiene caracteres ocultos.",
+      "This proves which address signed it, not who that is.": "Esto prueba qu\xE9 direcci\xF3n lo firm\xF3, no qui\xE9n es.",
+      "Not genuine: the text was changed, or this address didn't sign it.": "No es aut\xE9ntico: el texto se cambi\xF3, o esta direcci\xF3n no lo firm\xF3.",
+      "A damaged link": "Un enlace da\xF1ado",
+      "Part of it is missing. Ask for it again.": "Falta una parte. P\xEDdelo de nuevo.",
+      "Payment link": "Enlace del pago",
+      "Show that you paid": "Mostrar que pagaste",
+      "Pay from your own wallet, and wait until the payment is in a block.": "Paga desde tu propia billetera y espera a que el pago est\xE9 en un bloque.",
+      "{0} and choose the block with your payment.": "{0} y elige el bloque con tu pago.",
+      "Open their address on BRC Pulse": "Abre su direcci\xF3n en BRC Pulse",
+      "Tap your payment there, copy its link, and paste it here.": "Toca tu pago ah\xED, copia su enlace y p\xE9galo aqu\xED.",
+      "That isn't a payment link from BRC Pulse. It ends in something like #block=123456&p=7.": "Ese no es un enlace de pago de BRC Pulse. Termina en algo como #block=123456&p=7.",
+      "I've paid": "Ya pagu\xE9",
+      "You marked this as paid": "Marcaste esto como pagado",
+      "They say it arrived": "Dice que lleg\xF3",
+      "Mark as paid": "Marcar como pagado",
+      "BRC Works:": "BRC Works:",
+      "Vault keeps it": "Vault lo guarda",
+      "Post seals it": "Post lo sella",
+      "Pulse checks it": "Pulse lo comprueba",
+      "Mail delivers it": "Mail lo entrega",
+      "BRC Works": "BRC Works",
+      "Mail is one of four small, independent tools for BrowserCoin.": "Mail es una de cuatro herramientas peque\xF1as e independientes para BrowserCoin.",
+      "Back up a wallet, or your mailbox key on paper.": "Haz una copia en papel de una billetera o de la clave de tu buz\xF3n.",
+      "Write to someone without a mailbox, sign a message, postmark a file.": "Escribe a alguien sin buz\xF3n, firma un mensaje, pon matasellos a un archivo.",
+      "See the chain live, and check payments and signatures.": "Mira la cadena en vivo y comprueba pagos y firmas.",
+      "Only BRC Vault ever asks for a key that holds coins. If anything else asks for yours, it isn't us.": "Solo BRC Vault pide alguna vez una clave que guarda monedas. Si otra cosa te pide la tuya, no somos nosotros.",
+      "That link is damaged. Copy it again in BRC Post.": "Ese enlace est\xE1 da\xF1ado. C\xF3pialo de nuevo en BRC Post.",
+      "It's in the box. Send it when you're ready.": "Est\xE1 en el cuadro. Env\xEDalo cuando quieras.",
+      "Send it to": "Enviarlo a",
+      "Notes to myself": "Notas para m\xED",
+      "Only on your own devices": "Solo en tus propios dispositivos",
+      "Links, lists, photos, anything to keep. Forward messages here too.": "Enlaces, listas, fotos, lo que quieras guardar. Tambi\xE9n puedes reenviar mensajes aqu\xED.",
+      "Everyone in the group needs the new version of BRC Mail first.": "Todos en el grupo necesitan primero la versi\xF3n nueva de BRC Mail.",
+      "Everyone in the group needs the new version of BRC Mail first. We haven't seen it yet from:": "Todos en el grupo necesitan primero la versi\xF3n nueva de BRC Mail. Todav\xEDa no la hemos visto en:",
+      "It arrives by itself the next time they open BRC Mail and write or read something.": "Llega sola la pr\xF3xima vez que abran BRC Mail y escriban o lean algo.",
+      "Hand it over": "Entregarlo",
+      "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave.": "Otra persona puede encargarse del grupo: invitar, quitar personas y cambiar el nombre. T\xFA sigues en \xE9l hasta que salgas.",
+      "Choose someone": "Elegir a alguien",
+      "Who looks after the group from now on? Only they can give it back.": "\xBFQui\xE9n se encarga del grupo desde ahora? Solo esa persona puede devolv\xE9rtelo.",
+      "Hand the group over?": "\xBFEntregar el grupo?",
+      "will decide who is in it. You can't undo this yourself.": "decidir\xE1 qui\xE9n est\xE1 en \xE9l. No puedes deshacerlo por tu cuenta.",
+      "handed the group to": "entreg\xF3 el grupo a",
+      "pinned a message": "fij\xF3 un mensaje",
+      Pinned: "Fijado",
+      "Pinned message": "Mensaje fijado",
+      "Pin in this chat": "Fijar en este chat",
+      "Coming up": "Pr\xF3ximamente",
+      Select: "Seleccionar",
+      "Stop selecting": "Dejar de seleccionar",
+      "Selected conversations": "Conversaciones seleccionadas",
+      All: "Todo",
+      "Saved replies": "Respuestas guardadas",
+      "New saved reply": "Nueva respuesta guardada",
+      "Something you write often": "Algo que escribes a menudo",
+      "Nothing saved yet. Write one below and it is here in every chat and letter.": "Todav\xEDa no hay nada guardado. Escribe una abajo y estar\xE1 en cada chat y carta.",
+      "That is the most it holds: 30.": "Es lo m\xE1ximo que cabe: 30.",
+      "Invite to something": "Invitar a algo",
+      "Something in the calendar": "Algo en el calendario",
+      What: "Qu\xE9",
+      "How long": "Cu\xE1nto dura",
+      "Where (optional)": "D\xF3nde (opcional)",
+      "30 minutes": "30 minutos",
+      "2 hours": "2 horas",
+      "4 hours": "4 horas",
+      "All day": "Todo el d\xEDa",
+      "What is it called?": "\xBFC\xF3mo se llama?",
+      Going: "Voy",
+      Maybe: "Quiz\xE1s",
+      "Can't go": "No puedo",
+      "Your answer": "Tu respuesta",
+      "This is over.": "Esto ya pas\xF3.",
+      "Add to my calendar": "Agregar a mi calendario",
+      Invitation: "Invitaci\xF3n",
+      "Not answered": "Sin responder",
+      "Nothing coming up": "No hay nada pr\xF3ximo",
+      "Invitations you haven't turned down are listed here.": "Aqu\xED aparecen las invitaciones que no has rechazado.",
+      "Nothing waiting": "Nada en espera",
+      "Messages with a time to go are listed here until they do.": "Los mensajes con hora de salida aparecen aqu\xED hasta que salen.",
+      "Send now": "Enviar ahora",
+      "Another time": "Otra hora",
+      Change: "Cambiar",
+      "No notifications from this chat, except when someone writes your name with @.": "Sin notificaciones de este chat, excepto cuando alguien escribe tu nombre con @.",
+      "No notifications from this group, except when someone writes your name with @.": "Sin notificaciones de este grupo, excepto cuando alguien escribe tu nombre con @.",
+      "For 1 hour": "Por 1 hora",
+      "For 8 hours": "Por 8 horas",
+      "Until tomorrow morning": "Hasta ma\xF1ana por la ma\xF1ana",
+      "Until I turn it back on": "Hasta que lo vuelva a activar",
+      Muted: "Silenciado",
+      "Remind me if nobody answers": "Record\xE1rmelo si nadie responde",
+      "Change the reminder": "Cambiar el recordatorio",
+      "An answer from anyone in the conversation cancels it. Only you see this.": "Se cancela si alguien responde en la conversaci\xF3n. Solo t\xFA ves esto.",
+      "After 1 day": "Despu\xE9s de 1 d\xEDa",
+      "After 3 days": "Despu\xE9s de 3 d\xEDas",
+      "After 1 week": "Despu\xE9s de 1 semana",
+      "No reminder": "Sin recordatorio",
+      "No reminder.": "Sin recordatorio.",
+      "It comes back to the top if nobody has answered by then.": "Volver\xE1 arriba si nadie ha respondido para entonces.",
+      "No answer yet": "Todav\xEDa sin respuesta",
+      "You are named": "Te nombraron",
+      "Names you": "Te nombra",
+      "Go to": "Ir a",
+      "A person, a group, a subject": "Una persona, un grupo, un asunto",
+      New: "Nuevo",
+      Print: "Imprimir",
+      "Print this letter": "Imprimir esta carta",
+      "Your notes about them": "Tus notas sobre esta persona",
+      "Where you met, birthdays, anything": "D\xF3nde se conocieron, cumplea\xF1os, lo que sea",
+      "Go to a person, group or folder": "Ir a una persona, un grupo o una carpeta",
+      "Select this conversation": "Seleccionar esta conversaci\xF3n",
+      Open: "Abrir",
+      "One thing on each line": "Una cosa en cada l\xEDnea",
+      "New list": "Nueva lista",
+      "Share a list": "Compartir una lista",
+      "What is on it": "Qu\xE9 hay en ella",
+      "Everyone in the chat can tick things off and add more.": "Todos en el chat pueden marcar cosas y agregar m\xE1s.",
+      "Write at least one thing.": "Escribe al menos una cosa.",
+      "A list holds up to 50 things.": "Una lista admite hasta 50 cosas.",
+      "Add something": "Agregar algo",
+      "People on an older version see it as plain text for now.": "Quienes tienen una versi\xF3n anterior la ven como texto por ahora.",
+      Play: "Reproducir",
+      Pause: "Pausar",
+      Position: "Posici\xF3n",
+      Speed: "Velocidad",
+      "This voice message can't be played here.": "Este mensaje de voz no se puede reproducir aqu\xED.",
+      "Photos, files and links": "Fotos, archivos y enlaces",
+      "Show all": "Mostrar todo",
+      "Photo before": "Foto anterior",
+      "Next photo": "Foto siguiente",
+      "Done. Next time, open your mail with your face, finger or device code.": "Listo. La pr\xF3xima vez, abre tu correo con tu cara, tu dedo o el c\xF3digo del dispositivo.",
+      "This browser can't do that yet. Your password keeps working.": "Este navegador todav\xEDa no puede hacerlo. Tu contrase\xF1a sigue funcionando.",
+      "Open with face, finger or device code": "Abrir con cara, dedo o c\xF3digo del dispositivo",
+      "or type your password": "o escribe tu contrase\xF1a",
+      "That didn't work. Try again, or type your password.": "Eso no funcion\xF3. Int\xE9ntalo de nuevo o escribe tu contrase\xF1a.",
+      "Open your mail with your face, a finger or this device's code, instead of typing your password?": "\xBFAbrir tu correo con tu cara, un dedo o el c\xF3digo de este dispositivo, en vez de escribir la contrase\xF1a?",
+      "Turn it on": "Activarlo",
+      "Not now": "Ahora no",
+      "Instead of typing the password. Whoever can unlock this device this way can then read your mail. The password keeps working.": "En vez de escribir la contrase\xF1a. Quien pueda desbloquear as\xED este dispositivo podr\xE1 leer tu correo. La contrase\xF1a sigue funcionando.",
+      "Off. You can also delete \u201CBRC Mail\u201D from this device's saved passkeys.": "Desactivado. Tambi\xE9n puedes borrar \u201CBRC Mail\u201D de las llaves de acceso guardadas en este dispositivo.",
+      "Your mail is only on this device. Save a locked copy now and then, or add your phone.": "Tu correo solo est\xE1 en este dispositivo. Guarda de vez en cuando una copia cerrada, o agrega tu tel\xE9fono.",
+      Later: "M\xE1s tarde",
+      "Size of the text": "Tama\xF1o del texto",
+      Small: "Peque\xF1o",
+      Normal: "Normal",
+      Large: "Grande",
+      "Very large": "Muy grande",
+      "Show only": "Mostrar solo",
+      Photos: "Fotos",
+      Links: "Enlaces",
+      Voice: "Voz",
+      Lists: "Listas",
+      BRC: "BRC",
+      "Add to the list": "Agregar a la lista",
+      "This isn't one of your people. The name is what they call themselves.": "No es una de tus personas. El nombre es el que usa para s\xED.",
+      "That letter is sealed for a different mailbox, so they couldn't open it.": "Esa carta est\xE1 sellada para otro buz\xF3n, as\xED que no podr\xEDa abrirla.",
+      "{0} asks you to look after this group: who is in it, and its name.": "{0} te pide que te encargues de este grupo: qui\xE9n est\xE1 en \xE9l y su nombre.",
+      "I'll do it": "Lo har\xE9",
+      "Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them.": "Otra persona est\xE1 enviando cambios a este grupo, y quien se encarga de \xE9l no lo ha confirmado. Preg\xFAntale.",
+      "would rather not look after the group": "prefiere no encargarse del grupo",
+      "Waiting for an answer from": "Esperando respuesta de",
+      "Choose someone else": "Elegir a otra persona",
+      "is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "recibir\xE1 primero la pregunta. Si acepta, decide qui\xE9n est\xE1 en \xE9l, y no podr\xE1s deshacerlo por tu cuenta.",
+      "Ask them": "Preguntarle",
+      "Some people haven't answered your invitation yet. Wait for them, or take the invitation back first.": "Algunas personas todav\xEDa no han respondido a tu invitaci\xF3n. Esp\xE9ralas, o retira la invitaci\xF3n primero.",
+      "said yes, but the group changed in the meantime. Ask again.": "acept\xF3, pero el grupo cambi\xF3 mientras tanto. Pregunta de nuevo.",
+      "Someone wants to write with you privately.": "Alguien quiere escribirse contigo en privado.",
+      "Make a mailbox: a name and a password, about a minute. Then your chat with them opens by itself. No email address, no phone number, nothing to install.": "Crea un buz\xF3n: un nombre y una contrase\xF1a, m\xE1s o menos un minuto. Luego tu chat con esa persona se abre solo. Sin correo electr\xF3nico, sin n\xFAmero de tel\xE9fono, sin instalar nada.",
+      "Select messages": "Seleccionar mensajes",
+      "Delete these here?": "\xBFBorrar estos aqu\xED?",
+      "They are removed from your devices. The others keep their copies.": "Se borran de tus dispositivos. Los dem\xE1s conservan sus copias.",
+      "Copy the link to your payment there, and paste it here.": "Copia ah\xED el enlace de tu pago y p\xE9galo aqu\xED.",
+      "{0} and tap the block number of your payment.": "{0} y toca el n\xFAmero de bloque de tu pago.",
+      "What's new": "Novedades",
+      "Swipe a conversation": "Desliza una conversaci\xF3n",
+      "Left to archive, right for unread. Hold it to choose several.": "A la izquierda para archivar, a la derecha para marcar como no le\xEDda. Mantenla pulsada para elegir varias.",
+      "Tap + in a chat. Everyone ticks things off and adds more.": "Toca + en un chat. Todos marcan cosas y agregan m\xE1s.",
+      "They answer with one tap, and it goes into any calendar.": "Responden con un toque, y entra en cualquier calendario.",
+      "Open with your face or finger": "Abre con tu cara o tu dedo",
+      "In Settings, under This device.": "En Ajustes, en Este dispositivo.",
+      "Answer \u201CAsk for BRC\u201D": "Responde a \u201CPedir BRC\u201D",
+      "Send the payment itself. Both of you can check it on BRC Pulse.": "Env\xEDa el pago mismo. Ambos pueden comprobarlo en BRC Pulse.",
+      "Tap Write. Forward anything there to keep it.": "Toca Escribir. Reenv\xEDa ah\xED lo que quieras guardar.",
+      "The bell under a letter, or the menu of a chat.": "La campana debajo de una carta, o el men\xFA de un chat.",
+      "Write something once, use it in every chat and letter.": "Escribe algo una vez y \xFAsalo en cada chat y carta.",
+      Good: "Bien",
+      "BRC Mail can do more now: shared lists, invitations, swiping, opening with your face.": "BRC Mail ahora hace m\xE1s: listas compartidas, invitaciones, deslizar, abrir con tu cara.",
+      "Show me": "Ens\xE9\xF1ame",
+      "For someone without a mailbox": "Para alguien sin buz\xF3n",
+      "To someone without a mailbox": "A alguien sin buz\xF3n",
+      "Write to someone without a mailbox": "Escribir a alguien sin buz\xF3n",
+      "Lock it": "Cerrarla con llave",
+      "Locking\u2026": "Cerrando con llave\u2026",
+      "That is too long for a link: about 4,000 letters is the most.": "Es demasiado largo para un enlace: lo m\xE1ximo son unas 4,000 letras.",
+      "This device ran out of memory for that. Close other pages and try again.": "Este dispositivo se qued\xF3 sin memoria para eso. Cierra otras p\xE1ginas e int\xE9ntalo de nuevo.",
+      "They get a link that opens in any browser, and need nothing else. You tell them five secret words another way, such as a phone call.": "Recibe un enlace que se abre en cualquier navegador y no necesita nada m\xE1s. T\xFA le dices cinco palabras secretas por otro medio, como una llamada.",
+      "Your letter is locked": "Tu carta est\xE1 cerrada con llave",
+      "Send them this link": "Env\xEDale este enlace",
+      "Copy the link": "Copiar el enlace",
+      "Tell them these five words another way": "Dile estas cinco palabras por otro medio",
+      "Copy the words": "Copiar las palabras",
+      "Never send the words and the link in the same place. BRC Mail doesn't keep the words: when this closes, they are gone.": "Nunca env\xEDes las palabras y el enlace por el mismo lugar. BRC Mail no guarda las palabras: cuando esto se cierre, desaparecen.",
+      "The five words": "Las cinco palabras",
+      "It opens with five words. They should reach you another way, such as a phone call.": "Se abre con cinco palabras. Deben llegarte por otro medio, como una llamada.",
+      "Open it": "Abrirla",
+      "Rename or remove this label": "Cambiar o quitar esta etiqueta",
+      Label: "Etiqueta",
+      "Remove the label": "Quitar la etiqueta",
+      "Conversations stay where they are.": "Las conversaciones se quedan donde est\xE1n.",
+      "Files were added to this letter on another device. Add them here again, or finish it there.": "Se agregaron archivos a esta carta en otro dispositivo. Agr\xE9galos aqu\xED de nuevo, o term\xEDnala all\xE1.",
+      "Write a letter first.": "Escribe una carta primero.",
+      "This letter was made by a newer version of BRC Post, or its link is damaged.": "Esta carta se hizo con una versi\xF3n m\xE1s nueva de BRC Post, o su enlace est\xE1 da\xF1ado.",
+      "This link is damaged. Ask for it again, and copy all of it.": "Este enlace est\xE1 da\xF1ado. P\xEDdelo de nuevo y c\xF3pialo completo.",
+      "Part of this link is missing. Ask for it again, and copy all of it.": "Falta una parte de este enlace. P\xEDdelo de nuevo y c\xF3pialo completo.",
+      "Those words don't open this letter. Check each one and their order.": "Esas palabras no abren esta carta. Revisa cada una y su orden.",
+      "This letter is damaged inside.": "Esta carta est\xE1 da\xF1ada por dentro.",
+      "Share outside BRC Mail": "Compartir fuera de BRC Mail",
+      "That couldn't be shared. Save it instead.": "Eso no se pudo compartir. Mejor gu\xE1rdalo.",
+      "Everyone in this group": "Todos los de este grupo",
+      "Show all of it": "Mostrarlo todo",
+      Unread: "No le\xEDdos",
+      "Everything is read": "Todo est\xE1 le\xEDdo",
+      "Close this?": "\xBFCerrar esto?",
+      "The words are gone for good once it closes, and nobody can open the letter without them.": "Las palabras desaparecen para siempre al cerrar, y nadie puede abrir la carta sin ellas.",
+      "You finished this letter on another device.": "Terminaste esta carta en otro dispositivo.",
+      "Looks after the group": "Se encarga del grupo",
+      "Each message is locked separately for each person. Only the person who looks after the group can change who is in it.": "Cada mensaje se cierra por separado para cada persona. Solo quien se encarga del grupo puede cambiar qui\xE9n est\xE1 en \xE9l.",
+      "The person who looked after this group has left, so nobody can add or remove people now.": "La persona que se encargaba de este grupo sali\xF3, as\xED que ya nadie puede agregar ni quitar personas.",
+      you: "ti",
+      "Has it arrived?": "\xBFYa lleg\xF3?",
+      "{0} and wait there until it finds your payment.": "{0} y espera ah\xED hasta que encuentre tu pago.",
+      "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "Toca \u201CSee this payment\u201D, copia su enlace y p\xE9galo aqu\xED.",
+      "said yes after more than a week. Ask again if you still want to.": "acept\xF3 despu\xE9s de m\xE1s de una semana. Pregunta de nuevo si todav\xEDa quieres.",
+      "That is a group. Tap its name to add everyone in it.": "Eso es un grupo. Toca su nombre para agregar a todos los que est\xE1n en \xE9l.",
+      "You finished this letter on another device. What you wrote here is in Drafts.": "Terminaste esta carta en otro dispositivo. Lo que escribiste aqu\xED est\xE1 en Borradores."
+    },
+    p: [
+      ["Needs %N1 stamps: a few seconds of work each.", "Necesita %N1 sellos: unos segundos de trabajo cada uno."],
+      ["%N1 messages brought back.", "Se recuperaron %N1 mensajes."],
+      ["Waiting files use %R1 of %R2 on the relay.", "Los archivos en espera ocupan %R1 de %R2 en el rel\xE9."],
+      ["(%N1) BRC Mail", "(%N1) BRC Mail"],
+      ["BRC Mail %R1 \xB7 {0}", "BRC Mail %R1 \xB7 {0}"],
+      ["%N1 selected", "%N1 seleccionados"],
+      ["There should be %N1 words. You typed %N2.", "Deben ser %N1 palabras. Escribiste %N2."],
+      ["Word %N1 isn't one BRC Post uses. Check its spelling.", "La palabra %N1 no es de las que usa BRC Post. Revisa c\xF3mo se escribe."],
+      ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "La palabra %1 no est\xE1 en la lista de palabras de recuperaci\xF3n. Comp\xE1rala con el papel."],
+      ["Everyone in this group (%N1)", "Todos los de este grupo (%N1)"],
+      ["%N1 added from", "%N1 agregados desde"]
     ]
   };
 
@@ -25295,7 +26128,7 @@ ${message}`);
   var SITE2 = "https://brc-post.github.io/mail/";
   var KEYBOX = "brc-post:mailbox";
   var PREFS = "brc-mail:prefs";
-  var i18n = createI18n({ dict: zh_default });
+  var i18n = createI18n({ dict: zh_default, more: { es: es_default } });
   var T = (s) => i18n.t(s);
   var EMBEDDED = (() => {
     try {
@@ -25356,7 +26189,7 @@ ${message}`);
     document.documentElement.style.fontSize = SIZES[prefs.size] && prefs.size !== "m" ? `${SIZES[prefs.size]}%` : "";
   };
   paintSize();
-  var langBtn = () => el("button", { type: "button", class: "btn sm lt", "data-lang-toggle": true, lang: i18n.lang === "zh" ? "en" : "zh-CN" }, i18n.lang === "zh" ? "EN" : "\u4E2D\u6587");
+  var langBtn = () => el("span", { class: "row langs", translate: "no" }, ...[["en", "English", "en"], ["es", "Espa\xF1ol", "es"], ["zh", "\u4E2D\u6587", "zh-CN"]].map(([l, n, tag]) => el("button", { type: "button", class: "btn sm lt", "data-lang-set": l, lang: tag, hidden: i18n.lang === l }, n)));
   var wide = () => matchMedia("(min-width: 48rem) and (hover: hover)").matches;
   var hue = (a) => parseInt(a.slice(0, 4), 16) % 8;
   function nameOf(a) {
@@ -25391,7 +26224,8 @@ ${message}`);
     return face(m ? m.from : v.people[0] || M2.me, cls);
   }
   var convName = (v) => v.kind === "self" ? T("Notes to myself") : v.kind === "dm" ? nameOf(v.a) : v.kind === "group" ? v.name : v.su || T("(no subject)");
-  var loc = () => i18n.lang === "zh" ? "zh-CN" : void 0;
+  var toMe = () => i18n.lang === "es" ? "m\xED" : "me";
+  var loc = () => i18n.lang === "zh" ? "zh-CN" : i18n.lang === "es" ? /^es/i.test(navigator.language) ? navigator.language : "es-419" : void 0;
   var day = (t) => new Date(t).toDateString();
   var hm = (t) => new Date(t).toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" });
   function when(t) {
@@ -26566,8 +27400,9 @@ ${m.x || ""}${(m.at || []).map((f) => `
       drawPane();
     }));
   }
+  var ES_I = { "set messages to disappear after": "Hiciste que los mensajes desaparezcan despu\xE9s de", "turned disappearing messages off": "Desactivaste los mensajes que desaparecen", "made the group": "Creaste el grupo", "would rather not look after the group": "Preferiste no encargarte del grupo", "handed the group to": "Entregaste el grupo a", "pinned a message": "Fijaste un mensaje", joined: "Te uniste", left: "Saliste", "named the group": "Llamaste al grupo", invited: "Invitaste a", removed: "Quitaste a" };
   function noteText(m) {
-    const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
+    const mine = i18n.lang === "es" && m.from === M2.me, n = (a) => own(meOr(a)), who = mine ? "" : n(m.from), t = (s) => mine && ES_I[s] ? own(ES_I[s]) : el("span", {}, s);
     return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], late: () => [who, " ", t("said yes after more than a week. Ask again if you still want to.")], notyet: () => [who, " ", t("said yes, but the group changed in the meantime. Ask again.")], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", own(meOr(m.who, "you"))], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", own(meOr(m.who, "you"))], removed: () => [who, " ", t("removed"), " ", own(meOr(m.who, "you"))], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
@@ -27244,7 +28079,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       drawPane();
     };
     const fails = mine ? Object.entries(m.to || {}).filter(([, s]) => String(s).startsWith("f")) : [], others = [.../* @__PURE__ */ new Set([m.from, ...m.tos || [], ...m.cc || []])].filter((a) => a !== M2.me);
-    const list = [...m.tos || [], ...m.cc || []].map((a) => meOr(a, "me")).join(", "), hidden = mine && m.bcc?.length ? el("p", { class: "small muted" }, el("span", {}, "Hidden copy"), ": ", own(m.bcc.map(nameOf).join(", "))) : null;
+    const list = [...m.tos || [], ...m.cc || []].map((a) => meOr(a, toMe())).join(", "), hidden = mine && m.bcc?.length ? el("p", { class: "small muted" }, el("span", {}, "Hidden copy"), ": ", own(m.bcc.map(nameOf).join(", "))) : null;
     const rx = Object.entries(m.rx || {});
     const head = el("div", { class: "row lhd", style: "padding-right:.6rem" }, el("button", { type: "button", class: "lh-b", "aria-expanded": String(open), onclick: toggle }, face(m.from), el("span", { class: "grow" }, el("span", { class: "row", style: "gap:.4rem" }, own(meOr(m.from, "me"), "b"), m.star ? icon("star") : null, m.at ? icon("clip") : null), el("small", {}, open ? [el("span", {}, "to"), " ", own(list || nameOf(M2.me))] : preview(m))), el("span", { class: "row small muted", style: "gap:.4rem" }, mine ? statusIcon(m) : null, el("time", {}, when(m.ts)))), open ? ib("more", "More", (e) => msgMenu(e.currentTarget, m, v)) : null);
     const n = el("article", { class: "let", "data-m": m.id }, head);
@@ -28100,7 +28935,7 @@ ${ev.w}`)) return;
   function printMail(v, only = null) {
     const l = (only ? [only] : M2.list(v.id)).filter((m) => m.kind !== "note" && !m.gone), title = convTitle(v), was = document.title;
     $("#paper")?.remove();
-    const node = el("div", { id: "paper" }, el("h1", { translate: "no" }, title), l.map((m) => el("section", {}, el("p", { class: "by" }, own(nameOf(m.from), "b"), " \xB7 ", own(full(m.ts)), m.kind === "mail" ? el("span", {}, " \xB7 ", el("span", {}, "to"), " ", own([...m.tos || [], ...m.cc || []].map((a) => meOr(a, "me")).join(", "))) : null), m.ev ? el("p", { translate: "no" }, [m.ev.t, evWhen(m.ev), m.ev.w].filter(Boolean).join(" \xB7 ")) : m.poll ? el("p", { translate: "no" }, `${m.poll.q} (${m.poll.o.join(" / ")})`) : null, m.brc ? el("p", { translate: "no" }, `${m.brc.v} BRC \u2192 ${m.brc.a}`) : null, m.x ? rich(m.x, { links: false }) : null, (m.at || []).map((f) => {
+    const node = el("div", { id: "paper" }, el("h1", { translate: "no" }, title), l.map((m) => el("section", {}, el("p", { class: "by" }, own(nameOf(m.from), "b"), " \xB7 ", own(full(m.ts)), m.kind === "mail" ? el("span", {}, " \xB7 ", el("span", {}, "to"), " ", own([...m.tos || [], ...m.cc || []].map((a) => meOr(a, toMe())).join(", "))) : null), m.ev ? el("p", { translate: "no" }, [m.ev.t, evWhen(m.ev), m.ev.w].filter(Boolean).join(" \xB7 ")) : m.poll ? el("p", { translate: "no" }, `${m.poll.q} (${m.poll.o.join(" / ")})`) : null, m.brc ? el("p", { translate: "no" }, `${m.brc.v} BRC \u2192 ${m.brc.a}`) : null, m.x ? rich(m.x, { links: false }) : null, (m.at || []).map((f) => {
       const u = urls.get(`${m.from}|${f.l}`);
       return typeof u === "string" && f.type.startsWith("image/") ? el("img", { src: u, alt: f.name }) : el("p", { class: "by" }, own(`${f.name}, ${size(f.size)}`));
     }))));
@@ -28581,7 +29416,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "5fd9407a"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "c31b0a95"))
     ];
   }
   function phoneSheet() {

@@ -9,7 +9,7 @@ function lettersView(v) {
 function letter(m, v, last) {
   const open = S.openLet[m.id] ??= last || !m.rd || Date.now() - m.rd < 4000, mine = m.from === M.me, wait = waiting(m), toggle = () => { S.openLet[m.id] = !open; drawPane(); };
   const fails = mine ? Object.entries(m.to || {}).filter(([, s]) => String(s).startsWith('f')) : [], others = [...new Set([m.from, ...(m.tos || []), ...(m.cc || [])])].filter((a) => a !== M.me);
-  const list = [...(m.tos || []), ...(m.cc || [])].map((a) => meOr(a, 'me')).join(', '), hidden = mine && m.bcc?.length ? el('p', { class: 'small muted' }, el('span', {}, 'Hidden copy'), ': ', own(m.bcc.map(nameOf).join(', '))) : null;
+  const list = [...(m.tos || []), ...(m.cc || [])].map((a) => meOr(a, toMe())).join(', '), hidden = mine && m.bcc?.length ? el('p', { class: 'small muted' }, el('span', {}, 'Hidden copy'), ': ', own(m.bcc.map(nameOf).join(', '))) : null;
   const rx = Object.entries(m.rx || {});
   const head = el('div', { class: 'row lhd', style: 'padding-right:.6rem' }, el('button', { type: 'button', class: 'lh-b', 'aria-expanded': String(open), onclick: toggle }, face(m.from), el('span', { class: 'grow' }, el('span', { class: 'row', style: 'gap:.4rem' }, own(meOr(m.from, 'me'), 'b'), m.star ? icon('star') : null, m.at ? icon('clip') : null), el('small', {}, open ? [el('span', {}, 'to'), ' ', own(list || nameOf(M.me))] : preview(m))), el('span', { class: 'row small muted', style: 'gap:.4rem' }, mine ? statusIcon(m) : null, el('time', {}, when(m.ts)))), open ? ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v)) : null);
   const n = el('article', { class: 'let', 'data-m': m.id }, head);
