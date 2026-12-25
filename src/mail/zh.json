@@ -700,7 +700,24 @@
 "Small": "小",
 "Normal": "正常",
 "Large": "大",
-"Very large": "特大"
+"Very large": "特大",
+"Show only": "只显示",
+"Photos": "照片",
+"Links": "链接",
+"Voice": "语音",
+"Lists": "清单",
+"BRC": "BRC",
+"Add to the list": "添加到清单",
+"This isn't one of your people. The name is what they call themselves.": "此人不在你的联系人中。这个名字是对方自己取的。",
+"That letter is sealed for a different mailbox, so they couldn't open it.": "这封信是密封给另一个信箱的，对方无法打开。",
+"{0} asks you to look after this group: who is in it, and its name.": "{0} 请你管理这个群：成员和群名。",
+"I'll do it": "我来管理",
+"Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them.": "有别人在发送这个群的更改，而管理者还没有确认。请问问管理者。",
+"would rather not look after the group": "不想管理这个群",
+"Waiting for an answer from": "正在等待回答：",
+"Choose someone else": "选择别人",
+"is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "会先收到询问。如果对方同意，就由对方决定谁在群里，你自己无法撤销。",
+"Ask them": "询问对方"
 },
 "p": [
 [

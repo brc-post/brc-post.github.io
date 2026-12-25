@@ -117,7 +117,7 @@ function snippet(t, q) {
 /** Everything here happens on this device: the relay never sees what you look for. */
 function search(q) {
   const f = {}, words = q.replace(/\b(from|in|has|before|after):(\S+)/gi, (_, k, v) => { f[k.toLowerCase()] = v.toLowerCase(); return ''; }).trim().toLowerCase(), out = [];
-  const has = { file: (m) => m.at, link: (m) => /https?:/.test(m.x), star: (m) => m.star };
+  const has = { photo: (m) => m.at?.some((f) => f.type.startsWith('image/')), voice: (m) => m.at?.some((f) => f.type.startsWith('audio/')), list: (m) => m.li, brc: (m) => m.brc, file: (m) => m.at, link: (m) => /https?:/.test(m.x), star: (m) => m.star };
   for (const m of [...M.msgs.values()].sort((a, b) => b.ts - a.ts)) {
     const v = M.convs.get(m.conv);
     if (m.kind === 'note' || m.gone || !v || (v.req && M.contact(v.req)?.state === 'blocked')) continue;
@@ -168,12 +168,14 @@ function drawList() {
   let head = $('.lh', L);
   if (!head) {
     const q = el('input', { type: 'search', placeholder: 'Search everything', 'aria-label': 'Search everything', oninput: (e) => { S.q = e.target.value.trim(); drawList(); } });
-    head = el('div', { class: 'lh' }, el('div', { class: 'row' }, el('h1', { class: 'grow' }), el('span', { class: 'hb row' })), el('div', { class: 'search' }, icon('search'), q));
+    head = el('div', { class: 'lh' }, el('div', { class: 'row' }, el('h1', { class: 'grow' }), el('span', { class: 'hb row' })), el('div', { class: 'search' }, icon('search'), q), el('div', { class: 'chipbar', role: 'group', 'aria-label': 'Show only', onpointerdown: (e) => e.preventDefault() }, [['photo', 'Photos'], ['file', 'Files'], ['link', 'Links'], ['voice', 'Voice'], ['list', 'Lists'], ['brc', 'BRC']].map(([k, t]) => el('button', { type: 'button', 'data-k': k, onclick: () => { const on = S.q.includes(`has:${k}`); S.q = [S.q.replace(/\bhas:\w*/g, '').trim(), on ? '' : `has:${k}`].filter(Boolean).join(' '); q.value = S.q; drawList(); q.focus(); } }, t))));
+    q.addEventListener('focus', () => head.classList.add('finding')); q.addEventListener('blur', () => { if (!S.q) head.classList.remove('finding'); });
     L.replaceChildren(head, el('div', { class: 'strips' }), el('div', { class: 'rows' }), el('button', { type: 'button', class: 'fab', 'aria-label': 'Write', onclick: (e) => writeMenu(e.currentTarget) }, icon('pen')));
   }
   const h = $('h1', head), key = S.q ? 'Search' : S.label ? 'l:' + S.label : NAV[S.nav]?.[1] || 'Inbox';
   if (h.dataset.k !== key) { h.dataset.k = key; h.replaceChildren(!S.q && S.label ? own(S.label) : key); }
   const qi = $('input', head); if (qi.value.trim() !== S.q) qi.value = S.q;
+  if (!S.q && document.activeElement !== qi) head.classList.remove('finding'); for (const c of head.querySelectorAll('.chipbar button')) c.setAttribute('aria-pressed', String(S.q.includes(`has:${c.dataset.k}`)));
   const emptyBin = async () => { if (await ask('Empty the bin?', 'Everything in it is removed from this device for good.', 'Empty the bin', { danger: true })) for (const v of convs()) if (v.bin) await M.removeConv(v.id); };
   $('.hb', head).replaceChildren(...(S.q ? [] : S.nav === 'people' ? [ib('plus', 'Add someone', addPerson)] : S.nav === 'bin' && convs().some((v) => v.bin) ? [btn('Empty', emptyBin, 'sm')] : [unread(S.nav) && ['inbox', 'chats', 'letters'].includes(S.nav) ? ib('checks', 'Mark all as read', () => { for (const v of convs()) if (NAV[S.nav][2](v)) M.read(v.id); }) : null, (S.rows0 = !['starred', 'drafts', 'requests', 'events', 'sched'].includes(S.nav)) && !picking() && $('.rows .it', L) ? ib('select', 'Select', () => pickStart()) : null].filter(Boolean)));
   $('.strips', L).replaceChildren(...strips());

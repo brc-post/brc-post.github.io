@@ -23,15 +23,22 @@ export function readLink(url) {
   return null;
 }
 /** The links in a text that get a card (three at most), and the text without them. */
+const cut = (s, ch) => { let n = s.length; while (n && s[n - 1] === ch) n--; return s.slice(0, n); }; // a loop: /x+$/ is slow on long runs
+const seen = new Map();
 export function findLinks(text) {
-  const cards = [], t = String(text || '');
-  if (!t.includes('github.io/')) return { cards, rest: t };
+  const t = String(text || ''); if (!t.includes('github.io/')) return { cards: [], rest: t };
+  if (!seen.has(t)) { if (seen.size > 300) seen.clear(); seen.set(t, look(t)); }
+  return seen.get(t);
+}
+export const forgetLinks = () => seen.clear();
+function look(t) {
+  const cards = [];
   const rest = t.replace(RE, (raw) => {
-    const url = raw.replace(/[.]+$/, ''), c = cards.length < 3 ? readLink(url) : null;
+    const url = cut(raw, '.'), c = cards.length < 3 ? readLink(url) : null;
     if (!c) return raw;
     cards.push({ ...c, url }); return raw.slice(url.length);
   });
-  return { cards, rest: cards.length ? rest.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim() : t };
+  return { cards, rest: cards.length ? rest.split('\n').map((l) => l.trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim() : t };
 }
 /** A letter sealed in BRC Post, opened with this mailbox. Same key, so there is no need to go there. */
 export const openSealed = (code, wallet) => openNote(linkToSealed(code), wallet);

@@ -20,5 +20,5 @@ t('three cards at most', L.findLinks(Array(6).fill(P + '#block=5&p=2').join(' ')
 t('text without our links is untouched', (() => { const x = 'a  \n\n\n\nb https://github.io/ '; return L.findLinks(x).rest === x; })());
 t('a pasted payment link, and things that aren\'t', L.readPayLink(` ${P}#block=77&p=3 `).h === 77 && !L.readPayLink('77 3') && !L.readPayLink('https://evil.example/#block=77&p=3'));
 t('what was asked for goes along', L.readLink(L.payUrl({ h: 7, p: 2 }, { a: hex, v: '12.5' })).k === 'pay');
-let t0 = Date.now(); L.findLinks('https://brc-post.github.io/#letter=' + 'A'.repeat(39000)); L.findLinks(('https://brc-post.github.io/#'.repeat(1400))); t('long rubbish is read quickly', Date.now() - t0 < 300);
+let t0 = Date.now(); L.findLinks('https://brc-post.github.io/#letter=' + 'A'.repeat(39000)); L.findLinks(('https://brc-post.github.io/#'.repeat(1400))); L.findLinks(`${P}#block=5&p=2${' '.repeat(39900)}x`); L.findLinks(`https://brc-post.github.io/#${'.'.repeat(39900)}x`); L.findLinks('https://brc-post.github.io/#'.repeat(1400) + '.'.repeat(900)); t('long rubbish is read quickly', Date.now() - t0 < 150);
 console.log(`${n} link checks pass`);

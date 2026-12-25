@@ -4,7 +4,9 @@ const shortA = (a) => `${a.slice(0, 8)}…${a.slice(-6)}`;
 const cardHead = (ic, title) => el('div', { class: 'row ch' }, icon(ic), el('b', {}, title));
 const letterOpen = new Map();
 /** Is this an answer to "Ask for BRC"? Then what was asked for goes along, so Pulse can compare. */
-const askOf = (m) => { const q = m.re && M.msgs.get(m.re); return q?.brc && q.conv === m.conv && q.from !== m.from ? q.brc : null; };
+const askOf = (m) => { const q = m.re && M.msgs.get(m.re); return q?.brc && q.conv === m.conv && q.from !== m.from && (q.from === M.me || m.from === M.me) ? q.brc : null; };
+/** Who signed something. A name they gave themselves says nothing, so the address is always there. */
+const signer = (a, hidden) => [el('span', { class: 'mono muted' }, shortA(a)), known.lookalikeOf(a) ? el('span', { class: 'bad small' }, 'Careful: this address imitates an official BRC Works address.') : null, hidden ? el('span', { class: 'bad small' }, 'It contains hidden characters.') : null, ['friend', 'out'].includes(M.contact(a)?.state) || a === M.me || known.officialFor(a) ? null : el('span', { class: 'small muted' }, 'This isn\'t one of your people. The name is what they call themselves.')];
 function linkCards(m, list) {
   const v = M.convs.get(m.conv), stranger = !!v?.req, box = (...k) => el('div', { class: 'card2' }, ...k), imit = (a) => (known.lookalikeOf(a) ? el('span', { class: 'bad small' }, 'Careful: this address imitates an official BRC Works address.') : null);
   return list.map((l) => {
@@ -20,11 +22,11 @@ function linkCards(m, list) {
     if (l.k === 'letter') {
       const mine = l.a === M.me, o = letterOpen.get(m.id + l.code.slice(0, 40));
       const open = () => { let x; try { x = openSealed(l.code, wallet); } catch { x = { err: 1 }; } letterOpen.set(m.id + l.code.slice(0, 40), x); drawPane(); };
-      return box(cardHead('lock', 'A sealed letter from BRC Post'), o?.err ? el('span', { class: 'bad small' }, 'This letter is damaged. Ask for it again.') : o ? [o.signed ? el('span', { class: 'small ' + (o.signatureValid ? 'good' : 'bad') }, o.signatureValid ? ['Signed by ', own(nameOf(o.from), 'b')] : 'The signature inside is not genuine.') : el('span', { class: 'small muted' }, 'Not signed: it doesn\'t say who wrote it.'), SCAM.test(o.message) ? el('span', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, rich(o.message, { links: !stranger })]
+      return box(cardHead('lock', 'A sealed letter from BRC Post'), o?.err ? el('span', { class: 'bad small' }, 'This letter is damaged. Ask for it again.') : o ? [o.signed ? el('span', { class: 'small ' + (o.signatureValid ? 'good' : 'bad') }, o.signatureValid ? ['Signed by ', own(nameOf(o.from), 'b')] : 'The signature inside is not genuine.') : null, o.signed ? null : el('span', { class: 'small muted' }, 'Not signed: it doesn\'t say who wrote it.'), o.signed && o.signatureValid ? signer(o.from, o.hidden) : null, SCAM.test(o.message) ? el('span', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, rich(o.message, { links: !stranger })]
         : el('span', { class: 'small muted' }, mine ? 'Sealed for your mailbox.' : [el('span', {}, 'Only this mailbox can open it:'), ' ', own(nameOf(l.a), 'b')]), el('div', { class: 'row' }, mine && !o ? btn('Open it here', open, 'sm main') : mine && o && !o.err ? btn('Close it', () => { letterOpen.delete(m.id + l.code.slice(0, 40)); drawPane(); }, 'sm') : null, btn('Copy link', () => copy(l.url), 'sm')));
     }
     if (l.k === 'words') return box(cardHead('lock', 'A letter with secret words'), el('span', { class: 'small muted' }, 'It opens in BRC Post with five words. They should reach you another way, such as a phone call.'), el('div', { class: 'row' }, goto('Open in BRC Post', l.url), btn('Copy link', () => copy(l.url), 'sm')));
-    if (l.k === 'signed') return box(cardHead('shield', 'A signed message'), l.s.valid ? [el('span', { class: 'small good' }, ['Genuine: signed by ', own(nameOf(l.s.address), 'b')]), el('span', { class: 'mono muted' }, shortA(l.s.address)), imit(l.s.address), l.s.hidden ? el('span', { class: 'bad small' }, 'It contains hidden characters.') : null, el('blockquote', { class: 'tx', translate: 'no' }, l.s.message.slice(0, 2000)), el('span', { class: 'small muted' }, 'This proves which address signed it, not who that is.')] : el('span', { class: 'bad small' }, 'Not genuine: the text was changed, or this address didn\'t sign it.'), el('div', { class: 'row' }, goto('Open in BRC Post', l.url)));
+    if (l.k === 'signed') return box(cardHead('shield', 'A signed message'), l.s.valid ? [el('span', { class: 'small good' }, ['Genuine: signed by ', own(nameOf(l.s.address), 'b')]), signer(l.s.address, l.s.hidden), el('blockquote', { class: 'tx', translate: 'no' }, l.s.message.slice(0, 2000)), el('span', { class: 'small muted' }, 'This proves which address signed it, not who that is.')] : el('span', { class: 'bad small' }, 'Not genuine: the text was changed, or this address didn\'t sign it.'), el('div', { class: 'row' }, goto('Open in BRC Post', l.url)));
     return box(cardHead('warn', 'A damaged link'), el('span', { class: 'small muted' }, 'Part of it is missing. Ask for it again.'));
   });
 }
@@ -46,6 +48,7 @@ const worksCard = () => cd(null, own('BRC Works', 'h3'), el('p', {}, 'Mail is on
 /** Handed over by BRC Post: something already sealed or signed, to send from here. */
 async function handOver(code, kind, to) {
   const url = `${POST}#${kind}=${code}`, l = readLink(url);
+  if (l?.k === 'letter' && to && l.a !== to) { toast('That letter is sealed for a different mailbox, so they couldn\'t open it.'); return; }
   if (!l || l.k === 'broken') { toast('That link is damaged. Copy it again in BRC Post.'); return; }
   const put = (id) => { const v = M.convs.get(id); if (!v) return; flushDraft(); compNode = null; paneKey = ''; v.draft = [v.draft, url].filter(Boolean).join('\n'); M.saveConv(v); openConv(id); toast('It\'s in the box. Send it when you\'re ready.'); };
   if (to) { await openTo(to, () => put('d:' + to)); return; }

@@ -121,6 +121,8 @@ function convStrips(v) {
   if (v.kind === 'dm' && !a && known.lookalikeOf(v.a)) out.push(el('div', { class: 'strip r' }, IMIT));
   if (v.kind === 'dm' && !a && sameName(v.a)) out.push(el('div', { class: 'strip' }, 'Someone else you know has the same name. Look at their six words if you aren\'t sure who this is.'));
   if (v.noadmin && !v.left) out.push(el('div', { class: 'strip' }, 'The person who made this group has left, so nobody can add or remove people now.'));
+  if (v.offer && !v.left && !v.invited) out.push(el('div', { class: 'strip b' }, el('span', {}, own(nameOf(v.admin), 'b'), ' asks you to look after this group: who is in it, and its name.'), el('div', { class: 'row' }, btn('I\'ll do it', () => M.answerOwner(v.id, true), 'sm'), btn('No thanks', () => M.answerOwner(v.id, false), 'sm'))));
+  if (v.pend && !v.left && Object.values(v.pend).some((x) => Date.now() - x.at > 3600000)) out.push(el('div', { class: 'strip' }, 'Someone else is sending changes to this group, and the person who looks after it hasn\'t confirmed that. Ask them.'));
   if (v.pin) out.push(pinStrip(v));
   if (S.find?.conv === v.id) out.push(findBar(v));
   return out.filter(Boolean);
@@ -133,7 +135,7 @@ function findBar(v) {
 }
 function noteText(m) {
   const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el('span', {}, s);
-  return { ttl: () => (m.s ? [who, ' ', t('set messages to disappear after'), ' ', t(ttlName(m.s))] : [who, ' ', t('turned disappearing messages off')]), made: () => [who, ' ', t('made the group')], renamed: () => [own(m.was), ' ', t('now goes by'), ' ', own(m.x)], owner: () => [who, ' ', t('handed the group to'), ' ', n(m.who)], pinned: () => [who, ' ', t('pinned a message')], joined: () => [who, ' ', t('joined')], left: () => [who, ' ', t('left')], named: () => [who, ' ', t('named the group'), ' ', own(m.x)], added: () => [who, ' ', t('invited'), ' ', n(m.who)], removed: () => [who, ' ', t('removed'), ' ', n(m.who)], youout: () => [t('You were removed from the group')] }[m.what]?.() || '';
+  return { ttl: () => (m.s ? [who, ' ', t('set messages to disappear after'), ' ', t(ttlName(m.s))] : [who, ' ', t('turned disappearing messages off')]), made: () => [who, ' ', t('made the group')], renamed: () => [own(m.was), ' ', t('now goes by'), ' ', own(m.x)], nothanks: () => [who, ' ', t('would rather not look after the group')], owner: () => [who, ' ', t('handed the group to'), ' ', n(m.who)], pinned: () => [who, ' ', t('pinned a message')], joined: () => [who, ' ', t('joined')], left: () => [who, ' ', t('left')], named: () => [who, ' ', t('named the group'), ' ', own(m.x)], added: () => [who, ' ', t('invited'), ' ', n(m.who)], removed: () => [who, ' ', t('removed'), ' ', n(m.who)], youout: () => [t('You were removed from the group')] }[m.what]?.() || '';
 }
 function chatView(v) {
   const all = M.list(v.id), l = all.slice(-S.shown), box = el('div', { class: 'chat' }), near = (a, b) => a && b && a.kind !== 'note' && b.kind !== 'note' && a.from === b.from && Math.abs(b.ts - a.ts) < 300000 && day(a.ts) === day(b.ts);
@@ -152,7 +154,10 @@ function chatView(v) {
   return box;
 }
 const EMO = ['👍', '❤️', '😂', '😮', '😢', '🙏'], ALLEMO = '😀 😄 😅 😂 🙂 😉 😊 😍 😘 😎 🤔 😐 🙄 😴 😮 😢 😭 😡 🤯 🥳 🤗 🤝 👍 👎 👏 🙏 💪 👋 👌 ✌️ 🤞 👀 ❤️ 🧡 💛 💚 💙 💜 💔 🔥 ✨ 🎉 🎂 🎁 ☕ 🍵 🍕 🥑 🌿 🌱 🌸 🌻 ☀️ 🌧️ 🌈 🌋 🐈 🐕 🐒 🦜 ⏰ 📦 📬 ✉️ 📎 📷 🔒 🔑 ⛏️ 🪙 ✅ ❌ ❓ ❗'.split(' ');
-const emoGrid = (list, pick) => el('div', { class: 'emo', translate: 'no' }, list.map((e) => el('button', { type: 'button', 'aria-label': e, onclick: () => { closeMenu(); pick(e); } }, e)));
+const emoGrid = (list, pick) => el('div', { class: 'emo', translate: 'no' }, list.map((e) => el('button', { type: 'button', 'aria-label': e, onclick: () => { closeMenu(); usedEmo(e); pick(e); } }, e)));
+/** The ones used last come first. Kept on this device only. */
+const usedEmo = (e) => { prefs.emo = [e, ...(Array.isArray(prefs.emo) ? prefs.emo : []).filter((x) => x !== e)].slice(0, 16); savePrefs(); };
+const allEmo = () => { const r = (Array.isArray(prefs.emo) ? prefs.emo : []).filter((e) => ALLEMO.includes(e) || EMO.includes(e)); return [...new Set([...r, ...ALLEMO])]; };
 function msgMenu(at, m, v) {
   const mine = m.from === M.me, can = !v.req && !m.gone && !v.left;
   const back = async () => { if (await ask('Take this message back?', 'It disappears for everyone. Someone may already have read or copied it.', 'Take it back', { danger: true })) M.removeForAll(m.id); };
@@ -212,7 +217,7 @@ function bubble(m, v, { first, last }) {
     Object.keys(rx).length ? el('div', { class: 'rx', translate: 'no' }, Object.entries(rx).map(([e, l]) => el('button', { type: 'button', class: l.includes(M.me) ? 'on' : '', disabled: !can, title: l.map((a) => meOr(a)).join(', '), onclick: () => M.react(m.id, e) }, `${e}${l.length > 1 ? ' ' + l.length : ''}`))) : null,
     !mine && SCAM.test(m.x) ? el('div', { class: 'meta' }, icon('warn', 'bad'), el('span', { class: 'bad' }, 'Never send anyone a key, password or recovery words.')) : null,
     meta ? el('div', { class: 'meta' }, m.star ? icon('star') : null, waiting(m) ? [icon('clock'), el('span', {}, full(m.when)), linkBtn('Change', (e) => whenMenu(e.currentTarget, m))] : [el('span', {}, hm(m.ts)), m.ed && !m.gone ? el('span', {}, 'edited') : null, m.mn ? el('span', { class: 'tag b' }, 'Names you') : null, m.ttl ? icon('timer') : null, fail ? [el('span', { class: 'bad' }, failText(fail)), linkBtn('Try again', () => M.retrySend(m.id))] : mine ? stampOr(m) : null]) : null,
-    el('div', { class: 'act' }, can ? [ib('smile', 'React', (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => M.react(m.id, x))])), ib('reply', 'Reply', () => startReply(m))] : null, ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v))));
+    el('div', { class: 'act' }, can ? [ib('smile', 'React', (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x) => M.react(m.id, x))])), ib('reply', 'Reply', () => startReply(m))] : null, ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v))));
   hold(n.querySelector('.bub'), (p) => msgMenu(p, m, v)); if (can) swipe(n, () => startReply(m));
   return n;
 }
@@ -263,7 +268,7 @@ function drawComp(v) {
     t.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); addFiles(f); } });
     sendB.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(sendB, [['clock', 'Send later', later]]); });
     const self = v.kind === 'self', plus = (e) => menu(e.currentTarget, [['clip', 'Photos and files', () => pickFiles()], ['quick', 'Saved replies', () => quickSheet((x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); fit(t); paint(); }, t.value.trim())], ['cal', self ? 'Something in the calendar' : 'Invite to something', () => eventSheet(v)], ['list', self ? 'New list' : 'Share a list', () => listSheet(v)], !self && ['poll', 'Ask a question', () => pollSheet(v)], !self && ['coin', 'Ask for BRC', () => brcSheet(v)], !self && ['people', 'Introduce someone', () => choose('Introduce someone', (id) => { const a = id.slice(2); S.stick = true; M.sendChat(v.id, { who: { a, n: M.contact(a)?.their || M.contact(a)?.name || '' } }); }, true)], !self && ['clock', 'Send later', () => (t.value.trim() || S.files.length ? later() : toast('Write the message first.'))], ['timer', 'Disappearing messages', () => ttlSheet(v)]]);
-    const smile = (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); paint(); })]);
+    const smile = (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); paint(); })]);
     compNode = el('div', { class: 'comp' }, el('div', { class: 'cx' }), el('div', { class: 'bar' }, names, ib('plus', 'Add', plus), t, ib('smile', 'Emoji', smile), micB, sendB));
     compNode.paint = paint; slot.replaceChildren(compNode); fit(t);
   }

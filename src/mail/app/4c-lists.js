@@ -14,7 +14,7 @@ function listCard(m) {
   const old = document.querySelector(`[data-li="${m.id}"]`); if (old) { inp.value = S.liFocus === m.id ? '' : old.value; if (document.activeElement === old || S.liFocus === m.id) queueMicrotask(() => { if (inp.isConnected) inp.focus({ preventScroll: true }); }); } if (S.liFocus === m.id) S.liFocus = null;
   return el('div', { class: 'card2 li' }, el('div', { class: 'row' }, icon('list'), own(l.t || T('List'), 'b', { class: 'grow' }), el('span', { class: 'small muted', translate: 'no' }, `${done} / ${l.i.length}`)),
     el('div', { class: 'lis' }, l.i.map((x) => el('div', { class: 'row' }, el('button', { type: 'button', role: 'checkbox', class: 'grow', 'aria-checked': String(!!x.d), disabled: off, title: x.d ? meOr(x.d) : null, onclick: () => M.listDo(m.id, { k: x.k, d: x.d ? 0 : 1 }) }, el('i', { 'aria-hidden': 'true' }, x.d ? icon('check') : null), own(x.x)), off ? null : ib('x', 'Remove', () => M.listDo(m.id, { k: x.k, gone: 1 }))))),
-    off || l.i.length >= 50 ? null : el('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); add(); } }, inp, ib('plus', 'Add', add)), plain ? el('span', { class: 'small muted' }, 'People on an older version see it as plain text for now.') : null);
+    off || l.i.length >= 50 ? null : el('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); add(); } }, inp, ib('plus', 'Add to the list', add)), plain ? el('span', { class: 'small muted' }, 'People on an older version see it as plain text for now.') : null);
 }
 
 // ---------------------------------------------------------------- voice messages: one player, so a new message arriving doesn't stop it

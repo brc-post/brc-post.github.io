@@ -385,7 +385,7 @@ export class Mail {
   /** What a member calls themselves. Never the name I gave them: that one is only mine. */
   publicName(v, a) { return v.members.find((m) => m.a === a)?.n || this.contacts.get(a)?.their || ''; }
   /** Whoever is named with @ in a message to a group. */
-  mentioned(v, x) { const t = x.toLowerCase(); return this.members(v).filter((a) => { const n = this.publicName(v, a).toLowerCase(); return n && new RegExp(`(^|[^\\p{L}\\p{N}_@])@${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u').test(t); }); }
+  mentioned(v, x) { return this.members(v).filter((a) => hasName(x, this.publicName(v, a))); }
   /** A message that waits for its time: send it now, or choose another time. */
   reschedule(mid, at = 0) {
     const m = this.msgs.get(mid), list = [...this.out.values()].filter((o) => o.mid === mid && o.at > this.now()); if (!m || !list.length) return false;
@@ -450,7 +450,8 @@ export class Mail {
     const m = this.msgs.get(mid), x = cleanText(text); if (!m || m.from !== this.me || m.gone || !x.trim() || x === m.x) return;
     m.x = x; m.ed = this.now(); this.save(['msgs', mid, m]);
     for (const o of this.out.values()) if (o.mid === mid && !o.items && o.p.x != null) { o.p.x = x; this.save(['out', o.id, o]); }
-    this.toThese(this.convs.get(m.conv), m, { t: 'ed', id: mid, x }); this.syncMsg(m); this.onChange('msgs');
+    const held = new Set([...this.out.values()].filter((o) => o.mid === mid && !o.items && o.at > this.now()).map((o) => o.a)); // not sent yet: it leaves already corrected
+    if (!held.size) this.toThese(this.convs.get(m.conv), m, { t: 'ed', id: mid, x }); this.syncMsg(m); this.onChange('msgs');
   }
   removeForAll(mid) { const m = this.msgs.get(mid); if (!m || m.from !== this.me) return; if (this.unsend(mid)) return; this.toThese(this.convs.get(m.conv), m, { t: 'del', id: mid }); this.blank(m); this.syncMsg(m); this.onChange('msgs'); }
   removeHere(mid) { const m = this.msgs.get(mid); if (!m) return; this.purge([m]); this.toSelf({ op: 'del', ids: [mid] }); this.onChange('msgs'); }
@@ -517,10 +518,16 @@ export class Mail {
     v.rv++; this.saveConv(v); this.roster(v, gone); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   /** Hands the group to someone else in it. Everyone has to follow, and 0.3.0 can't, so it waits until all have a newer version. */
-  tooOld(v) { return v.members.filter((m) => m.a !== this.me && m.in && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a); }
+  tooOld(v) { return v.members.filter((m) => m.a !== this.me && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a); }
   handOver(id, a) {
     const v = this.convs.get(id); if (!v || v.admin !== this.me || v.left || a === this.me || !v.members.some((m) => m.a === a && m.in)) return;
     if (this.tooOld(v).length) throw new MailError('oldver');
+    v.asked = a; this.saveConv(v); this.queue(a, { t: 'go', g: v.gid }); this.toSelf({ op: 'group', v }); this.onChange('convs');
+  }
+  /** My answer when the owner asks me to look after the group. Nobody becomes an owner without saying yes. */
+  answerOwner(id, yes) { const v = this.convs.get(id); if (!v?.offer) return; delete v.offer; if (yes) v.willing = v.admin; this.saveConv(v); this.queue(v.admin, { t: 'ga', g: v.gid, y: yes ? 1 : 0 }); this.toSelf({ op: 'group', v }); this.onChange('convs'); }
+  passOn(v, a) {
+    delete v.asked; if (this.tooOld(v).length) { this.saveConv(v); return; }
     v.rv++; v.admin = a; this.saveConv(v); this.note(v, this.me, 'owner', { who: a }); this.roster(v, [], { adm: a }); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   newGroupPass(v) { const old = this.groupPass(v.gid); v.gpn = (v.gpn || 0) + 1; const p = this.groupPass(v.gid), me = v.members.find((m) => m.a === this.me); if (me) me.p = p; this.addPass(p, [old]); return p; }
@@ -792,7 +799,7 @@ export class Mail {
         if (p.poll && Array.isArray(p.poll.o)) { const o = p.poll.o.slice(0, 8).map((x) => clean(x, 80)).filter(Boolean); if (o.length > 1) m.poll = { q: clean(p.poll.q, 160), o }; }
         if (m.poll && m.poll.o.length === 3) { const ev = cleanEvent(p.ev); if (ev) m.ev = ev; }
         if (p.t === 'msg') { const li = cleanList(p.li); if (li) { m.li = li; m.x = listText(li); } }
-        if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me)) m.mn = 1;
+        if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me) && [this.self.name, member?.a ? this.publicName(g, this.me) : ''].some((y) => hasName(m.x, y))) m.mn = 1;
         if (p.who && w.isAddress(p.who.a)) m.who = { a: p.who.a, n: clean(p.who.n, 30) };
         if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
         if (paid) m.paid = paid;
@@ -813,18 +820,23 @@ export class Mail {
       case 'del': { const m = own(p.id); if (!m || m.from !== a) return; this.blank(m); this.onChange('msgs'); break; }
       case 'ttl': { const v = p.g ? g : this.convs.get('d:' + a); if (!v || (p.g && !member) || !Number.isInteger(p.s) || p.s < 0 || p.s > 366 * 86400) return; v.ttl = p.s; this.saveConv(v); this.note(v, a, 'ttl', { s: p.s }, ts); this.onChange('msgs'); break; }
       case 'li': { const m = own(p.id); if (!m?.li || m.gone || (p.g ? !inGroup : stranger)) return; if (listApply(m, p, a)) { this.save(['msgs', m.id, m]); this.onChange('msgs'); } break; }
+      case 'go': if (inGroup && g.admin === a) { g.offer = 1; g.mark = 1; this.saveConv(g); this.onChange('convs'); } break;
+      case 'ga': if (inGroup && g.admin === this.me && g.asked === a && member.in) { if (p.y) this.passOn(g, a); else { delete g.asked; this.note(g, a, 'nothanks'); this.saveConv(g); this.onChange('convs'); } } break;
       case 'pin': { const v = p.g ? g : this.convs.get('d:' + a), m = own(p.id); if (!v || (p.g && !inGroup) || (!p.g && stranger) || !m || m.gone || m.conv !== v.id) return; if (p.on) { if (v.pin === m.id) return; v.pin = m.id; this.note(v, a, 'pinned', {}, ts); } else if (v.pin === m.id) v.pin = ''; this.saveConv(v); this.onChange('msgs'); break; }
       case 'retry': if (w.isId(p.e)) this.resend(a, p.e); break;
       case 'gi': this.takeRoster(a, c, p, at, stranger); break;
-      case 'gj': { if (!g || g.admin !== this.me || !member || !/^[0-9a-f]{32}$/.test(p.gp || '')) return; const first = !member.in; member.in = 1; member.p = p.gp; if (named) member.n = named; g.rv++; this.saveConv(g); if (first) this.note(g, a, 'joined'); this.roster(g); this.onChange('convs'); break; }
-      case 'gl': { if (!g || !member) return; g.members = g.members.filter((m) => m.a !== a); this.note(g, a, 'left'); if (a === g.admin) g.noadmin = 1; if (g.admin === this.me) { g.rv++; this.newGroupPass(g); this.roster(g); } this.saveConv(g); this.onChange('convs'); break; }
+      case 'gj': { if (!g || g.admin !== this.me || g.invited || g.req || g.left || !member || !/^[0-9a-f]{32}$/.test(p.gp || '')) return; const first = !member.in; member.in = 1; member.p = p.gp; if (named) member.n = named; g.rv++; this.saveConv(g); if (first) this.note(g, a, 'joined'); this.roster(g); this.onChange('convs'); break; }
+      case 'gl': { if (!g || !member) return; g.members = g.members.filter((m) => m.a !== a); this.note(g, a, 'left'); if (a === g.admin) g.noadmin = 1; if (g.admin === this.me && !g.invited && !g.req && !g.left) { g.rv++; this.newGroupPass(g); this.roster(g); } this.saveConv(g); this.onChange('convs'); break; }
     }
   }
   takeRoster(a, c, p, at, stranger) {
     if (!w.isId(p.g) || !Array.isArray(p.m) || p.m.length > MAX_GROUP || !Number.isInteger(p.rv)) return;
     const id = 'g:' + p.g, old = this.convs.get(id);
     // The new owner's first list can arrive before the news that the group was handed over: keep it until then.
-    if (old && old.admin !== a && p.rv > old.rv && p.rv > (old.pend?.p.rv || 0) && old.members.some((x) => x.a === a && x.in)) { old.pend = { a, p, at }; this.saveConv(old); return; }
+    if (old && old.admin !== a && !old.invited && !old.left && !old.req && p.rv > old.rv && p.rv <= old.rv + 1000 && old.members.some((x) => x.a === a && x.in)) {
+      const had = old.pend?.[a]; if (!had || p.rv > had.p.rv) { old.pend = { ...old.pend, [a]: { at, p: { g: p.g, gn: clean(p.gn, 60), rv: p.rv, m: p.m.map((x) => ({ a: String(x?.a).slice(0, 64), n: clean(x?.n, 30), ...(x?.in ? { in: 1 } : {}), ...(typeof x?.p === 'string' ? { p: x.p.slice(0, 32) } : {}) })) } } }; this.saveConv(old); }
+      return;
+    }
     if (old && (old.admin !== a || p.rv <= old.rv)) return;
     const seen = new Set(), m = p.m.filter((x) => x && w.isAddress(x.a) && !seen.has(x.a) && seen.add(x.a)).map((x) => ({ a: x.a, n: clean(x.n, 30), ...(x.in ? { in: 1 } : {}), ...(/^[0-9a-f]{32}$/.test(x.p || '') ? { p: x.p } : {}) }));
     const inIt = m.some((x) => x.a === this.me), name = clean(p.gn, 60) || 'Group';
@@ -838,12 +850,13 @@ export class Mail {
     for (const x of old.members) if (!m.some((y) => y.a === x.a) && x.a !== this.me) { lost = true; this.note(old, a, 'removed', { who: x.a }, at); }
     old.name = name; old.rv = p.rv; old.members = m;
     const me = m.find((x) => x.a === this.me);
-    const heir = w.isAddress(p.adm) && p.adm !== a && m.some((x) => x.a === p.adm && x.in) ? p.adm : null;
-    if (heir) { old.admin = heir; delete old.noadmin; this.note(old, a, 'owner', { who: heir }, at); }
+    // Only for a group I am really in, and only to someone who was in it before; to me only if I said yes.
+    const heir = w.isAddress(p.adm) && p.adm !== a && !old.invited && !old.req && !old.left && m.some((x) => x.a === p.adm && x.in) && (p.adm === this.me ? old.willing === a : was.get(p.adm)?.in) ? p.adm : null;
+    if (heir) { old.admin = heir; delete old.noadmin; delete old.willing; delete old.offer; this.note(old, a, 'owner', { who: heir }, at); }
     if (!old.invited) { const knew = me.in; me.in = 1; me.p = lost ? this.newGroupPass(old) : this.groupPass(p.g); if ((lost || !knew) && old.admin !== this.me) this.queue(old.admin, { t: 'gj', g: p.g, gp: me.p }); }
-    const wait = old.pend; if (heir) delete old.pend;
+    const wait = heir && old.pend?.[heir]; if (heir) delete old.pend;
     this.saveConv(old); this.onChange('convs');
-    if (heir && wait?.a === heir) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
+    if (wait) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
   }
 
   // ------------------------------------------------------------------ my other devices
@@ -918,14 +931,16 @@ export class Mail {
   }
 }
 const listText = (l) => cleanText([l.t, ...l.i.map((x) => `${x.d ? '☑' : '☐'} ${x.x}`)].filter(Boolean).join('\n'));
+/** Is this name written with @ in the text? */
+function hasName(x, name) { const n = String(name || '').toLowerCase(); return !!n && new RegExp(`(^|[^\\p{L}\\p{N}_@])@${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u').test(String(x).toLowerCase()); }
 /** A shared list: a title and up to 50 things, each with a number of its own. */
 export function cleanList(l) {
   if (!l || typeof l !== 'object' || !Array.isArray(l.i) || l.i.length > 50) return null;
-  const seen = new Set(), i = l.i.filter((x) => x && /^[0-9a-f]{8}$/.test(x.k) && !seen.has(x.k) && seen.add(x.k)).map((x) => ({ k: x.k, x: clean(x.x, 120) })).filter((x) => x.x);
+  const seen = new Set(), i = l.i.filter((x) => x && typeof x.k === 'string' && /^[0-9a-f]{8}$/.test(x.k) && !seen.has(x.k) && seen.add(x.k)).map((x) => ({ k: x.k, x: clean(x.x, 120) })).filter((x) => x.x);
   return i.length ? { t: clean(l.t, 100), i } : null;
 }
 function listApply(m, p, by) {
-  if (!/^[0-9a-f]{8}$/.test(p.k || '')) return false; const i = m.li.i, at = i.findIndex((x) => x.k === p.k);
+  if (typeof p.k !== 'string' || !/^[0-9a-f]{8}$/.test(p.k)) return false; const i = m.li.i, at = i.findIndex((x) => x.k === p.k);
   if (p.gone) { if (at < 0) return false; i.splice(at, 1); }
   else if (typeof p.x === 'string') { const x = clean(p.x, 120); if (at >= 0 || !x || i.length >= 50) return false; i.push({ k: p.k, x }); }
   else { if (at < 0) return false; if (p.d) i[at].d = by; else delete i[at].d; }

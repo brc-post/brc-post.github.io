@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qyJsUudR3NO3pb2GycyOgNiObVzzAmTyrdcCMUZa7lY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SQ4dHA0s0tv/rw72vp1N2FxxwHkiodr4Ii21qmLi5YM='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -181,6 +181,7 @@ html[lang="zh-CN"] { --sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Micros
 .li { min-width: min(17rem, 70vw); } .lis { display: grid; gap: 1px; } .lis .row { gap: 0; } .lis button.grow { appearance: none; border: 0; background: none; color: inherit; display: flex; align-items: center; gap: 0.6rem; text-align: left; min-height: 2.4rem; padding: 0.2rem 0; } .lis i { flex: none; width: 1.35rem; height: 1.35rem; border-radius: 7px; border: 2px solid var(--hairline-strong); display: grid; place-items: center; } .lis [aria-checked=true] i { background: #4f4cf0; border-color: #4f4cf0; color: #fff; } .lis [aria-checked=true] span { text-decoration: line-through; color: var(--muted); } .lis i .ic { width: 0.95rem; height: 0.95rem; stroke-width: 3; } .lis .ib { width: 2rem; height: 2rem; opacity: 0.55; } .lis .ib .ic { width: 0.95rem; } .li input[type=text] { min-height: 2.4rem; padding: 0.3rem 0.6rem; }
 .vo { display: flex; align-items: center; gap: 0.35rem; min-width: 14rem; } .vo .ib { color: inherit; } .vo .ib:hover { background: rgba(125,130,145,.2); color: inherit; } .vo input[type=range] { flex: 1; min-width: 0; accent-color: var(--brand); height: 1.5rem; } .me .vo input[type=range] { accent-color: #fff; } .vo .small { font-variant-numeric: tabular-nums; } .rate { appearance: none; border: 0; border-radius: 8px; background: rgba(125,130,145,.2); color: inherit; font-size: 0.78rem; font-weight: 650; min-width: 2.5rem; min-height: 1.9rem; }
 .lks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; } .lks a { overflow-wrap: anywhere; } .or { text-align: center; } .viewer .pv, .viewer .nx { position: absolute; top: 50%; } .viewer .pv { left: 0.7rem; } .viewer .nx { right: 0.7rem; }
+.chipbar { display: none; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; } .finding .chipbar { display: flex; } .chipbar button { appearance: none; flex: none; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink-2); border-radius: 99px; min-height: 2.1rem; padding: 0 0.8rem; font-size: 0.86rem; font-weight: 550; } .chipbar button[aria-pressed=true] { background: #4f4cf0; border-color: transparent; color: #fff; }
 
 </style>
 </head>
@@ -16175,8 +16176,8 @@ zoo`.split("\n");
     }
     let ordered = tokens;
     if (numbers.some((n) => n !== null)) {
-      const seen = new Set(numbers);
-      const complete = numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 24) && seen.size === 24;
+      const seen2 = new Set(numbers);
+      const complete = numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= 24) && seen2.size === 24;
       if (!complete) {
         throw new Error("Some words are numbered and some aren't, or a number is missing or used twice. Number every word 1 to 24, or leave all the numbers out and type the words in order.");
       }
@@ -16704,11 +16705,11 @@ zoo`.split("\n");
     function onMutations(list) {
       if (busy || lang === "en" && !hasZh && !C2) return;
       run(() => {
-        const seen = /* @__PURE__ */ new Set();
+        const seen2 = /* @__PURE__ */ new Set();
         for (const m of list) {
           if (m.type === "characterData") {
-            if (!seen.has(m.target)) {
-              seen.add(m.target);
+            if (!seen2.has(m.target)) {
+              seen2.add(m.target);
               walk(m.target);
             }
             continue;
@@ -16718,12 +16719,12 @@ zoo`.split("\n");
             if (t.nodeType === 1 && (fieldHint(t) ? !skipped(t.parentElement) : !skipped(t))) doAttrs(t);
             continue;
           }
-          if (t.nodeType === 1 && !seen.has(t) && !skipped(t)) {
-            seen.add(t);
+          if (t.nodeType === 1 && !seen2.has(t) && !skipped(t)) {
+            seen2.add(t);
             doSentence(t) || null;
           }
-          for (const n of m.addedNodes) if (!seen.has(n)) {
-            seen.add(n);
+          for (const n of m.addedNodes) if (!seen2.has(n)) {
+            seen2.add(n);
             walk(n);
           }
         }
@@ -17515,7 +17516,24 @@ zoo`.split("\n");
       Small: "\u5C0F",
       Normal: "\u6B63\u5E38",
       Large: "\u5927",
-      "Very large": "\u7279\u5927"
+      "Very large": "\u7279\u5927",
+      "Show only": "\u53EA\u663E\u793A",
+      Photos: "\u7167\u7247",
+      Links: "\u94FE\u63A5",
+      Voice: "\u8BED\u97F3",
+      Lists: "\u6E05\u5355",
+      BRC: "BRC",
+      "Add to the list": "\u6DFB\u52A0\u5230\u6E05\u5355",
+      "This isn't one of your people. The name is what they call themselves.": "\u6B64\u4EBA\u4E0D\u5728\u4F60\u7684\u8054\u7CFB\u4EBA\u4E2D\u3002\u8FD9\u4E2A\u540D\u5B57\u662F\u5BF9\u65B9\u81EA\u5DF1\u53D6\u7684\u3002",
+      "That letter is sealed for a different mailbox, so they couldn't open it.": "\u8FD9\u5C01\u4FE1\u662F\u5BC6\u5C01\u7ED9\u53E6\u4E00\u4E2A\u4FE1\u7BB1\u7684\uFF0C\u5BF9\u65B9\u65E0\u6CD5\u6253\u5F00\u3002",
+      "{0} asks you to look after this group: who is in it, and its name.": "{0} \u8BF7\u4F60\u7BA1\u7406\u8FD9\u4E2A\u7FA4\uFF1A\u6210\u5458\u548C\u7FA4\u540D\u3002",
+      "I'll do it": "\u6211\u6765\u7BA1\u7406",
+      "Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them.": "\u6709\u522B\u4EBA\u5728\u53D1\u9001\u8FD9\u4E2A\u7FA4\u7684\u66F4\u6539\uFF0C\u800C\u7BA1\u7406\u8005\u8FD8\u6CA1\u6709\u786E\u8BA4\u3002\u8BF7\u95EE\u95EE\u7BA1\u7406\u8005\u3002",
+      "would rather not look after the group": "\u4E0D\u60F3\u7BA1\u7406\u8FD9\u4E2A\u7FA4",
+      "Waiting for an answer from": "\u6B63\u5728\u7B49\u5F85\u56DE\u7B54\uFF1A",
+      "Choose someone else": "\u9009\u62E9\u522B\u4EBA",
+      "is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.": "\u4F1A\u5148\u6536\u5230\u8BE2\u95EE\u3002\u5982\u679C\u5BF9\u65B9\u540C\u610F\uFF0C\u5C31\u7531\u5BF9\u65B9\u51B3\u5B9A\u8C01\u5728\u7FA4\u91CC\uFF0C\u4F60\u81EA\u5DF1\u65E0\u6CD5\u64A4\u9500\u3002",
+      "Ask them": "\u8BE2\u95EE\u5BF9\u65B9"
     },
     p: [
       [
@@ -21930,11 +21948,7 @@ ${body}`);
     }
     /** Whoever is named with @ in a message to a group. */
     mentioned(v, x) {
-      const t = x.toLowerCase();
-      return this.members(v).filter((a) => {
-        const n = this.publicName(v, a).toLowerCase();
-        return n && new RegExp(`(^|[^\\p{L}\\p{N}_@])@${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "u").test(t);
-      });
+      return this.members(v).filter((a) => hasName(x, this.publicName(v, a)));
     }
     /** A message that waits for its time: send it now, or choose another time. */
     reschedule(mid, at = 0) {
@@ -22046,7 +22060,7 @@ ${body}`);
         this.toAll(v, p);
         return;
       }
-      const seen = [...m.tos || [], ...m.cc || []], to = m.from === this.me ? Object.keys(m.to || {}) : seen.includes(this.me) ? [m.from, ...seen] : [m.from];
+      const seen2 = [...m.tos || [], ...m.cc || []], to = m.from === this.me ? Object.keys(m.to || {}) : seen2.includes(this.me) ? [m.from, ...seen2] : [m.from];
       for (const a of new Set(to)) if (a !== this.me) this.queue(a, p);
     }
     react(mid, e) {
@@ -22086,7 +22100,8 @@ ${body}`);
         o.p.x = x;
         this.save(["out", o.id, o]);
       }
-      this.toThese(this.convs.get(m.conv), m, { t: "ed", id: mid, x });
+      const held = new Set([...this.out.values()].filter((o) => o.mid === mid && !o.items && o.at > this.now()).map((o) => o.a));
+      if (!held.size) this.toThese(this.convs.get(m.conv), m, { t: "ed", id: mid, x });
       this.syncMsg(m);
       this.onChange("msgs");
     }
@@ -22303,12 +22318,35 @@ ${body}`);
     }
     /** Hands the group to someone else in it. Everyone has to follow, and 0.3.0 can't, so it waits until all have a newer version. */
     tooOld(v) {
-      return v.members.filter((m) => m.a !== this.me && m.in && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a);
+      return v.members.filter((m) => m.a !== this.me && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a);
     }
     handOver(id, a) {
       const v = this.convs.get(id);
       if (!v || v.admin !== this.me || v.left || a === this.me || !v.members.some((m) => m.a === a && m.in)) return;
       if (this.tooOld(v).length) throw new MailError("oldver");
+      v.asked = a;
+      this.saveConv(v);
+      this.queue(a, { t: "go", g: v.gid });
+      this.toSelf({ op: "group", v });
+      this.onChange("convs");
+    }
+    /** My answer when the owner asks me to look after the group. Nobody becomes an owner without saying yes. */
+    answerOwner(id, yes) {
+      const v = this.convs.get(id);
+      if (!v?.offer) return;
+      delete v.offer;
+      if (yes) v.willing = v.admin;
+      this.saveConv(v);
+      this.queue(v.admin, { t: "ga", g: v.gid, y: yes ? 1 : 0 });
+      this.toSelf({ op: "group", v });
+      this.onChange("convs");
+    }
+    passOn(v, a) {
+      delete v.asked;
+      if (this.tooOld(v).length) {
+        this.saveConv(v);
+        return;
+      }
       v.rv++;
       v.admin = a;
       this.saveConv(v);
@@ -22912,7 +22950,7 @@ ${body}`);
               m.x = listText(li);
             }
           }
-          if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me)) m.mn = 1;
+          if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me) && [this.self.name, member?.a ? this.publicName(g, this.me) : ""].some((y) => hasName(m.x, y))) m.mn = 1;
           if (p.who && isAddress(p.who.a)) m.who = { a: p.who.a, n: clean3(p.who.n, 30) };
           if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
           if (paid) m.paid = paid;
@@ -23007,6 +23045,25 @@ ${body}`);
           }
           break;
         }
+        case "go":
+          if (inGroup && g.admin === a) {
+            g.offer = 1;
+            g.mark = 1;
+            this.saveConv(g);
+            this.onChange("convs");
+          }
+          break;
+        case "ga":
+          if (inGroup && g.admin === this.me && g.asked === a && member.in) {
+            if (p.y) this.passOn(g, a);
+            else {
+              delete g.asked;
+              this.note(g, a, "nothanks");
+              this.saveConv(g);
+              this.onChange("convs");
+            }
+          }
+          break;
         case "pin": {
           const v = p.g ? g : this.convs.get("d:" + a), m = own2(p.id);
           if (!v || p.g && !inGroup || !p.g && stranger || !m || m.gone || m.conv !== v.id) return;
@@ -23026,7 +23083,7 @@ ${body}`);
           this.takeRoster(a, c, p, at, stranger);
           break;
         case "gj": {
-          if (!g || g.admin !== this.me || !member || !/^[0-9a-f]{32}$/.test(p.gp || "")) return;
+          if (!g || g.admin !== this.me || g.invited || g.req || g.left || !member || !/^[0-9a-f]{32}$/.test(p.gp || "")) return;
           const first = !member.in;
           member.in = 1;
           member.p = p.gp;
@@ -23043,7 +23100,7 @@ ${body}`);
           g.members = g.members.filter((m) => m.a !== a);
           this.note(g, a, "left");
           if (a === g.admin) g.noadmin = 1;
-          if (g.admin === this.me) {
+          if (g.admin === this.me && !g.invited && !g.req && !g.left) {
             g.rv++;
             this.newGroupPass(g);
             this.roster(g);
@@ -23057,13 +23114,16 @@ ${body}`);
     takeRoster(a, c, p, at, stranger) {
       if (!isId(p.g) || !Array.isArray(p.m) || p.m.length > MAX_GROUP || !Number.isInteger(p.rv)) return;
       const id = "g:" + p.g, old = this.convs.get(id);
-      if (old && old.admin !== a && p.rv > old.rv && p.rv > (old.pend?.p.rv || 0) && old.members.some((x) => x.a === a && x.in)) {
-        old.pend = { a, p, at };
-        this.saveConv(old);
+      if (old && old.admin !== a && !old.invited && !old.left && !old.req && p.rv > old.rv && p.rv <= old.rv + 1e3 && old.members.some((x) => x.a === a && x.in)) {
+        const had = old.pend?.[a];
+        if (!had || p.rv > had.p.rv) {
+          old.pend = { ...old.pend, [a]: { at, p: { g: p.g, gn: clean3(p.gn, 60), rv: p.rv, m: p.m.map((x) => ({ a: String(x?.a).slice(0, 64), n: clean3(x?.n, 30), ...x?.in ? { in: 1 } : {}, ...typeof x?.p === "string" ? { p: x.p.slice(0, 32) } : {} })) } } };
+          this.saveConv(old);
+        }
         return;
       }
       if (old && (old.admin !== a || p.rv <= old.rv)) return;
-      const seen = /* @__PURE__ */ new Set(), m = p.m.filter((x) => x && isAddress(x.a) && !seen.has(x.a) && seen.add(x.a)).map((x) => ({ a: x.a, n: clean3(x.n, 30), ...x.in ? { in: 1 } : {}, .../^[0-9a-f]{32}$/.test(x.p || "") ? { p: x.p } : {} }));
+      const seen2 = /* @__PURE__ */ new Set(), m = p.m.filter((x) => x && isAddress(x.a) && !seen2.has(x.a) && seen2.add(x.a)).map((x) => ({ a: x.a, n: clean3(x.n, 30), ...x.in ? { in: 1 } : {}, .../^[0-9a-f]{32}$/.test(x.p || "") ? { p: x.p } : {} }));
       const inIt = m.some((x) => x.a === this.me), name = clean3(p.gn, 60) || "Group";
       if (!old) {
         if (!inIt || this.groups().filter((x) => x.invited && x.admin === a).length >= 5) return;
@@ -23103,10 +23163,12 @@ ${body}`);
       old.rv = p.rv;
       old.members = m;
       const me = m.find((x) => x.a === this.me);
-      const heir = isAddress(p.adm) && p.adm !== a && m.some((x) => x.a === p.adm && x.in) ? p.adm : null;
+      const heir = isAddress(p.adm) && p.adm !== a && !old.invited && !old.req && !old.left && m.some((x) => x.a === p.adm && x.in) && (p.adm === this.me ? old.willing === a : was.get(p.adm)?.in) ? p.adm : null;
       if (heir) {
         old.admin = heir;
         delete old.noadmin;
+        delete old.willing;
+        delete old.offer;
         this.note(old, a, "owner", { who: heir }, at);
       }
       if (!old.invited) {
@@ -23115,11 +23177,11 @@ ${body}`);
         me.p = lost ? this.newGroupPass(old) : this.groupPass(p.g);
         if ((lost || !knew) && old.admin !== this.me) this.queue(old.admin, { t: "gj", g: p.g, gp: me.p });
       }
-      const wait = old.pend;
+      const wait = heir && old.pend?.[heir];
       if (heir) delete old.pend;
       this.saveConv(old);
       this.onChange("convs");
-      if (heir && wait?.a === heir) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
+      if (wait) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
     }
     // ------------------------------------------------------------------ my other devices
     takeSync(p, dev) {
@@ -23364,13 +23426,17 @@ ${body}`);
     }
   };
   var listText = (l) => cleanText([l.t, ...l.i.map((x) => `${x.d ? "\u2611" : "\u2610"} ${x.x}`)].filter(Boolean).join("\n"));
+  function hasName(x, name) {
+    const n = String(name || "").toLowerCase();
+    return !!n && new RegExp(`(^|[^\\p{L}\\p{N}_@])@${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "u").test(String(x).toLowerCase());
+  }
   function cleanList(l) {
     if (!l || typeof l !== "object" || !Array.isArray(l.i) || l.i.length > 50) return null;
-    const seen = /* @__PURE__ */ new Set(), i = l.i.filter((x) => x && /^[0-9a-f]{8}$/.test(x.k) && !seen.has(x.k) && seen.add(x.k)).map((x) => ({ k: x.k, x: clean3(x.x, 120) })).filter((x) => x.x);
+    const seen2 = /* @__PURE__ */ new Set(), i = l.i.filter((x) => x && typeof x.k === "string" && /^[0-9a-f]{8}$/.test(x.k) && !seen2.has(x.k) && seen2.add(x.k)).map((x) => ({ k: x.k, x: clean3(x.x, 120) })).filter((x) => x.x);
     return i.length ? { t: clean3(l.t, 100), i } : null;
   }
   function listApply(m, p, by) {
-    if (!/^[0-9a-f]{8}$/.test(p.k || "")) return false;
+    if (typeof p.k !== "string" || !/^[0-9a-f]{8}$/.test(p.k)) return false;
     const i = m.li.i, at = i.findIndex((x) => x.k === p.k);
     if (p.gone) {
       if (at < 0) return false;
@@ -24628,16 +24694,31 @@ ${message}`);
     }
     return null;
   }
+  var cut = (s, ch) => {
+    let n = s.length;
+    while (n && s[n - 1] === ch) n--;
+    return s.slice(0, n);
+  };
+  var seen = /* @__PURE__ */ new Map();
   function findLinks(text) {
-    const cards2 = [], t = String(text || "");
-    if (!t.includes("github.io/")) return { cards: cards2, rest: t };
+    const t = String(text || "");
+    if (!t.includes("github.io/")) return { cards: [], rest: t };
+    if (!seen.has(t)) {
+      if (seen.size > 300) seen.clear();
+      seen.set(t, look(t));
+    }
+    return seen.get(t);
+  }
+  var forgetLinks = () => seen.clear();
+  function look(t) {
+    const cards2 = [];
     const rest = t.replace(RE, (raw) => {
-      const url2 = raw.replace(/[.]+$/, ""), c = cards2.length < 3 ? readLink(url2) : null;
+      const url2 = cut(raw, "."), c = cards2.length < 3 ? readLink(url2) : null;
       if (!c) return raw;
       cards2.push({ ...c, url: url2 });
       return raw.slice(url2.length);
     });
-    return { cards: cards2, rest: cards2.length ? rest.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim() : t };
+    return { cards: cards2, rest: cards2.length ? rest.split("\n").map((l) => l.trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n").trim() : t };
   }
   var openSealed = (code, wallet2) => openNote(linkToSealed(code), wallet2);
   function readPayLink(text) {
@@ -25478,6 +25559,7 @@ ${message}`);
     stopVoice();
     clearUrls();
     letterOpen.clear();
+    forgetLinks();
     $("#paper")?.remove();
     for (const id of ["nav", "list", "pane", "tabs"]) $("#" + id).replaceChildren();
     Object.assign(S, { conv: null, page: null, compose: null, q: "", nav: "inbox", files: [], reply: null, edit: null });
@@ -25685,7 +25767,7 @@ ${message}`);
       f[k.toLowerCase()] = v.toLowerCase();
       return "";
     }).trim().toLowerCase(), out = [];
-    const has = { file: (m) => m.at, link: (m) => /https?:/.test(m.x), star: (m) => m.star };
+    const has = { photo: (m) => m.at?.some((f2) => f2.type.startsWith("image/")), voice: (m) => m.at?.some((f2) => f2.type.startsWith("audio/")), list: (m) => m.li, brc: (m) => m.brc, file: (m) => m.at, link: (m) => /https?:/.test(m.x), star: (m) => m.star };
     for (const m of [...M2.msgs.values()].sort((a, b) => b.ts - a.ts)) {
       const v = M2.convs.get(m.conv);
       if (m.kind === "note" || m.gone || !v || v.req && M2.contact(v.req)?.state === "blocked") continue;
@@ -25748,7 +25830,17 @@ ${message}`);
         S.q = e.target.value.trim();
         drawList();
       } });
-      head = el("div", { class: "lh" }, el("div", { class: "row" }, el("h1", { class: "grow" }), el("span", { class: "hb row" })), el("div", { class: "search" }, icon("search"), q));
+      head = el("div", { class: "lh" }, el("div", { class: "row" }, el("h1", { class: "grow" }), el("span", { class: "hb row" })), el("div", { class: "search" }, icon("search"), q), el("div", { class: "chipbar", role: "group", "aria-label": "Show only", onpointerdown: (e) => e.preventDefault() }, [["photo", "Photos"], ["file", "Files"], ["link", "Links"], ["voice", "Voice"], ["list", "Lists"], ["brc", "BRC"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => {
+        const on = S.q.includes(`has:${k}`);
+        S.q = [S.q.replace(/\bhas:\w*/g, "").trim(), on ? "" : `has:${k}`].filter(Boolean).join(" ");
+        q.value = S.q;
+        drawList();
+        q.focus();
+      } }, t))));
+      q.addEventListener("focus", () => head.classList.add("finding"));
+      q.addEventListener("blur", () => {
+        if (!S.q) head.classList.remove("finding");
+      });
       L3.replaceChildren(head, el("div", { class: "strips" }), el("div", { class: "rows" }), el("button", { type: "button", class: "fab", "aria-label": "Write", onclick: (e) => writeMenu(e.currentTarget) }, icon("pen")));
     }
     const h2 = $("h1", head), key = S.q ? "Search" : S.label ? "l:" + S.label : NAV[S.nav]?.[1] || "Inbox";
@@ -25758,6 +25850,8 @@ ${message}`);
     }
     const qi = $("input", head);
     if (qi.value.trim() !== S.q) qi.value = S.q;
+    if (!S.q && document.activeElement !== qi) head.classList.remove("finding");
+    for (const c of head.querySelectorAll(".chipbar button")) c.setAttribute("aria-pressed", String(S.q.includes(`has:${c.dataset.k}`)));
     const emptyBin = async () => {
       if (await ask("Empty the bin?", "Everything in it is removed from this device for good.", "Empty the bin", { danger: true })) {
         for (const v of convs()) if (v.bin) await M2.removeConv(v.id);
@@ -26085,11 +26179,11 @@ ${m.x || ""}${(m.at || []).map((f) => `
   function convStrips(v) {
     const out = [], a = v.req, IMIT = "Careful: this address imitates an official BRC Works address.";
     if (a && M2.contact(a)?.state !== "friend") {
-      const paid = M2.list(v.id).some((m) => m.paid), look = lookalikeOf(a);
+      const paid = M2.list(v.id).some((m) => m.paid), look2 = lookalikeOf(a);
       out.push(el(
         "div",
-        { class: "strip " + (look ? "r" : "b") },
-        look ? el("b", {}, IMIT) : null,
+        { class: "strip " + (look2 ? "r" : "b") },
+        look2 ? el("b", {}, IMIT) : null,
         el("span", {}, own(nameOf(a), "b"), " isn't in your people yet. The name is what they call themselves."),
         sameName(a) ? el("b", {}, "You already know someone with this name. This is a different mailbox.") : null,
         paid ? el("span", { class: "small" }, "They paid a stamp to reach you.") : null,
@@ -26116,6 +26210,8 @@ ${m.x || ""}${(m.at || []).map((f) => `
     if (v.kind === "dm" && !a && lookalikeOf(v.a)) out.push(el("div", { class: "strip r" }, IMIT));
     if (v.kind === "dm" && !a && sameName(v.a)) out.push(el("div", { class: "strip" }, "Someone else you know has the same name. Look at their six words if you aren't sure who this is."));
     if (v.noadmin && !v.left) out.push(el("div", { class: "strip" }, "The person who made this group has left, so nobody can add or remove people now."));
+    if (v.offer && !v.left && !v.invited) out.push(el("div", { class: "strip b" }, el("span", {}, own(nameOf(v.admin), "b"), " asks you to look after this group: who is in it, and its name."), el("div", { class: "row" }, btn("I'll do it", () => M2.answerOwner(v.id, true), "sm"), btn("No thanks", () => M2.answerOwner(v.id, false), "sm"))));
+    if (v.pend && !v.left && Object.values(v.pend).some((x) => Date.now() - x.at > 36e5)) out.push(el("div", { class: "strip" }, "Someone else is sending changes to this group, and the person who looks after it hasn't confirmed that. Ask them."));
     if (v.pin) out.push(pinStrip(v));
     if (S.find?.conv === v.id) out.push(findBar(v));
     return out.filter(Boolean);
@@ -26150,7 +26246,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
   }
   function noteText(m) {
     const n = (a) => own(meOr(a)), who = n(m.from), t = (s) => el("span", {}, s);
-    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], owner: () => [who, " ", t("handed the group to"), " ", n(m.who)], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
+    return { ttl: () => m.s ? [who, " ", t("set messages to disappear after"), " ", t(ttlName(m.s))] : [who, " ", t("turned disappearing messages off")], made: () => [who, " ", t("made the group")], renamed: () => [own(m.was), " ", t("now goes by"), " ", own(m.x)], nothanks: () => [who, " ", t("would rather not look after the group")], owner: () => [who, " ", t("handed the group to"), " ", n(m.who)], pinned: () => [who, " ", t("pinned a message")], joined: () => [who, " ", t("joined")], left: () => [who, " ", t("left")], named: () => [who, " ", t("named the group"), " ", own(m.x)], added: () => [who, " ", t("invited"), " ", n(m.who)], removed: () => [who, " ", t("removed"), " ", n(m.who)], youout: () => [t("You were removed from the group")] }[m.what]?.() || "";
   }
   function chatView(v) {
     const all = M2.list(v.id), l = all.slice(-S.shown), box = el("div", { class: "chat" }), near = (a, b) => a && b && a.kind !== "note" && b.kind !== "note" && a.from === b.from && Math.abs(b.ts - a.ts) < 3e5 && day(a.ts) === day(b.ts);
@@ -26178,8 +26274,17 @@ ${m.x || ""}${(m.at || []).map((f) => `
   var ALLEMO = "\u{1F600} \u{1F604} \u{1F605} \u{1F602} \u{1F642} \u{1F609} \u{1F60A} \u{1F60D} \u{1F618} \u{1F60E} \u{1F914} \u{1F610} \u{1F644} \u{1F634} \u{1F62E} \u{1F622} \u{1F62D} \u{1F621} \u{1F92F} \u{1F973} \u{1F917} \u{1F91D} \u{1F44D} \u{1F44E} \u{1F44F} \u{1F64F} \u{1F4AA} \u{1F44B} \u{1F44C} \u270C\uFE0F \u{1F91E} \u{1F440} \u2764\uFE0F \u{1F9E1} \u{1F49B} \u{1F49A} \u{1F499} \u{1F49C} \u{1F494} \u{1F525} \u2728 \u{1F389} \u{1F382} \u{1F381} \u2615 \u{1F375} \u{1F355} \u{1F951} \u{1F33F} \u{1F331} \u{1F338} \u{1F33B} \u2600\uFE0F \u{1F327}\uFE0F \u{1F308} \u{1F30B} \u{1F408} \u{1F415} \u{1F412} \u{1F99C} \u23F0 \u{1F4E6} \u{1F4EC} \u2709\uFE0F \u{1F4CE} \u{1F4F7} \u{1F512} \u{1F511} \u26CF\uFE0F \u{1FA99} \u2705 \u274C \u2753 \u2757".split(" ");
   var emoGrid = (list, pick) => el("div", { class: "emo", translate: "no" }, list.map((e) => el("button", { type: "button", "aria-label": e, onclick: () => {
     closeMenu();
+    usedEmo(e);
     pick(e);
   } }, e)));
+  var usedEmo = (e) => {
+    prefs.emo = [e, ...(Array.isArray(prefs.emo) ? prefs.emo : []).filter((x) => x !== e)].slice(0, 16);
+    savePrefs();
+  };
+  var allEmo = () => {
+    const r = (Array.isArray(prefs.emo) ? prefs.emo : []).filter((e) => ALLEMO.includes(e) || EMO.includes(e));
+    return [.../* @__PURE__ */ new Set([...r, ...ALLEMO])];
+  };
   function msgMenu(at, m, v) {
     const mine = m.from === M2.me, can = !v.req && !m.gone && !v.left;
     const back = async () => {
@@ -26298,7 +26403,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
       Object.keys(rx).length ? el("div", { class: "rx", translate: "no" }, Object.entries(rx).map(([e, l]) => el("button", { type: "button", class: l.includes(M2.me) ? "on" : "", disabled: !can, title: l.map((a) => meOr(a)).join(", "), onclick: () => M2.react(m.id, e) }, `${e}${l.length > 1 ? " " + l.length : ""}`))) : null,
       !mine && SCAM.test(m.x) ? el("div", { class: "meta" }, icon("warn", "bad"), el("span", { class: "bad" }, "Never send anyone a key, password or recovery words.")) : null,
       meta ? el("div", { class: "meta" }, m.star ? icon("star") : null, waiting(m) ? [icon("clock"), el("span", {}, full(m.when)), linkBtn("Change", (e) => whenMenu(e.currentTarget, m))] : [el("span", {}, hm(m.ts)), m.ed && !m.gone ? el("span", {}, "edited") : null, m.mn ? el("span", { class: "tag b" }, "Names you") : null, m.ttl ? icon("timer") : null, fail ? [el("span", { class: "bad" }, failText(fail)), linkBtn("Try again", () => M2.retrySend(m.id))] : mine ? stampOr(m) : null]) : null,
-      el("div", { class: "act" }, can ? [ib("smile", "React", (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x2) => M2.react(m.id, x2))])), ib("reply", "Reply", () => startReply(m))] : null, ib("more", "More", (e) => msgMenu(e.currentTarget, m, v)))
+      el("div", { class: "act" }, can ? [ib("smile", "React", (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x2) => M2.react(m.id, x2))])), ib("reply", "Reply", () => startReply(m))] : null, ib("more", "More", (e) => msgMenu(e.currentTarget, m, v)))
     );
     hold(n.querySelector(".bub"), (p) => msgMenu(p, m, v));
     if (can) swipe(n, () => startReply(m));
@@ -26449,7 +26554,7 @@ ${m.x || ""}${(m.at || []).map((f) => `
         S.stick = true;
         M2.sendChat(v.id, { who: { a, n: M2.contact(a)?.their || M2.contact(a)?.name || "" } });
       }, true)], !self2 && ["clock", "Send later", () => t.value.trim() || S.files.length ? later2() : toast("Write the message first.")], ["timer", "Disappearing messages", () => ttlSheet(v)]]);
-      const smile = (e) => menu(e.currentTarget, [emoGrid(ALLEMO, (x) => {
+      const smile = (e) => menu(e.currentTarget, [emoGrid(allEmo(), (x) => {
         t.setRangeText(x, t.selectionStart, t.selectionEnd, "end");
         t.focus();
         paint();
@@ -26661,8 +26766,9 @@ ${m.x || ""}${(m.at || []).map((f) => `
   var letterOpen = /* @__PURE__ */ new Map();
   var askOf = (m) => {
     const q = m.re && M2.msgs.get(m.re);
-    return q?.brc && q.conv === m.conv && q.from !== m.from ? q.brc : null;
+    return q?.brc && q.conv === m.conv && q.from !== m.from && (q.from === M2.me || m.from === M2.me) ? q.brc : null;
   };
+  var signer = (a, hidden) => [el("span", { class: "mono muted" }, shortA(a)), lookalikeOf(a) ? el("span", { class: "bad small" }, "Careful: this address imitates an official BRC Works address.") : null, hidden ? el("span", { class: "bad small" }, "It contains hidden characters.") : null, ["friend", "out"].includes(M2.contact(a)?.state) || a === M2.me || officialFor(a) ? null : el("span", { class: "small muted" }, "This isn't one of your people. The name is what they call themselves.")];
   function linkCards(m, list) {
     const v = M2.convs.get(m.conv), stranger = !!v?.req, box = (...k) => el("div", { class: "card2" }, ...k), imit = (a) => lookalikeOf(a) ? el("span", { class: "bad small" }, "Careful: this address imitates an official BRC Works address.") : null;
     return list.map((l) => {
@@ -26690,13 +26796,13 @@ ${m.x || ""}${(m.at || []).map((f) => `
           letterOpen.set(m.id + l.code.slice(0, 40), x);
           drawPane();
         };
-        return box(cardHead("lock", "A sealed letter from BRC Post"), o?.err ? el("span", { class: "bad small" }, "This letter is damaged. Ask for it again.") : o ? [o.signed ? el("span", { class: "small " + (o.signatureValid ? "good" : "bad") }, o.signatureValid ? ["Signed by ", own(nameOf(o.from), "b")] : "The signature inside is not genuine.") : el("span", { class: "small muted" }, "Not signed: it doesn't say who wrote it."), SCAM.test(o.message) ? el("span", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, rich(o.message, { links: !stranger })] : el("span", { class: "small muted" }, mine ? "Sealed for your mailbox." : [el("span", {}, "Only this mailbox can open it:"), " ", own(nameOf(l.a), "b")]), el("div", { class: "row" }, mine && !o ? btn("Open it here", open, "sm main") : mine && o && !o.err ? btn("Close it", () => {
+        return box(cardHead("lock", "A sealed letter from BRC Post"), o?.err ? el("span", { class: "bad small" }, "This letter is damaged. Ask for it again.") : o ? [o.signed ? el("span", { class: "small " + (o.signatureValid ? "good" : "bad") }, o.signatureValid ? ["Signed by ", own(nameOf(o.from), "b")] : "The signature inside is not genuine.") : null, o.signed ? null : el("span", { class: "small muted" }, "Not signed: it doesn't say who wrote it."), o.signed && o.signatureValid ? signer(o.from, o.hidden) : null, SCAM.test(o.message) ? el("span", { class: "bad small" }, "Never send anyone a key, password or recovery words.") : null, rich(o.message, { links: !stranger })] : el("span", { class: "small muted" }, mine ? "Sealed for your mailbox." : [el("span", {}, "Only this mailbox can open it:"), " ", own(nameOf(l.a), "b")]), el("div", { class: "row" }, mine && !o ? btn("Open it here", open, "sm main") : mine && o && !o.err ? btn("Close it", () => {
           letterOpen.delete(m.id + l.code.slice(0, 40));
           drawPane();
         }, "sm") : null, btn("Copy link", () => copy(l.url), "sm")));
       }
       if (l.k === "words") return box(cardHead("lock", "A letter with secret words"), el("span", { class: "small muted" }, "It opens in BRC Post with five words. They should reach you another way, such as a phone call."), el("div", { class: "row" }, goto("Open in BRC Post", l.url), btn("Copy link", () => copy(l.url), "sm")));
-      if (l.k === "signed") return box(cardHead("shield", "A signed message"), l.s.valid ? [el("span", { class: "small good" }, ["Genuine: signed by ", own(nameOf(l.s.address), "b")]), el("span", { class: "mono muted" }, shortA(l.s.address)), imit(l.s.address), l.s.hidden ? el("span", { class: "bad small" }, "It contains hidden characters.") : null, el("blockquote", { class: "tx", translate: "no" }, l.s.message.slice(0, 2e3)), el("span", { class: "small muted" }, "This proves which address signed it, not who that is.")] : el("span", { class: "bad small" }, "Not genuine: the text was changed, or this address didn't sign it."), el("div", { class: "row" }, goto("Open in BRC Post", l.url)));
+      if (l.k === "signed") return box(cardHead("shield", "A signed message"), l.s.valid ? [el("span", { class: "small good" }, ["Genuine: signed by ", own(nameOf(l.s.address), "b")]), signer(l.s.address, l.s.hidden), el("blockquote", { class: "tx", translate: "no" }, l.s.message.slice(0, 2e3)), el("span", { class: "small muted" }, "This proves which address signed it, not who that is.")] : el("span", { class: "bad small" }, "Not genuine: the text was changed, or this address didn't sign it."), el("div", { class: "row" }, goto("Open in BRC Post", l.url)));
       return box(cardHead("warn", "A damaged link"), el("span", { class: "small muted" }, "Part of it is missing. Ask for it again."));
     });
   }
@@ -26730,6 +26836,10 @@ ${m.x || ""}${(m.at || []).map((f) => `
   );
   async function handOver(code, kind, to) {
     const url2 = `${POST}#${kind}=${code}`, l = readLink(url2);
+    if (l?.k === "letter" && to && l.a !== to) {
+      toast("That letter is sealed for a different mailbox, so they couldn't open it.");
+      return;
+    }
     if (!l || l.k === "broken") {
       toast("That link is damaged. Copy it again in BRC Post.");
       return;
@@ -27464,13 +27574,13 @@ ${ev.w}`)) return;
     } }), box = el("div", { class: "pick", role: "listbox", style: "max-height:50vh;overflow:auto" });
     let at = 0;
     const all = () => {
-      const f = q.value.trim().toLowerCase(), ok = (x) => !f || x.toLowerCase().includes(f), seen = /* @__PURE__ */ new Set(), out = [];
+      const f = q.value.trim().toLowerCase(), ok = (x) => !f || x.toLowerCase().includes(f), seen2 = /* @__PURE__ */ new Set(), out = [];
       for (const v of convs().sort((a, b) => b.last - a.last)) if (!v.bin && ok(convTitle(v))) {
         out.push([convFace(v, "s"), convTitle(v), () => openConv(v.id)]);
-        if (v.a) seen.add(v.a);
+        if (v.a) seen2.add(v.a);
       }
       if (f) {
-        for (const c of M2.contacts.values()) if (["friend", "out"].includes(c.state) && !seen.has(c.a) && ok(nameOf(c.a))) out.push([face(c.a, "s"), nameOf(c.a), () => startChat(c.a)]);
+        for (const c of M2.contacts.values()) if (["friend", "out"].includes(c.state) && !seen2.has(c.a) && ok(nameOf(c.a))) out.push([face(c.a, "s"), nameOf(c.a), () => startChat(c.a)]);
       }
       if (f) {
         for (const k of [...FOLDERS, "people"]) if (ok(T(NAV[k][1]))) out.push([el("span", { class: "av s", "data-c": 7 }, icon(NAV[k][0])), T(NAV[k][1]), () => goNav(k)]);
@@ -27514,7 +27624,7 @@ ${ev.w}`)) return;
       t.focus();
       paint();
     };
-    const look = () => {
+    const look2 = () => {
       const m = /(^|\s)@([\p{L}\p{N}_. -]{0,20})$/u.exec(t.value.slice(0, t.selectionStart));
       if (!m) {
         close();
@@ -27532,14 +27642,14 @@ ${ev.w}`)) return;
     };
     t.addEventListener("input", () => {
       sel = 0;
-      look();
+      look2();
     });
     t.addEventListener("blur", close);
     t.addEventListener("keydown", (e) => {
       if (!opts2.length || e.isComposing) return;
       if (["ArrowDown", "ArrowUp"].includes(e.key)) {
         sel = (sel + (e.key === "ArrowDown" ? 1 : opts2.length - 1)) % opts2.length;
-        look();
+        look2();
       } else if (e.key === "Enter" || e.key === "Tab") put(opts2[sel][1]);
       else if (e.key === "Escape") close();
       else return;
@@ -27614,7 +27724,7 @@ ${x.value}`)) return;
       off || l.i.length >= 50 ? null : el("form", { class: "row", onsubmit: (e) => {
         e.preventDefault();
         add2();
-      } }, inp, ib("plus", "Add", add2)),
+      } }, inp, ib("plus", "Add to the list", add2)),
       plain ? el("span", { class: "small muted" }, "People on an older version see it as plain text for now.") : null
     );
   }
@@ -27822,7 +27932,7 @@ ${x.value}`)) return;
       cd("People", v.members.map((m) => el("div", { class: "row" }, face(m.a, "s"), el("button", { type: "button", class: "link grow", style: "text-decoration:none;color:inherit", onclick: () => m.a !== M2.me && openPerson(m.a) }, own(meOr(m.a))), m.a === v.admin ? el("span", { class: "tag b" }, "Made the group") : !m.in ? el("span", { class: "tag" }, "Invited") : null, mine && m.a !== M2.me ? ib("x", "Remove from the group", () => out(m.a)) : null)), mine && v.members.length < 25 ? btn("Invite someone", add2, "sm", "plus") : null),
       cd("This chat", sw(v.muted, "Mute", "No notifications from this group, except when someone writes your name with @.", (x) => M2.flag(v.id, { muted: x ? 1 : 0, muteTill: 0 })), v.left ? null : el("div", { class: "row" }, el("span", { class: "grow" }, "Disappearing messages"), btn(ttlName(v.ttl), () => ttlSheet(v), "sm"))),
       sharedCard(v.id),
-      mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), btn("Choose someone", () => handSheet(v), "sm")) : null,
+      mine && v.members.some((m) => m.in && m.a !== M2.me) ? cd("Hand it over", el("p", {}, "Someone else can look after the group: invite people, remove them, and change its name. You stay in it until you leave."), v.asked ? el("p", {}, el("span", {}, "Waiting for an answer from"), " ", own(nameOf(v.asked), "b")) : null, btn(v.asked ? "Choose someone else" : "Choose someone", () => handSheet(v), "sm")) : null,
       el("p", { class: "small muted" }, "Each message is locked separately for each person. Only the person who made the group can change who is in it."),
       v.left ? null : btn("Leave the group", () => leaveAsk(v), "warn")
     ];
@@ -27835,7 +27945,7 @@ ${x.value}`)) return;
     }
     const s = sheet("Hand it over", el("p", {}, "Who looks after the group from now on? Only they can give it back."), el("div", { class: "pick" }, v.members.filter((m) => m.in && m.a !== M2.me).map((m) => el("button", { type: "button", class: "row", onclick: async () => {
       s.close();
-      if (await ask("Hand the group over?", [nameOf(m.a), " ", T("will decide who is in it. You can't undo this yourself.")].join(""), "Hand it over")) {
+      if (await ask("Hand the group over?", [nameOf(m.a), " ", T("is asked first. If they say yes, they decide who is in it, and you can't undo that yourself.")].join(""), "Ask them")) {
         try {
           M2.handOver(v.id, m.a);
         } catch (e) {
@@ -27938,7 +28048,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), linkBtn("Keyboard shortcuts", keysSheet)),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "6a3d12d4"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "eeceb55a"))
     ];
   }
   function phoneSheet() {
