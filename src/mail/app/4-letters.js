@@ -32,28 +32,43 @@ function undoLetter(id) {
   compose({ to: m.tos, cc: m.cc, bcc: m.bcc, su: m.su, x: m.x, files: m.at || [], th: M.convs.has(m.conv) ? m.conv.slice(2) : null, re: m.re || null });
 }
 async function forward(m) {
+  if (m.kind !== 'mail') { forwardAll([m]); return; }
   const fs = [];
   try { for (const f of m.at || []) fs.push(await M.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) })); } catch (e) { oops(e); return; }
-  if (m.kind === 'mail') { compose({ su: /^fwd:/i.test(m.su || '') ? m.su : `Fwd: ${m.su || ''}`, x: sign() + quote(m), files: fs }); return; }
-  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.li ? '' : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc }); openConv(id); });
+  compose({ su: /^fwd:/i.test(m.su || '') ? m.su : `Fwd: ${m.su || ''}`, x: sign() + quote(m), files: fs });
 }
-/** Several messages, in their order, to one conversation. */
+/** One or more messages, in their order, to one conversation, or to several people each in their own chat. */
 async function forwardAll(list) {
-  if (list.length === 1) { forward(list[0]); return; }
+  if (list.length === 1 && list[0].kind === 'mail') { forward(list[0]); return; }
   const got = [];
-  try { for (const m of list) { const fs = []; for (const f of m.at || []) fs.push(await M.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) })); got.push([m, fs]); } } catch (e) { oops(e); return; }
-  choose('Forward to', (id) => { if (got.some(([, f]) => f.length) && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } for (const [m, fs] of got) M.sendChat(id, { text: m.li ? '' : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc }); openConv(id); });
+  try { for (const m of list) { const fs = []; for (const f of m.at || []) fs.push({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) }); got.push([m, fs]); } } catch (e) { oops(e); return; }
+  const files = got.some(([, f]) => f.length), can = (id) => !files || M.canAttach(M.members(M.convs.get(id)));
+  choose('Forward to', async (ids) => {
+    const ok = ids.filter(can), no = ids.length - ok.length; if (!ok.length) { toast(ERR.files); return; }
+    try {
+      for (const id of ok) for (const [m, fs] of got) { // each copy of a file is locked with a key of its own
+        const at = []; for (const f of fs) at.push(await M.attach(f));
+        M.sendChat(id, { text: m.li ? '' : m.x, files: at, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
+      }
+    } catch (e) { oops(e); return; }
+    if (ids.length === 1) openConv(ok[0]); else toast(no ? `Sent to ${ok.length}. ${no} can't get files yet: they haven't accepted you.` : `Sent to ${ok.length}, each in their own chat.`);
+  }, false, true);
 }
-function choose(title, fn, onlyPeople = false) {
-  const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() });
-  const pick = (id, f, n) => el('button', { type: 'button', class: 'row', onclick: () => { s.close(); fn(id); } }, f, own(n));
+/** Someone to do something with. With several, fn gets a list; without, one conversation. */
+function choose(title, fn, onlyPeople = false, several = false) {
+  const on = new Set(); let many = false;
+  const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() }), foot = el('div', { class: 'row' });
+  const ready = (id) => { if (id === 'n:self') M.saveConv(M.notes()); else if (id.startsWith('d:')) M.dm(id.slice(2)); };
+  const done = (ids) => { ids.forEach(ready); s.close(); fn(several ? ids : ids[0]); };
+  const pick = (id, f, n) => el('button', { type: 'button', class: 'row' + (on.has(id) ? ' on' : ''), 'aria-pressed': many ? String(on.has(id)) : null, onclick: () => { if (!many) { done([id]); return; } if (on.has(id)) on.delete(id); else if (on.size < 25) on.add(id); const at = box.scrollTop, i = [...box.children].findIndex((x) => x === document.activeElement); paint(); box.scrollTop = at; box.children[i]?.focus(); } }, f, own(n, 'span'), many && on.has(id) ? icon('check') : null);
   const paint = () => {
     const f = q.value.toLowerCase(), g = onlyPeople ? [] : M.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M.contacts.values()].filter((c) => ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
-    box.replaceChildren(...(!onlyPeople && T('Notes to myself').toLowerCase().includes(f) ? [((b) => { b.addEventListener('click', () => M.saveConv(M.notes()), true); return b; })(pick('n:self', convFace(M.convs.get('n:self') || { kind: 'self' }, 's'), T('Notes to myself')))] : []), ...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => { const b = pick('d:' + c.a, face(c.a, 's'), nameOf(c.a)); b.addEventListener('click', () => M.dm(c.a), true); return b; }));
+    box.replaceChildren(...(!onlyPeople && T('Notes to myself').toLowerCase().includes(f) ? [pick('n:self', convFace(M.convs.get('n:self') || { kind: 'self' }, 's'), T('Notes to myself'))] : []), ...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => pick('d:' + c.a, face(c.a, 's'), nameOf(c.a))));
     if (!box.children.length) box.append(el('p', { class: 'muted' }, 'Nobody found.'));
+    foot.replaceChildren(...(!several ? [] : many ? [el('button', { type: 'button', class: 'btn main', disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : 'Send')] : [linkBtn('Choose several', () => { many = true; paint(); q.focus(); })]));
   };
-  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); box.querySelector('button')?.click(); } });
-  const s = sheet(title, q, box); paint();
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); box.querySelector('button')?.click(); if (many) { q.value = ''; paint(); } } });
+  const s = sheet(title, q, box, several ? foot : null); paint();
 }
 function compose(d = {}) {
   flushDraft(); closeSheets();

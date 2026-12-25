@@ -788,7 +788,12 @@
 "Tap “See this payment”, copy its link, and paste it here.": "Toca “See this payment”, copia su enlace y pégalo aquí.",
 "said yes after more than a week. Ask again if you still want to.": "aceptó después de más de una semana. Pregunta de nuevo si todavía quieres.",
 "That is a group. Tap its name to add everyone in it.": "Eso es un grupo. Toca su nombre para agregar a todos los que están en él.",
-"You finished this letter on another device. What you wrote here is in Drafts.": "Terminaste esta carta en otro dispositivo. Lo que escribiste aquí está en Borradores."
+"You finished this letter on another device. What you wrote here is in Drafts.": "Terminaste esta carta en otro dispositivo. Lo que escribiste aquí está en Borradores.",
+"Choose several": "Elegir varias",
+"Forward to several people": "Reenviar a varias personas",
+"Choose several when you forward. Each gets it in their own chat.": "Elige varias al reenviar. Cada quien lo recibe en su propio chat.",
+"In Settings, under Look.": "En Ajustes, en Aspecto.",
+"English, Español, 中文": "English, Español, 中文"
 },
 "p": [
 ["Needs %N1 stamps: a few seconds of work each.", "Necesita %N1 sellos: unos segundos de trabajo cada uno."],
@@ -801,6 +806,9 @@
 ["Word %N1 isn't one BRC Post uses. Check its spelling.", "La palabra %N1 no es de las que usa BRC Post. Revisa cómo se escribe."],
 ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "La palabra %1 no está en la lista de palabras de recuperación. Compárala con el papel."],
 ["Everyone in this group (%N1)", "Todos los de este grupo (%N1)"],
-["%N1 added from", "%N1 agregados desde"]
+["%N1 added from", "%N1 agregados desde"],
+["Send to %N1, each on its own", "Enviar a %N1, a cada quien por separado"],
+["Sent to %N1, each in their own chat.", "Enviado a %N1, a cada quien en su propio chat."],
+["Sent to %N1. %N2 can't get files yet: they haven't accepted you.", "Enviado a %N1. %N2 todavía no pueden recibir archivos: no te han aceptado."]
 ]
 }

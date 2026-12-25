@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- Only this page's own script runs, and it can only talk to the mail relays listed here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Sjn7q1qdOIi28EmOtk+kjBUXfR8vHK/Ii3b29zNBEW4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rEXvBRpvJ2XgEDMzvS/lLZreQt9jOQqeDCauBrY+0Dg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; manifest-src 'self'; connect-src https://brc-relay.pb-59f.workers.dev wss://brc-relay.pb-59f.workers.dev; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="color-scheme" content="light">
@@ -127,7 +127,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 
 /* pages in the pane */
 .page { max-width: 40rem; width: 100%; margin: 0 auto; padding: 1.2rem 1.2rem 4rem; display: grid; gap: 1.1rem; } .page h1 { font-size: 1.6rem; } .cd { border: 1px solid var(--hairline); border-radius: 18px; padding: 1.1rem; background: var(--surface); display: grid; gap: 0.7rem; } .cd h3 { font-size: 1.05rem; } .cd p { margin: 0; color: var(--ink-2); font-size: 0.93rem; } .sixw { display: flex; flex-wrap: wrap; gap: 0.35rem; } .sixw span { background: var(--sunken); border-radius: 9px; padding: 0.25rem 0.6rem; font-weight: 600; } .qr { background: #fff; padding: 0.8rem; border-radius: 14px; width: 12.5rem; } .qr svg { display: block; width: 100%; height: auto; }
-.pick { display: grid; gap: 0.4rem; } .pick button { appearance: none; border: 1px solid var(--hairline-strong); background: var(--surface); border-radius: 13px; padding: 0.65rem 0.85rem; text-align: left; } .pick button b { font-weight: 600; display: block; } .pick button small { color: var(--muted); } .pick button[aria-checked=true] { border-color: var(--brand); background: var(--brand-tint); }
+.pick { display: grid; gap: 0.4rem; } .pick button { appearance: none; border: 1px solid var(--hairline-strong); background: var(--surface); border-radius: 13px; padding: 0.65rem 0.85rem; text-align: left; } .pick button b { font-weight: 600; display: block; } .pick button small { color: var(--muted); } .pick button[aria-checked=true], .pick button[aria-pressed=true] { border-color: var(--brand); background: var(--brand-tint); }
 
 /* sheets, menus, small messages */
 .veil { position: fixed; inset: 0 0 auto; height: var(--seen, 100dvh); z-index: 40; background: rgba(16,19,24,.42); display: grid; place-items: center; padding: 1rem; animation: fade 160ms; } .sheet { width: min(27rem, 100%); max-height: calc(var(--seen, 100dvh) - 2rem); overflow: auto; background: var(--surface); border-radius: 22px; padding: 1.3rem; box-shadow: var(--shadow-lift); display: grid; gap: 1rem; animation: rise 240ms var(--ease); outline: none; } .sheet h2 { font-size: 1.25rem; } .sheet p { margin: 0; color: var(--ink-2); } .sheet .hd { display: flex; align-items: center; gap: 0.5rem; } .sheet .hd h2 { flex: 1; } .sheet .end { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
@@ -17636,7 +17636,12 @@ zoo`.split("\n");
       "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "\u70B9\u201C\u67E5\u770B\u8FD9\u7B14\u4ED8\u6B3E\u201D\uFF0C\u590D\u5236\u5B83\u7684\u94FE\u63A5\uFF0C\u7C98\u8D34\u5230\u8FD9\u91CC\u3002",
       "said yes after more than a week. Ask again if you still want to.": "\u8FC7\u4E86\u4E00\u5468\u591A\u624D\u540C\u610F\u3002\u5982\u679C\u4ECD\u6709\u9700\u8981\uFF0C\u8BF7\u91CD\u65B0\u8BE2\u95EE\u3002",
       "That is a group. Tap its name to add everyone in it.": "\u8FD9\u662F\u4E00\u4E2A\u7FA4\u3002\u70B9\u5B83\u7684\u540D\u5B57\u53EF\u4EE5\u52A0\u5165\u7FA4\u91CC\u6240\u6709\u4EBA\u3002",
-      "You finished this letter on another device. What you wrote here is in Drafts.": "\u4F60\u5DF2\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u8FD9\u5C01\u4FE1\u3002\u4F60\u5728\u8FD9\u91CC\u5199\u7684\u5185\u5BB9\u5728\u8349\u7A3F\u91CC\u3002"
+      "You finished this letter on another device. What you wrote here is in Drafts.": "\u4F60\u5DF2\u5728\u53E6\u4E00\u53F0\u8BBE\u5907\u4E0A\u5B8C\u6210\u8FD9\u5C01\u4FE1\u3002\u4F60\u5728\u8FD9\u91CC\u5199\u7684\u5185\u5BB9\u5728\u8349\u7A3F\u91CC\u3002",
+      "Choose several": "\u9009\u62E9\u591A\u4E2A",
+      "Forward to several people": "\u8F6C\u53D1\u7ED9\u591A\u4EBA",
+      "Choose several when you forward. Each gets it in their own chat.": "\u8F6C\u53D1\u65F6\u9009\u62E9\u591A\u4E2A\u3002\u6BCF\u4E2A\u4EBA\u90FD\u5728\u81EA\u5DF1\u7684\u804A\u5929\u4E2D\u6536\u5230\u3002",
+      "In Settings, under Look.": "\u5728\u201C\u8BBE\u7F6E\u201D\u7684\u201C\u5916\u89C2\u201D\u4E2D\u3002",
+      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587"
     },
     p: [
       [
@@ -17664,7 +17669,10 @@ zoo`.split("\n");
       ["Word %N1 isn't one BRC Post uses. Check its spelling.", "\u7B2C %N1 \u4E2A\u5355\u8BCD\u4E0D\u5728 BRC Post \u7684\u8BCD\u8868\u91CC\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u3002"],
       ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "\u7B2C %1 \u4E2A\u8BCD\u4E0D\u5728\u52A9\u8BB0\u8BCD\u5217\u8868\u4E2D\u3002\u8BF7\u5BF9\u7167\u7EB8\u4E0A\u7684\u5185\u5BB9\u68C0\u67E5\u62FC\u5199\u3002"],
       ["Everyone in this group (%N1)", "\u8FD9\u4E2A\u7FA4\u91CC\u7684\u6240\u6709\u4EBA\uFF08%N1 \u4EBA\uFF09"],
-      ["%N1 added from", "\u5DF2\u52A0\u5165 %N1 \u4EBA\uFF0C\u6765\u81EA"]
+      ["%N1 added from", "\u5DF2\u52A0\u5165 %N1 \u4EBA\uFF0C\u6765\u81EA"],
+      ["Send to %N1, each on its own", "\u53D1\u9001\u7ED9 %N1 \u4E2A\uFF0C\u5404\u81EA\u5355\u72EC"],
+      ["Sent to %N1, each in their own chat.", "\u5DF2\u53D1\u9001\u7ED9 %N1 \u4E2A\uFF0C\u5404\u5728\u81EA\u5DF1\u7684\u804A\u5929\u4E2D\u3002"],
+      ["Sent to %N1. %N2 can't get files yet: they haven't accepted you.", "\u5DF2\u53D1\u9001\u7ED9 %N1 \u4E2A\u3002\u8FD8\u6709 %N2 \u4E2A\u6682\u65F6\u4E0D\u80FD\u6536\u6587\u4EF6\uFF1A\u4ED6\u4EEC\u5C1A\u672A\u63A5\u53D7\u4F60\u3002"]
     ]
   };
 
@@ -18459,7 +18467,12 @@ zoo`.split("\n");
       "Tap \u201CSee this payment\u201D, copy its link, and paste it here.": "Toca \u201CSee this payment\u201D, copia su enlace y p\xE9galo aqu\xED.",
       "said yes after more than a week. Ask again if you still want to.": "acept\xF3 despu\xE9s de m\xE1s de una semana. Pregunta de nuevo si todav\xEDa quieres.",
       "That is a group. Tap its name to add everyone in it.": "Eso es un grupo. Toca su nombre para agregar a todos los que est\xE1n en \xE9l.",
-      "You finished this letter on another device. What you wrote here is in Drafts.": "Terminaste esta carta en otro dispositivo. Lo que escribiste aqu\xED est\xE1 en Borradores."
+      "You finished this letter on another device. What you wrote here is in Drafts.": "Terminaste esta carta en otro dispositivo. Lo que escribiste aqu\xED est\xE1 en Borradores.",
+      "Choose several": "Elegir varias",
+      "Forward to several people": "Reenviar a varias personas",
+      "Choose several when you forward. Each gets it in their own chat.": "Elige varias al reenviar. Cada quien lo recibe en su propio chat.",
+      "In Settings, under Look.": "En Ajustes, en Aspecto.",
+      "English, Espa\xF1ol, \u4E2D\u6587": "English, Espa\xF1ol, \u4E2D\u6587"
     },
     p: [
       ["Needs %N1 stamps: a few seconds of work each.", "Necesita %N1 sellos: unos segundos de trabajo cada uno."],
@@ -18472,7 +18485,10 @@ zoo`.split("\n");
       ["Word %N1 isn't one BRC Post uses. Check its spelling.", "La palabra %N1 no es de las que usa BRC Post. Revisa c\xF3mo se escribe."],
       ["Word %1 isn't on the recovery word list. Check its spelling against the paper.", "La palabra %1 no est\xE1 en la lista de palabras de recuperaci\xF3n. Comp\xE1rala con el papel."],
       ["Everyone in this group (%N1)", "Todos los de este grupo (%N1)"],
-      ["%N1 added from", "%N1 agregados desde"]
+      ["%N1 added from", "%N1 agregados desde"],
+      ["Send to %N1, each on its own", "Enviar a %N1, a cada quien por separado"],
+      ["Sent to %N1, each in their own chat.", "Enviado a %N1, a cada quien en su propio chat."],
+      ["Sent to %N1. %N2 can't get files yet: they haven't accepted you.", "Enviado a %N1. %N2 todav\xEDa no pueden recibir archivos: no te han aceptado."]
     ]
   };
 
@@ -28110,6 +28126,10 @@ ${M2.self.settings.sign}` : "";
     compose({ to: m.tos, cc: m.cc, bcc: m.bcc, su: m.su, x: m.x, files: m.at || [], th: M2.convs.has(m.conv) ? m.conv.slice(2) : null, re: m.re || null });
   }
   async function forward(m) {
+    if (m.kind !== "mail") {
+      forwardAll([m]);
+      return;
+    }
     const fs = [];
     try {
       for (const f of m.at || []) fs.push(await M2.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M2.file(m, f) }));
@@ -28117,21 +28137,10 @@ ${M2.self.settings.sign}` : "";
       oops(e);
       return;
     }
-    if (m.kind === "mail") {
-      compose({ su: /^fwd:/i.test(m.su || "") ? m.su : `Fwd: ${m.su || ""}`, x: sign2() + quote(m), files: fs });
-      return;
-    }
-    choose("Forward to", (id) => {
-      if (fs.length && !M2.canAttach(M2.members(M2.convs.get(id)))) {
-        toast(ERR.files);
-        return;
-      }
-      M2.sendChat(id, { text: m.li ? "" : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
-      openConv(id);
-    });
+    compose({ su: /^fwd:/i.test(m.su || "") ? m.su : `Fwd: ${m.su || ""}`, x: sign2() + quote(m), files: fs });
   }
   async function forwardAll(list) {
-    if (list.length === 1) {
+    if (list.length === 1 && list[0].kind === "mail") {
       forward(list[0]);
       return;
     }
@@ -28139,47 +28148,80 @@ ${M2.self.settings.sign}` : "";
     try {
       for (const m of list) {
         const fs = [];
-        for (const f of m.at || []) fs.push(await M2.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M2.file(m, f) }));
+        for (const f of m.at || []) fs.push({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M2.file(m, f) });
         got.push([m, fs]);
       }
     } catch (e) {
       oops(e);
       return;
     }
-    choose("Forward to", (id) => {
-      if (got.some(([, f]) => f.length) && !M2.canAttach(M2.members(M2.convs.get(id)))) {
+    const files2 = got.some(([, f]) => f.length), can = (id) => !files2 || M2.canAttach(M2.members(M2.convs.get(id)));
+    choose("Forward to", async (ids) => {
+      const ok = ids.filter(can), no2 = ids.length - ok.length;
+      if (!ok.length) {
         toast(ERR.files);
         return;
       }
-      for (const [m, fs] of got) M2.sendChat(id, { text: m.li ? "" : m.x, files: fs, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
-      openConv(id);
-    });
+      try {
+        for (const id of ok) for (const [m, fs] of got) {
+          const at = [];
+          for (const f of fs) at.push(await M2.attach(f));
+          M2.sendChat(id, { text: m.li ? "" : m.x, files: at, poll: m.poll, ev: m.ev, list: m.li ? { t: m.li.t, i: m.li.i.map((x) => x.x) } : null, who: m.who, brc: m.brc });
+        }
+      } catch (e) {
+        oops(e);
+        return;
+      }
+      if (ids.length === 1) openConv(ok[0]);
+      else toast(no2 ? `Sent to ${ok.length}. ${no2} can't get files yet: they haven't accepted you.` : `Sent to ${ok.length}, each in their own chat.`);
+    }, false, true);
   }
-  function choose(title, fn, onlyPeople = false) {
-    const box = el("div", { class: "pick", style: "max-height:50vh;overflow:auto" }), q = el("input", { type: "search", placeholder: "Search", "aria-label": "Search", autofocus: true, oninput: () => paint() });
-    const pick = (id, f, n) => el("button", { type: "button", class: "row", onclick: () => {
+  function choose(title, fn, onlyPeople = false, several = false) {
+    const on = /* @__PURE__ */ new Set();
+    let many = false;
+    const box = el("div", { class: "pick", style: "max-height:50vh;overflow:auto" }), q = el("input", { type: "search", placeholder: "Search", "aria-label": "Search", autofocus: true, oninput: () => paint() }), foot = el("div", { class: "row" });
+    const ready = (id) => {
+      if (id === "n:self") M2.saveConv(M2.notes());
+      else if (id.startsWith("d:")) M2.dm(id.slice(2));
+    };
+    const done = (ids) => {
+      ids.forEach(ready);
       s.close();
-      fn(id);
-    } }, f, own(n));
+      fn(several ? ids : ids[0]);
+    };
+    const pick = (id, f, n) => el("button", { type: "button", class: "row" + (on.has(id) ? " on" : ""), "aria-pressed": many ? String(on.has(id)) : null, onclick: () => {
+      if (!many) {
+        done([id]);
+        return;
+      }
+      if (on.has(id)) on.delete(id);
+      else if (on.size < 25) on.add(id);
+      const at = box.scrollTop, i = [...box.children].findIndex((x) => x === document.activeElement);
+      paint();
+      box.scrollTop = at;
+      box.children[i]?.focus();
+    } }, f, own(n, "span"), many && on.has(id) ? icon("check") : null);
     const paint = () => {
       const f = q.value.toLowerCase(), g = onlyPeople ? [] : M2.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M2.contacts.values()].filter((c) => ["friend", "out"].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
-      box.replaceChildren(...!onlyPeople && T("Notes to myself").toLowerCase().includes(f) ? [((b) => {
-        b.addEventListener("click", () => M2.saveConv(M2.notes()), true);
-        return b;
-      })(pick("n:self", convFace(M2.convs.get("n:self") || { kind: "self" }, "s"), T("Notes to myself")))] : [], ...g.map((v) => pick(v.id, gface(v, "s"), v.name)), ...p.map((c) => {
-        const b = pick("d:" + c.a, face(c.a, "s"), nameOf(c.a));
-        b.addEventListener("click", () => M2.dm(c.a), true);
-        return b;
-      }));
+      box.replaceChildren(...!onlyPeople && T("Notes to myself").toLowerCase().includes(f) ? [pick("n:self", convFace(M2.convs.get("n:self") || { kind: "self" }, "s"), T("Notes to myself"))] : [], ...g.map((v) => pick(v.id, gface(v, "s"), v.name)), ...p.map((c) => pick("d:" + c.a, face(c.a, "s"), nameOf(c.a))));
       if (!box.children.length) box.append(el("p", { class: "muted" }, "Nobody found."));
+      foot.replaceChildren(...!several ? [] : many ? [el("button", { type: "button", class: "btn main", disabled: !on.size, onclick: () => done([...on]) }, on.size > 1 ? `Send to ${on.size}, each on its own` : "Send")] : [linkBtn("Choose several", () => {
+        many = true;
+        paint();
+        q.focus();
+      })]);
     };
     q.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
         box.querySelector("button")?.click();
+        if (many) {
+          q.value = "";
+          paint();
+        }
       }
     });
-    const s = sheet(title, q, box);
+    const s = sheet(title, q, box, several ? foot : null);
     paint();
   }
   function compose(d = {}) {
@@ -29072,7 +29114,7 @@ ${x.value}`)) return;
     );
   }
   var NEWS = "0.4";
-  var NEW = [["arch", "Swipe a conversation", "Left to archive, right for unread. Hold it to choose several."], ["list", "Share a list", "Tap + in a chat. Everyone ticks things off and adds more."], ["cal", "Invite to something", "They answer with one tap, and it goes into any calendar."], ["face", "Open with your face or finger", "In Settings, under This device."], ["coin", "Answer \u201CAsk for BRC\u201D", "Send the payment itself. Both of you can check it on BRC Pulse."], ["draft", "Notes to myself", "Tap Write. Forward anything there to keep it."], ["bell", "Remind me if nobody answers", "The bell under a letter, or the menu of a chat."], ["quick", "Saved replies", "Write something once, use it in every chat and letter."]];
+  var NEW = [["arch", "Swipe a conversation", "Left to archive, right for unread. Hold it to choose several."], ["list", "Share a list", "Tap + in a chat. Everyone ticks things off and adds more."], ["cal", "Invite to something", "They answer with one tap, and it goes into any calendar."], ["face", "Open with your face or finger", "In Settings, under This device."], ["coin", "Answer \u201CAsk for BRC\u201D", "Send the payment itself. Both of you can check it on BRC Pulse."], ["draft", "Notes to myself", "Tap Write. Forward anything there to keep it."], ["bell", "Remind me if nobody answers", "The bell under a letter, or the menu of a chat."], ["quick", "Saved replies", "Write something once, use it in every chat and letter."], ["fwd", "Forward to several people", "Choose several when you forward. Each gets it in their own chat."], ["half", "English, Espa\xF1ol, \u4E2D\u6587", "In Settings, under Look."]];
   var newsSheet = () => {
     prefs.news = NEWS;
     savePrefs();
@@ -29415,7 +29457,7 @@ ${x.value}`)) return;
       cd("Good to know", el("p", {}, "The relay sees which mailbox a message is for, when, and roughly how big. It can't read it, and it isn't told who sent it. Like any website, it sees the internet address you connect from, and could guess from that who writes to whom."), el("p", {}, "If you lose the key file or the password, your mailbox is gone for good. Nobody can reset it."), el("p", {}, "This is a test version. No outside security expert has checked it yet, so don't trust it with anything dangerous to lose."), el("div", { class: "row wrap", style: "gap:1.2rem" }, linkBtn("What's new", newsSheet), linkBtn("Keyboard shortcuts", keysSheet))),
       worksCard(),
       demo ? btn("Leave practice mode", () => location.reload(), "warn") : cd("Delete", el("p", {}, "Removes your mailbox and waiting mail from the relay, and all mail on this device. Nobody else can take your @name for 90 days, and a new mailbox of yours can't either."), btn("Delete this mailbox", delMailbox, "warn")),
-      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "c31b0a95"))
+      el("p", { class: "small muted" }, "BRC Mail 0.3.0 \xB7 ", el("span", { class: "mono" }, "8ed3544b"))
     ];
   }
   function phoneSheet() {
