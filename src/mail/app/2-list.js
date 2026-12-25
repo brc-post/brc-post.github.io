@@ -27,29 +27,32 @@ const NAV = {
   inbox: ['inbox', 'Inbox', (v) => active(v) && (v.kind !== 'letter' || M.list(v.id).some((m) => m.from !== M.me))],
   chats: ['chat', 'Chats', (v) => active(v) && v.kind !== 'letter'],
   letters: ['file', 'Letters', (v) => active(v) && v.kind === 'letter'],
-  requests: ['ask', 'Requests'], starred: ['star', 'Starred'],
+  requests: ['ask', 'Requests'], events: ['cal', 'Coming up'], sched: ['clock', 'Waiting to go'], starred: ['star', 'Starred'],
   sent: ['sent', 'Sent letters', (v) => v.kind === 'letter' && !v.bin && M.list(v.id).some((m) => m.from === M.me)],
-  drafts: ['draft', 'Drafts'], later: ['clock', 'Reminders', (v) => v.snooze && !v.bin], archive: ['arch', 'Archive', (v) => v.archived && !v.bin && !v.req], bin: ['bin', 'Bin', (v) => !!v.bin], people: ['people', 'People'],
+  drafts: ['draft', 'Drafts'], later: ['bell', 'Reminders', (v) => v.snooze && !v.bin], archive: ['arch', 'Archive', (v) => v.archived && !v.bin && !v.req], bin: ['bin', 'Bin', (v) => !!v.bin], people: ['people', 'People'],
 };
-const FOLDERS = ['inbox', 'chats', 'letters', 'requests', 'starred', 'sent', 'drafts', 'later', 'archive', 'bin'];
+const FOLDERS = ['inbox', 'chats', 'letters', 'requests', 'events', 'sched', 'starred', 'sent', 'drafts', 'later', 'archive', 'bin'];
 function unread(k) {
   if (k === 'requests') return requests().length;
   if (k === 'drafts') return M.drafts.size;
+  if (k === 'events') return upcoming().length; if (k === 'sched') return scheduled().length;
   if (k === 'later') return convs().filter(NAV.later[2]).length;
   return ['inbox', 'chats', 'letters'].includes(k) ? convs().filter((v) => NAV[k][2](v) && !v.muted && (v.unread || v.mark)).length : 0;
 }
 const labels = () => [...new Set(convs().flatMap((v) => v.labels || []))].sort();
-function goNav(k, label = null) { flushDraft(); Object.assign(S, { nav: k, label, conv: null, page: null, compose: null, q: '' }); draw(); $('.rows')?.scrollTo(0, 0); }
+/** Two folders only show up when there is something in them. */
+const folders = () => FOLDERS.filter((k) => !['events', 'sched'].includes(k) || S.nav === k || unread(k));
+function goNav(k, label = null) { flushDraft(); Object.assign(S, { sel: null, nav: k, label, conv: null, page: null, compose: null, q: '' }); draw(); $('.rows')?.scrollTo(0, 0); }
 
 function drawNav() {
-  const item = (k) => { const n = unread(k); return el('button', { type: 'button', class: 'ni', 'aria-current': S.nav === k && S.page !== 'settings' ? 'page' : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el('span', {}, NAV[k][1]), n ? el('span', { class: 'n' + (!['drafts', 'later'].includes(k) ? ' hot' : '') }, String(n)) : null); };
+  const item = (k) => { const n = unread(k); return el('button', { type: 'button', class: 'ni', 'aria-current': S.nav === k && S.page !== 'settings' ? 'page' : null, title: NAV[k][1], onclick: () => goNav(k) }, icon(NAV[k][0]), el('span', {}, NAV[k][1]), n ? el('span', { class: 'n' + (!['drafts', 'later', 'events', 'sched'].includes(k) ? ' hot' : '') }, String(n)) : null); };
   const focus = document.activeElement?.closest?.('#nav, #tabs') ? [...document.activeElement.parentElement.children].indexOf(document.activeElement) : -1, inNav = !!document.activeElement?.closest?.('#nav');
   $('#nav').replaceChildren(el('div', { class: 'brand' }, mark(), word()), btn('Write', (e) => writeMenu(e.currentTarget), 'main', 'pen'),
-    ...FOLDERS.map(item), el('hr'), item('people'), ...labels().map((l) => el('button', { type: 'button', class: 'ni', title: l, 'aria-current': S.label === l ? 'page' : null, onclick: () => goNav('label', l) }, icon('tag'), own(l))),
+    ...folders().map(item), el('hr'), item('people'), ...labels().map((l) => el('button', { type: 'button', class: 'ni', title: l, 'aria-current': S.label === l ? 'page' : null, onclick: () => goNav('label', l) }, icon('tag'), own(l))),
     el('div', { class: 'foot' }, el('button', { type: 'button', class: 'who', 'aria-label': 'Settings', onclick: () => openPage('settings') }, face(M.me), el('div', { class: 'grow' }, own(M.self.at ? '@' + M.self.at : nameOf(M.me), 'b'), el('small', {}, el('i', { class: 'dot' + (M.online ? ' on' : '') }), el('span', {}, demo ? 'Practice mode' : M.online ? 'Connected' : 'Connecting…'))), icon('gear'))));
   const tab = (k, ic, t, on, go) => el('button', { type: 'button', 'aria-current': on ? 'page' : null, onclick: go }, icon(ic), el('span', {}, t), unread(k) ? el('span', { class: 'badge' }, String(unread(k))) : null);
   $('#tabs').replaceChildren(tab('inbox', 'inbox', 'Inbox', S.nav === 'inbox', () => goNav('inbox')), tab('requests', 'ask', 'Requests', S.nav === 'requests', () => goNav('requests')), tab('people', 'people', 'People', S.nav === 'people', () => goNav('people')),
-    tab('more', 'more', 'More', !['inbox', 'requests', 'people'].includes(S.nav), (e) => menu(e.currentTarget, [...FOLDERS.filter((k) => !['inbox', 'requests'].includes(k)).map((k) => [NAV[k][0], NAV[k][1], () => goNav(k)]), ...labels().map((l) => ['tag', l, () => goNav('label', l)]), null, ['gear', 'Settings', () => openPage('settings')]])));
+    tab('more', 'more', 'More', !['inbox', 'requests', 'people'].includes(S.nav), (e) => menu(e.currentTarget, [...folders().filter((k) => !['inbox', 'requests'].includes(k)).map((k) => [NAV[k][0], NAV[k][1], () => goNav(k)]), ...labels().map((l) => ['tag', l, () => goNav('label', l)]), null, ['gear', 'Settings', () => openPage('settings')]])));
   if (focus >= 0) $(inNav ? '#nav' : '#tabs').children[focus]?.focus?.({ preventScroll: true });
   const n = unread('inbox') + unread('requests'), ti = n ? `(${n}) BRC Mail` : 'BRC Mail';
   if (document.title !== ti) document.title = ti;
@@ -78,8 +81,10 @@ function splitQuote(x) {
 function preview(m) {
   if (!m) return '';
   if (m.gone) return el('i', {}, 'Message taken back');
-  const t = splitQuote(m.x || '')[0].replace(/\s+/g, ' ').replace(/[*`]/g, '').slice(0, 120);
+  const L = findLinks(m.x || ''), t = splitQuote(L.rest)[0].replace(/\s+/g, ' ').replace(/[*`]/g, '').slice(0, 120);
   if (t.trim()) return own(t);
+  if (L.cards.length) return el('span', {}, { pay: 'A payment on the chain', block: 'A block on the chain', coin: 'A coin address', box: 'A mailbox', letter: 'A sealed letter from BRC Post', words: 'A letter with secret words', signed: 'A signed message' }[L.cards[0].k] || 'A damaged link');
+  if (m.ev) return el('span', {}, el('span', {}, 'Invitation'), ': ', own(m.ev.t));
   if (m.poll) return own(m.poll.q);
   if (m.brc) return el('span', {}, 'Asks for BRC');
   if (m.who) return el('span', {}, 'Introduces someone');
@@ -90,11 +95,13 @@ function row(v) {
   const m = lastOf(v), un = v.unread || v.mark, d = v.draft, t = M.typing.get(v.id), letter = v.kind === 'letter';
   const who = letter ? [...new Set(M.list(v.id).filter((x) => x.kind !== 'note').map((x) => x.from))].map((a) => meOr(a, 'me')).join(', ') || v.people.map(nameOf).join(', ') : convName(v);
   const line = t ? el('span', { class: 'good' }, 'typing…') : d ? [el('span', { class: 'bad' }, 'Draft'), ' ', own(d)] : v.invited ? el('span', {}, 'Invites you to a group') : [v.kind === 'group' && m && m.from !== M.me ? own(nameOf(m.from) + ': ') : null, preview(m)];
-  return el('button', { type: 'button', class: 'it' + (un ? ' un' : ''), 'data-id': v.id, 'aria-current': S.conv === v.id ? 'true' : null, onclick: () => openConv(v.id), oncontextmenu: (e) => { e.preventDefault(); convMenu({ x: e.clientX, y: e.clientY }, v); } },
-    convFace(v), el('div', { class: 'grow' }, el('div', { class: 't' }, own(who, 'b'), el('time', {}, v.snooze ? when(v.snooze) : v.last ? when(v.last) : '')),
+  const on = picking() && S.sel.has(v.id);
+  const n = el('button', { type: 'button', class: 'it' + (un ? ' un' : ''), 'data-id': v.id, 'aria-current': S.conv === v.id && !picking() ? 'true' : null, 'aria-pressed': picking() ? String(on) : null, onclick: (e) => { if (Date.now() - (S.heldAt || 0) < 700) return; if (picking()) pickToggle(v.id); else if (e.ctrlKey || e.metaKey || e.shiftKey) pickStart(v.id); else openConv(v.id); }, oncontextmenu: (e) => { e.preventDefault(); if (matchMedia('(hover: hover)').matches && !picking()) convMenu({ x: e.clientX, y: e.clientY }, v); } },
+    picking() ? el('span', { class: 'av tick' + (on ? ' on' : ''), 'aria-hidden': 'true' }, on ? icon('check') : null) : convFace(v), el('div', { class: 'grow' }, el('div', { class: 't' }, own(who, 'b'), el('time', {}, v.snooze ? when(v.snooze) : v.last ? when(v.last) : '')),
       letter ? el('div', { class: 'su', translate: v.su ? 'no' : null }, v.su || '(no subject)') : null,
-      el('div', { class: 'r' }, m && m.from === M.me && !d && !t ? statusIcon(m) : null, el('div', { class: 'p' }, line), letter && M.list(v.id).some((x) => x.at) ? icon('clip') : null, v.pinned ? icon('pin') : null, v.muted ? icon('mute') : null, v.unread ? el('span', { class: 'badge' }, String(v.unread)) : v.mark ? el('span', { class: 'badge' }, '•') : null),
+      el('div', { class: 'r' }, m && m.from === M.me && !d && !t ? statusIcon(m) : null, el('div', { class: 'p' }, line), letter && M.list(v.id).some((x) => x.at) ? icon('clip') : null, v.pinned ? icon('pin') : null, v.muted ? icon('mute') : null, v.ment ? el('span', { class: 'badge', role: 'img', 'aria-label': T('You are named') }, '@') : null, v.nudged ? el('span', { class: 'tag w' }, 'No answer yet') : v.nudge ? icon('bell') : null, v.unread ? el('span', { class: 'badge' }, String(v.unread)) : v.mark ? el('span', { class: 'badge' }, '•') : null),
       v.labels?.length ? el('div', { class: 'row wrap', style: 'gap:.3rem;margin-top:.2rem' }, v.labels.map((l) => el('span', { class: 'tag', translate: 'no' }, l))) : null));
+  touchRow(n, v); return n;
 }
 const empty = (ic, t, p, b) => el('div', { class: 'empty' }, icon(ic), el('b', {}, t), p ? el('p', {}, p) : null, b);
 function hit(m) {
@@ -131,7 +138,8 @@ const EMPTY = {
   requests: () => empty('shield', 'No requests', 'When someone new writes, their first message waits here until you decide.'),
   starred: () => empty('star', 'Nothing starred', 'Star a message to find it again here.'), sent: () => empty('sent', 'Nothing sent yet'),
   drafts: () => empty('draft', 'No drafts', 'Letters you start are kept here until you send them.'),
-  later: () => empty('clock', 'No reminders', 'Choose “Remind me later” on a conversation and it comes back to the top at that time.'),
+  events: () => empty('cal', 'Nothing coming up', 'Invitations you haven\'t turned down are listed here.'), sched: () => empty('clock', 'Nothing waiting', 'Messages with a time to go are listed here until they do.'),
+  later: () => empty('bell', 'No reminders', 'Choose “Remind me later” on a conversation and it comes back to the top at that time.'),
   archive: () => empty('arch', 'Archive is empty', 'Archived conversations come back by themselves when someone writes.'),
   bin: () => empty('bin', 'The bin is empty', 'Things stay here for 30 days.'), label: () => empty('tag', 'Nothing with this label'),
   people: () => empty('people', 'No people yet', 'Add someone by their @name, address or mailbox link, or send them yours.', btn('Add someone', addPerson, 'main sm')),
@@ -146,12 +154,15 @@ function listRows() {
     const by = (f) => [...M.contacts.values()].filter(f).sort((a, b) => nameOf(a.a).localeCompare(nameOf(b.a))), all = by((c) => ['friend', 'out'].includes(c.state)), bl = by((c) => c.state === 'blocked');
     return [...(all.length ? all.map(prow) : [EMPTY.people()]), ...(bl.length ? [el('div', { class: 'sect' }, 'Blocked'), ...bl.map(prow)] : [])];
   }
+  if (S.nav === 'events') return upcoming().map(evRow);
+  if (S.nav === 'sched') return scheduled().map((m) => { const n = hit(m); $('time', n).textContent = when(m.when); return el('div', { class: 'row wt' }, n, ib('more', 'More', (e) => whenMenu(e.currentTarget, m))); });
   if (S.nav === 'starred') return [...M.msgs.values()].filter((m) => m.star).sort((a, b) => b.ts - a.ts).map(hit);
   if (S.nav === 'drafts') return [...M.drafts.values()].sort((a, b) => b.ts - a.ts).map((d) => el('button', { type: 'button', class: 'it', 'aria-current': S.compose?.id === d.id ? 'true' : null, onclick: () => compose(d) }, el('span', { class: 'av', 'data-c': 7 }, icon('draft')), el('div', { class: 'grow' }, el('div', { class: 't' }, own(d.to.map(nameOf).join(', ') || T('Nobody yet'), 'b'), el('time', {}, when(d.ts))), el('div', { class: 'su', translate: d.su ? 'no' : null }, d.su || '(no subject)'), el('div', { class: 'p' }, own(d.x.slice(0, 100))))));
   const f = S.nav === 'label' ? (v) => (v.labels || []).includes(S.label) && !v.bin : NAV[S.nav][2];
-  return (S.nav === 'requests' ? requests() : convs().filter(f)).filter((v) => M.list(v.id).length || v.kind === 'group' || v.draft || S.conv === v.id).sort((a, b) => (b.pinned || 0) - (a.pinned || 0) || b.last - a.last).map(row);
+  S.rows = (S.nav === 'requests' ? requests() : convs().filter(f)).filter((v) => M.list(v.id).length || v.kind === 'group' || v.draft || S.conv === v.id).sort((a, b) => (b.pinned || 0) - (a.pinned || 0) || b.last - a.last); return S.rows.map(row);
 }
 function drawList() {
+  if (S.swiping) return; // a finger is on a row: it is drawn again when it lifts
   const L = $('#list'), focus = document.activeElement, keep = L.contains(focus) ? focus.dataset.id : null, top = $('.rows', L)?.scrollTop || 0;
   let head = $('.lh', L);
   if (!head) {
@@ -163,9 +174,10 @@ function drawList() {
   if (h.dataset.k !== key) { h.dataset.k = key; h.replaceChildren(!S.q && S.label ? own(S.label) : key); }
   const qi = $('input', head); if (qi.value.trim() !== S.q) qi.value = S.q;
   const emptyBin = async () => { if (await ask('Empty the bin?', 'Everything in it is removed from this device for good.', 'Empty the bin', { danger: true })) for (const v of convs()) if (v.bin) await M.removeConv(v.id); };
-  $('.hb', head).replaceChildren(...(S.q ? [] : S.nav === 'people' ? [ib('plus', 'Add someone', addPerson)] : S.nav === 'bin' && convs().some((v) => v.bin) ? [btn('Empty', emptyBin, 'sm')] : unread(S.nav) && ['inbox', 'chats', 'letters'].includes(S.nav) ? [ib('checks', 'Mark all as read', () => { for (const v of convs()) if (NAV[S.nav][2](v)) M.read(v.id); })] : []));
+  $('.hb', head).replaceChildren(...(S.q ? [] : S.nav === 'people' ? [ib('plus', 'Add someone', addPerson)] : S.nav === 'bin' && convs().some((v) => v.bin) ? [btn('Empty', emptyBin, 'sm')] : [unread(S.nav) && ['inbox', 'chats', 'letters'].includes(S.nav) ? ib('checks', 'Mark all as read', () => { for (const v of convs()) if (NAV[S.nav][2](v)) M.read(v.id); }) : null, (S.rows0 = !['starred', 'drafts', 'requests', 'events', 'sched'].includes(S.nav)) && !picking() && $('.rows .it', L) ? ib('select', 'Select', () => pickStart()) : null].filter(Boolean)));
   $('.strips', L).replaceChildren(...strips());
-  const rows = listRows(), R = $('.rows', L);
+  S.rows = null; const rows = listRows(), R = $('.rows', L); if (!S.rows || S.q) S.sel = null;
+  L.classList.toggle('picking', picking()); $('.selbar', L)?.remove(); if (picking()) { head.after(pickBar(S.rows)); }
   R.replaceChildren(...(rows.length ? rows : [EMPTY[S.nav]()])); R.scrollTop = top;
   if (keep) R.querySelector(`[data-id="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true });
 }

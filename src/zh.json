@@ -744,7 +744,11 @@
 "A copy of the locked letter stays with whatever carried the link, like a chat or email, and maybe in the browser's history. Without the five words it can't be opened.": "传送链接的服务（例如聊天或邮件）会留有这封上锁信件的副本，浏览器历史记录里也可能有。没有那五个单词就打不开它。",
 "On this device only. Anyone who uses it can see the names.": "只保存在这台设备上。使用这台设备的人都能看到这些名字。",
 "That name could be mistaken for one of BRC Post's own. Pick another.": "这个名字可能会和 BRC Post 自己的名称混淆。请换一个。",
-"Say them on the phone, or text them. Just don't put them in the same place as the link.": "打电话告诉对方，或发短信。只是不要和链接放在同一个地方。"
+"Say them on the phone, or text them. Just don't put them in the same place as the link.": "打电话告诉对方，或发短信。只是不要和链接放在同一个地方。",
+"Mail delivers it": "Mail 负责投递",
+"Open BRC Mail, private letters and chats": "打开 BRC Mail：私密信件和聊天",
+"Send with BRC Mail": "用 BRC Mail 发送",
+"{0} there are no rotating keys. If the recipient's mailbox is ever stolen, every letter ever sealed to that address can be read. That's fine for one-off letters. For an ongoing conversation use {1}: the same mailbox, with a new key for every message.": "{0}没有轮换密钥。如果收件人的信箱被盗，所有曾密封给该地址的信件都能被读取。偶尔寄一封信没问题。长期交谈请用 {1}：同一个信箱，每条消息都换新密钥。"
 },
 "p": [
 ["There should be %N1 words. You typed %N2.", "应该有 %N1 个单词。你输入了 %N2 个。"],

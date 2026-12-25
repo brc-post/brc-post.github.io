@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     s.fill('#seal-to', box_m); expect(s.locator('#keep')).to_be_visible(); s.fill('#keep-name', 'BRC Works giveaway'); s.press('#keep-name', 'Enter'); expect(s.locator('#seal-to-note')).to_contain_text('could be mistaken'); expect(s.locator('#people')).to_be_hidden(); s.fill('#keep-name', 'Kayleigh <b>'); s.press('#keep-name', 'Enter')
     expect(s.locator('#people-list .chip')).to_have_count(1); expect(s.locator('#seal-to-who')).to_contain_text('“Kayleigh <b>”'); expect(s.locator('#seal-to-who')).to_contain_text('Kayleigh <b>'); expect(s.locator('#keep')).to_be_hidden(); ok('a mailbox can be given a name, kept on this device')
     s.fill('#seal-to', ''); s.click('#people-list .chip'); assert s.input_value('#seal-to') == box_m[-64:]; expect(s.locator('#seal-mbx-ok-wrap')).to_be_hidden()
-    s.fill('#seal-text', 'Can you ship it Monday?'); s.check('#seal-sign'); s.click('#btn-seal'); expect(s.locator('#seal-out-title')).to_contain_text('Kayleigh <b>'); s.click('#btn-seal-link'); letter = s.evaluate('navigator.clipboard.readText()')
+    s.fill('#seal-text', 'Can you ship it Monday?'); s.check('#seal-sign'); s.click('#btn-seal'); expect(s.locator('#seal-out-title')).to_contain_text('Kayleigh <b>'); s.click('#btn-seal-link'); letter = s.evaluate('navigator.clipboard.readText()'); h = s.get_attribute('#seal-mail', 'href'); assert h.startswith('https://brc-post.github.io/mail/#to=') and h.endswith('&' + letter.split('#')[1]), h
     assert letter.startswith(SITE + '#letter='); s.screenshot(path=f'{OUT}/sealed.png', full_page=True); ok('one tap writes to them again; the sealed letter copies as a link')
     r2.goto(letter); expect(r2.locator('#open-out .message-box')).to_have_text('Can you ship it Monday?'); assert r2.url == SITE + '#open'; ok('the link opens the letter in their mailbox')
     r2.click('#btn-reply'); expect(r2.locator('#p-seal')).to_be_visible(); assert r2.input_value('#seal-to') == box_a[-64:] and r2.is_checked('#seal-sign')
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     s.click('[data-wallet]:visible'); 
     if s.locator('#unlock-password').is_visible(): s.fill('#unlock-password', 'correct horse battery 9'); s.click('#btn-unlock')
     expect(s.locator('#share-url')).to_be_visible(timeout=60000); s.click('#btn-sheet-done'); expect(s.locator('#wallet-sheet')).to_be_hidden()
-    s.goto(SITE + '#sign'); s.click('[data-as="mailbox"]'); s.fill('#sign-text', 'I am Pat. 你好'); s.click('#btn-sign'); expect(s.locator('#btn-sign-link')).to_be_visible(); s.click('#btn-sign-link'); sl = s.evaluate('navigator.clipboard.readText()')
+    s.goto(SITE + '#sign'); s.click('[data-as="mailbox"]'); s.fill('#sign-text', 'I am Pat. 你好'); s.click('#btn-sign'); expect(s.locator('#btn-sign-link')).to_be_visible(); s.click('#btn-sign-link'); sl = s.evaluate('navigator.clipboard.readText()'); assert s.get_attribute('#sign-mail', 'href') == 'https://brc-post.github.io/mail/#' + sl.split('#')[1]
     v = new(a, sl); expect(v.locator('#p-verify')).to_be_visible(); expect(v.locator('#p-verify')).to_contain_text('I am Pat. 你好'); assert v.url == SITE + '#verify'
     v.goto(SITE); v.goto(sl[:-9]); expect(v.locator('#verify-msg')).to_contain_text('damaged'); ok('a signed message opens from a link already checked; a damaged one is refused')
 

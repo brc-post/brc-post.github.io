@@ -1325,6 +1325,8 @@ $('#btn-seal').addEventListener('click', () => {
     }
     $('#btn-seal-send').hidden = !navigator.share;
     sealLink = pass.sealedToLink(n.armored);
+    // BRC Mail, same mailboxes: it carries the sealed letter and sends it once the writer presses Send there.
+    $('#seal-mail').href = `https://brc-post.github.io/mail/#to=${n.to}&${sealLink.split('#')[1]}`;
     $('#seal-out').hidden = false;
     renderPeople();
     play($('#seal-out'), 'anim-in', 'play');
@@ -2073,7 +2075,7 @@ function openCarried(kind, code, push = false) {
 
 // A signed message can travel as a link too: it opens on the Verify screen, already checked.
 const signedNow = () => $('#sign-block').textContent;
-new MutationObserver(() => { $('#btn-sign-link').hidden = !/^-----BEGIN BRC SIGNED MESSAGE-----/.test(signedNow()); }).observe($('#sign-block'), { childList: true, characterData: true, subtree: true });
+new MutationObserver(() => { const on = /^-----BEGIN BRC SIGNED MESSAGE-----/.test(signedNow()), a = $('#sign-mail'); $('#btn-sign-link').hidden = a.hidden = !on; if (on) a.href = `https://brc-post.github.io/mail/#${pass.signedToLink(signedNow()).split('#')[1]}`; else a.removeAttribute('href'); }).observe($('#sign-block'), { childList: true, characterData: true, subtree: true });
 $('#btn-sign-link').addEventListener('click', () => copyLink($('#btn-sign-link'), pass.signedToLink(signedNow())));
 /** Show or hide a QR code of a link, drawn here on the page. */
 function toggleQr(btn, box, text, label) {

@@ -6,6 +6,8 @@ import * as w from './wire.js';
 import * as r from './ratchet.js';
 
 const DAY = 86400000;
+/** What this version can do beyond 0.3.0. It travels locked inside messages, so the relay never sees it. */
+export const FEATURES = 2;
 export const MAX_TEXT = 40000, MAX_GROUP = 25, MAX_FILES = 10, EDIT_WINDOW = 7 * DAY;
 export const clean = (s, n = 40) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const cleanText = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, MAX_TEXT);
@@ -311,13 +313,15 @@ export class Mail {
   saveConv(v) { this.convs.set(v.id, v); return this.save(['convs', v.id, v]); }
   conv(id, make) { let v = this.convs.get(id); if (!v && make) { v = { id, last: 0, unread: 0, ...make }; this.convs.set(id, v); } return v; }
   dm(a) { return this.conv('d:' + a, { kind: 'dm', a }); }
+  /** Notes to myself: they go to my own devices only. `people` and `su` are for 0.3.0, which shows it as a plain conversation. */
+  notes() { return this.conv('n:self', { kind: 'self', people: [], su: 'Notes to myself' }); }
   async flag(id, change) { const v = this.convs.get(id); if (!v) return; Object.assign(v, change); await this.saveConv(v); this.toSelf({ op: 'conv', id, f: change }); this.onChange('convs'); }
   async removeConv(id) {
     const v = this.convs.get(id); if (!v) return;
     this.purge([...this.list(id)]);
     this.convs.delete(id); this.byConv.delete(id); await this.save(['convs', id, null]); this.onChange('convs');
   }
-  members(v) { return v.kind === 'dm' ? [v.a] : v.kind === 'group' ? v.members.filter((m) => m.a !== this.me && m.in).map((m) => m.a) : v.people.filter((a) => a !== this.me); }
+  members(v) { return v.kind === 'self' ? [] : v.kind === 'dm' ? [v.a] : v.kind === 'group' ? v.members.filter((m) => m.a !== this.me && m.in).map((m) => m.a) : v.people.filter((a) => a !== this.me); }
   /** When a message of mine was written, by the relay's clock: phones and computers disagree by seconds or minutes.
    *  Always after everything already in the conversation, so an answer never lands above what it answers. */
   writeTime(id) { const now = Math.round(this.now() + this.skew), last = this.list(id).at(-1)?.ts || 0; return last >= now && last < now + 300000 ? last + 1 : now; }
@@ -325,7 +329,8 @@ export class Mail {
     this.index(m);
     const v = this.convs.get(m.conv);
     if (m.ts > (v.last || 0)) v.last = m.ts;
-    if (unread) { v.unread = (v.unread || 0) + 1; if (!v.muted && v.archived) v.archived = false; if (v.bin) v.bin = 0; if (v.snooze) v.snooze = 0; }
+    if (m.from !== this.me && m.kind !== 'note') { delete v.nudge; delete v.nudged; }
+    if (unread) { v.unread = (v.unread || 0) + 1; if (m.mn) v.ment = 1; if (!v.muted && v.archived) v.archived = false; if (v.bin) v.bin = 0; if (v.snooze) v.snooze = 0; }
     this.save(['msgs', m.id, m], ['convs', v.id, v]);
   }
 
@@ -347,22 +352,38 @@ export class Mail {
   /** Writing to someone whose request is waiting accepts them. */
   writeTo(a) { if (this.contacts.get(a)?.state === 'request') this.accept(a); else this.saveContact(this.touch(a, 'out')); }
   /** Send into a chat or a group. */
-  sendChat(id, { text = '', files = [], re = null, brc = null, poll = null, who = null, at = 0 }) {
+  sendChat(id, { text = '', files = [], re = null, brc = null, poll = null, who = null, ev = null, at = 0 }) {
     const v = this.convs.get(id); if (!v || v.left) throw new MailError('left');
     const now = this.now(), x = cleanText(text);
     if (!x.trim() && !files.length && !brc && !poll && !who) return null;
     const to = this.members(v);
     if (files.length && !this.canAttach(to)) throw new MailError('files');
     const m = { id: newId(), conv: id, from: this.me, ts: at || this.writeTime(id), kind: 'msg', x, to: Object.fromEntries(to.map((a) => [a, 'q'])) };
-    if (re) m.re = re; if (files.length) m.at = files; if (brc) m.brc = brc; if (poll) m.poll = poll; if (who) m.who = who; if (at) m.when = at;
+    if (re) m.re = re; if (files.length) m.at = files; if (brc) m.brc = brc; if (poll) m.poll = poll; if (who) m.who = who; if (ev) m.ev = ev; if (at) m.when = at;
+    const mn = v.kind === 'group' ? this.mentioned(v, x) : [];
     if (v.ttl) { m.ttl = v.ttl; m.exp = (at || now) + v.ttl * 1000; }
     v.draft = ''; v.lastTy = 0; this.addMsg(m);
-    const p = { t: 'msg', id: m.id, ts: m.ts, x, ...(re ? { re: this.wid(re) } : {}), ...(files.length ? { at: files } : {}), ...(brc ? { brc } : {}), ...(poll ? { poll } : {}), ...(who ? { who } : {}), ...(v.ttl ? { ttl: v.ttl } : {}), ...(v.kind === 'group' ? { g: v.gid } : {}) };
+    const p = { t: 'msg', id: m.id, ts: m.ts, x, ...(re ? { re: this.wid(re) } : {}), ...(files.length ? { at: files } : {}), ...(brc ? { brc } : {}), ...(poll ? { poll } : {}), ...(who ? { who } : {}), ...(ev ? { ev } : {}), ...(mn.length ? { mn } : {}), ...(v.ttl ? { ttl: v.ttl } : {}), ...(v.kind === 'group' ? { g: v.gid } : {}) };
     if (v.kind === 'dm') this.writeTo(v.a);
     for (const a of to) this.queue(a, p, { mid: m.id, at });
     this.syncMsg(m); this.onChange('msgs');
     return m;
   }
+  /** What a member calls themselves. Never the name I gave them: that one is only mine. */
+  publicName(v, a) { return v.members.find((m) => m.a === a)?.n || this.contacts.get(a)?.their || ''; }
+  /** Whoever is named with @ in a message to a group. */
+  mentioned(v, x) { const t = x.toLowerCase(); return this.members(v).filter((a) => { const n = this.publicName(v, a).toLowerCase(); return n && new RegExp(`(^|[^\\p{L}\\p{N}_@])@${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u').test(t); }); }
+  /** A message that waits for its time: send it now, or choose another time. */
+  reschedule(mid, at = 0) {
+    const m = this.msgs.get(mid), list = [...this.out.values()].filter((o) => o.mid === mid && o.at > this.now()); if (!m || !list.length) return false;
+    m.when = at; m.ts = at || this.writeTime(m.conv); if (m.ttl) m.exp = (at || this.now()) + m.ttl * 1000;
+    for (const o of list) { o.at = at; o.p.ts = m.ts; this.save(['out', o.id, o]); }
+    this.unindex(m); this.addMsg(m); this.syncMsg(m); this.onChange('msgs'); this.pump(); return true;
+  }
+  /** Come back to me if nobody has answered by then. A new message from anyone else cancels it. */
+  nudge(id, days) { return this.flag(id, { nudge: days ? this.now() + days * DAY : 0, nudged: 0 }); }
+  pin(mid, on = true) { const m = this.msgs.get(mid), v = m && this.convs.get(m.conv); if (!v) return; v.pin = on ? mid : ''; this.saveConv(v); if (on) this.note(v, this.me, 'pinned'); this.toAll(v, { t: 'pin', id: this.wid(mid), on: on ? 1 : 0 }); this.toSelf({ op: 'conv', id: v.id, f: { pin: v.pin } }); this.onChange('msgs'); }
+  saveQuick(list) { this.self.settings.quick = list.slice(0, 30); this.saveSelf(); this.toSelf({ op: 'quick', l: this.self.settings.quick }); }
   /** Send a letter: a subject, several people, copies. `undo` seconds to change your mind. */
   sendLetter({ to, cc = [], bcc = [], su = '', text = '', files = [], th = null, re = null, at = 0 }) {
     const uniq = (l) => [...new Set(l)].filter((a) => a !== this.me);
@@ -408,6 +429,7 @@ export class Mail {
   react(mid, e) {
     const m = this.msgs.get(mid), v = m && this.convs.get(m.conv); if (!m) return;
     m.rx ??= {}; if (e && m.rx[this.me] !== e) m.rx[this.me] = e; else { delete m.rx[this.me]; e = ''; }
+    if (m.brc && m.from === this.me) m.got = m.rx[this.me] === '✅' ? this.now() : 0;
     this.save(['msgs', mid, m]); this.toThese(v, m, { t: 're', id: this.wid(mid), e }); this.syncMsg(m); this.onChange('msgs');
   }
   vote(mid, i) { const m = this.msgs.get(mid); if (!m?.poll) return; m.v ??= {}; const cur = m.v[this.me] === i ? null : i; if (cur == null) delete m.v[this.me]; else m.v[this.me] = i; this.save(['msgs', mid, m]); this.toThese(this.convs.get(m.conv), m, { t: 'vote', id: this.wid(mid), i: cur }); this.syncMsg(m); this.onChange('msgs'); }
@@ -419,8 +441,10 @@ export class Mail {
   }
   removeForAll(mid) { const m = this.msgs.get(mid); if (!m || m.from !== this.me) return; if (this.unsend(mid)) return; this.toThese(this.convs.get(m.conv), m, { t: 'del', id: mid }); this.blank(m); this.syncMsg(m); this.onChange('msgs'); }
   removeHere(mid) { const m = this.msgs.get(mid); if (!m) return; this.purge([m]); this.toSelf({ op: 'del', ids: [mid] }); this.onChange('msgs'); }
-  blank(m) { this.dropLog([m.id]); this.dropOut([m.id]); for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); m.x = ''; m.gone = 1; delete m.at; delete m.rx; delete m.brc; delete m.poll; delete m.v; delete m.who; this.save(['msgs', m.id, m]); }
+  blank(m) { this.dropLog([m.id]); this.dropOut([m.id]); for (const f of m.at || []) this.store.delFile(fileKey(m.from, f)); m.x = ''; m.gone = 1; delete m.at; delete m.rx; delete m.brc; delete m.poll; delete m.v; delete m.who; delete m.ev; this.save(['msgs', m.id, m]); }
   star(mid) { const m = this.msgs.get(mid); m.star = m.star ? 0 : 1; this.save(['msgs', mid, m]); this.toSelf({ op: 'star', id: mid, s: m.star }); this.onChange('msgs'); }
+  /** The one who asked for BRC says it came. A tick on the message tells the other side, on every version. */
+  gotPaid(mid) { const m = this.msgs.get(mid); if (!m?.brc || m.from !== this.me || m.got) return; m.got = this.now(); if (m.rx?.[this.me] !== '✅') this.react(mid, '✅'); else { this.save(['msgs', mid, m]); this.syncMsg(m); this.onChange('msgs'); } }
   setTtl(id, s) { const v = this.convs.get(id); v.ttl = s; this.saveConv(v); this.note(v, this.me, 'ttl', { s }); this.toAll(v, { t: 'ttl', s }); this.toSelf({ op: 'conv', id, f: { ttl: s } }); this.onChange('msgs'); }
   note(v, from, what, extra = {}, ts = this.now()) { this.addMsg({ id: newId(), conv: v.id, from, ts, kind: 'note', what, ...extra }); }
   isTyping(id) {
@@ -433,7 +457,7 @@ export class Mail {
     const v = this.convs.get(id); if (!v || (!v.unread && !v.mark)) return;
     const by = new Map(), ops = [], now = this.now();
     for (const m of this.list(id)) if (m.from !== this.me && !m.rd && m.ts <= upTo && m.kind !== 'note') { m.rd = now; if (m.ttl) m.exp = now + m.ttl * 1000; ops.push(['msgs', m.id, m]); by.set(m.from, [...(by.get(m.from) || []), m.rid || m.id]); }
-    v.unread = 0; v.mark = 0; ops.push(['convs', id, v]); this.save(...ops);
+    v.unread = 0; v.mark = 0; v.ment = 0; v.nudged = 0; ops.push(['convs', id, v]); this.save(...ops);
     if (this.self.settings.read && !v.req) for (const [a, ids] of by) if (this.contacts.get(a)?.state !== 'blocked') this.receipt(a, 'r', ids);
     this.toSelf({ op: 'read', id, ts: now }); this.onChange('convs');
   }
@@ -459,8 +483,8 @@ export class Mail {
   groups() { return [...this.convs.values()].filter((v) => v.kind === 'group'); }
   async addPass(p, del = []) { try { const a = await this.call('PUT', this.me, '/passes', { auth: true, json: { add: p ? [this.passHash(p)] : [], del: del.map((x) => this.passHash(x)) } }); if (a.status !== 200) throw 0; } catch { this.self.passTodo = [...(this.self.passTodo || []), [p, del]]; this.saveSelf(); } }
   /** The person who made the group tells everyone who is in it. */
-  roster(v, extra = []) {
-    const p = { t: 'gi', g: v.gid, gn: v.name, rv: v.rv, m: v.members.map(({ a, n, p: pp, in: i }) => ({ a, n, ...(i ? { p: pp, in: 1 } : {}) })), ttl: v.ttl || 0 };
+  roster(v, extra = [], more = {}) {
+    const p = { t: 'gi', ...more, g: v.gid, gn: v.name, rv: v.rv, m: v.members.map(({ a, n, p: pp, in: i }) => ({ a, n, ...(i ? { p: pp, in: 1 } : {}) })), ttl: v.ttl || 0 };
     for (const a of [...v.members.map((m) => m.a), ...extra]) if (a !== this.me) this.queue(a, { ...p, ...(v.members.find((m) => m.a === a)?.in ? {} : { m: p.m.map(({ p: _, ...o }) => o) }) });
   }
   joinGroup(id) {
@@ -478,6 +502,13 @@ export class Mail {
     for (const a of gone) this.note(v, this.me, 'removed', { who: a });
     if (gone.length) this.newGroupPass(v);
     v.rv++; this.saveConv(v); this.roster(v, gone); this.toSelf({ op: 'group', v }); this.onChange('convs');
+  }
+  /** Hands the group to someone else in it. Everyone has to follow, and 0.3.0 can't, so it waits until all have a newer version. */
+  tooOld(v) { return v.members.filter((m) => m.a !== this.me && m.in && !(this.contacts.get(m.a)?.fv >= 2)).map((m) => m.a); }
+  handOver(id, a) {
+    const v = this.convs.get(id); if (!v || v.admin !== this.me || v.left || a === this.me || !v.members.some((m) => m.a === a && m.in)) return;
+    if (this.tooOld(v).length) throw new MailError('oldver');
+    v.rv++; v.admin = a; this.saveConv(v); this.note(v, this.me, 'owner', { who: a }); this.roster(v, [], { adm: a }); this.toSelf({ op: 'group', v }); this.onChange('convs');
   }
   newGroupPass(v) { const old = this.groupPass(v.gid); v.gpn = (v.gpn || 0) + 1; const p = this.groupPass(v.gid), me = v.members.find((m) => m.a === this.me); if (me) me.p = p; this.addPass(p, [old]); return p; }
 
@@ -564,6 +595,7 @@ export class Mail {
     if (o.a === this.me) return o.p;
     const p = { ...o.p }, c = this.contacts.get(o.a);
     if (this.self.name) p.n = this.self.name;
+    p.fv = FEATURES;
     if (c && ['friend', 'out'].includes(c.state)) p.p = this.myPass;
     return p;
   }
@@ -712,6 +744,7 @@ export class Mail {
     }
     if (named != null && named !== c.their) { const was = c.their, v = this.convs.get('d:' + a); c.their = named; if (was && v && !v.req && this.now() - (c.renAt || 0) > 60000) { c.renAt = this.now(); this.note(v, a, 'renamed', { was, x: named }); } }
     if (typeof p.p === 'string' && /^[0-9a-f]{32}$/.test(p.p)) c.pass = p.p;
+    if (Number.isInteger(p.fv) && p.fv > 0 && p.fv < 1000) c.fv = p.fv;
     if (c.state === 'out' && ['ok', 'msg', 'mail'].includes(p.t) && !p.g) { c.state = 'friend'; this.syncContact(c); this.queue(a, { t: 'pass' }); }
     this.saveContact(c);
     const inGroup = !!(g && member && !g.left && !g.invited), stranger = !inGroup && ['request', 'group'].includes(c.state);
@@ -744,6 +777,8 @@ export class Mail {
         if (files.length && !stranger) m.at = files;
         if (p.brc && w.isAddress(p.brc.a) && /^\d{1,8}(\.\d{1,8})?$/.test(String(p.brc.v))) m.brc = { a: p.brc.a, v: String(p.brc.v), n: clean(p.brc.n, 80) };
         if (p.poll && Array.isArray(p.poll.o)) { const o = p.poll.o.slice(0, 8).map((x) => clean(x, 80)).filter(Boolean); if (o.length > 1) m.poll = { q: clean(p.poll.q, 160), o }; }
+        if (m.poll && m.poll.o.length === 3) { const ev = cleanEvent(p.ev); if (ev) m.ev = ev; }
+        if (p.g && Array.isArray(p.mn) && p.mn.length <= MAX_GROUP && p.mn.includes(this.me)) m.mn = 1;
         if (p.who && w.isAddress(p.who.a)) m.who = { a: p.who.a, n: clean(p.who.n, 30) };
         if (Number.isInteger(p.ttl) && p.ttl > 0 && p.ttl <= 366 * 86400) m.ttl = p.ttl;
         if (paid) m.paid = paid;
@@ -752,17 +787,18 @@ export class Mail {
         this.addMsg(m, { unread: true });
         this.typing.delete(v.id);
         if (!stranger && !p.g) this.receipt(a, 'd', [p.id]);
-        this.onChange('msgs'); if (!v.muted) this.onNew(m, v);
+        this.onChange('msgs'); if (!v.muted || m.mn) this.onNew(m, v);
         break;
       }
       case 'dev': if (c.prof && Number.isInteger(p.v) && p.v > c.prof.ver) this.taking = this.taking.then(() => this.peer(a, { fresh: true })).catch(() => {}); break;
       case 'ok': case 'pass': this.onChange('contacts'); break;
       case 'rc': for (const id of (Array.isArray(p.ids) ? p.ids : []).slice(0, 200)) { const m = own(id); if (m && m.from === this.me && m.to && a in m.to && !String(m.to[a]).startsWith('f')) { const to = p.k === 'r' ? 'r' : 'd'; if (m.to[a] !== 'r') { m.to[a] = to; this.save(['msgs', m.id, m]); } } } this.onChange('msgs'); break;
-      case 're': { const m = own(p.id); if (!m || m.gone) return; m.rx ??= {}; const e = [...String(p.e || '')].slice(0, 8).join(''); if (e && /\p{Extended_Pictographic}/u.test(e)) m.rx[a] = e; else delete m.rx[a]; this.save(['msgs', m.id, m]); this.onChange('msgs'); break; }
+      case 're': { const m = own(p.id); if (!m || m.gone) return; m.rx ??= {}; const e = [...String(p.e || '')].slice(0, 8).join(''); if (e && /\p{Extended_Pictographic}/u.test(e)) m.rx[a] = e; else delete m.rx[a]; if (m.brc && m.from === a) m.got = e === '✅' ? at : 0; this.save(['msgs', m.id, m]); this.onChange('msgs'); break; }
       case 'vote': { const m = own(p.id); if (!m?.poll) return; m.v ??= {}; if (Number.isInteger(p.i) && p.i >= 0 && p.i < m.poll.o.length) m.v[a] = p.i; else delete m.v[a]; this.save(['msgs', m.id, m]); this.onChange('msgs'); break; }
       case 'ed': { const m = own(p.id); if (!m || m.from !== a || m.gone) return; const x = cleanText(p.x); if (!x.trim()) return; m.x = x; m.ed = at; this.save(['msgs', m.id, m]); this.onChange('msgs'); break; }
       case 'del': { const m = own(p.id); if (!m || m.from !== a) return; this.blank(m); this.onChange('msgs'); break; }
       case 'ttl': { const v = p.g ? g : this.convs.get('d:' + a); if (!v || (p.g && !member) || !Number.isInteger(p.s) || p.s < 0 || p.s > 366 * 86400) return; v.ttl = p.s; this.saveConv(v); this.note(v, a, 'ttl', { s: p.s }, ts); this.onChange('msgs'); break; }
+      case 'pin': { const v = p.g ? g : this.convs.get('d:' + a), m = own(p.id); if (!v || (p.g && !inGroup) || (!p.g && stranger) || !m || m.gone || m.conv !== v.id) return; if (p.on) { if (v.pin === m.id) return; v.pin = m.id; this.note(v, a, 'pinned', {}, ts); } else if (v.pin === m.id) v.pin = ''; this.saveConv(v); this.onChange('msgs'); break; }
       case 'retry': if (w.isId(p.e)) this.resend(a, p.e); break;
       case 'gi': this.takeRoster(a, c, p, at, stranger); break;
       case 'gj': { if (!g || g.admin !== this.me || !member || !/^[0-9a-f]{32}$/.test(p.gp || '')) return; const first = !member.in; member.in = 1; member.p = p.gp; if (named) member.n = named; g.rv++; this.saveConv(g); if (first) this.note(g, a, 'joined'); this.roster(g); this.onChange('convs'); break; }
@@ -772,6 +808,8 @@ export class Mail {
   takeRoster(a, c, p, at, stranger) {
     if (!w.isId(p.g) || !Array.isArray(p.m) || p.m.length > MAX_GROUP || !Number.isInteger(p.rv)) return;
     const id = 'g:' + p.g, old = this.convs.get(id);
+    // The new owner's first list can arrive before the news that the group was handed over: keep it until then.
+    if (old && old.admin !== a && p.rv > old.rv && p.rv > (old.pend?.p.rv || 0) && old.members.some((x) => x.a === a && x.in)) { old.pend = { a, p, at }; this.saveConv(old); return; }
     if (old && (old.admin !== a || p.rv <= old.rv)) return;
     const seen = new Set(), m = p.m.filter((x) => x && w.isAddress(x.a) && !seen.has(x.a) && seen.add(x.a)).map((x) => ({ a: x.a, n: clean(x.n, 30), ...(x.in ? { in: 1 } : {}), ...(/^[0-9a-f]{32}$/.test(x.p || '') ? { p: x.p } : {}) }));
     const inIt = m.some((x) => x.a === this.me), name = clean(p.gn, 60) || 'Group';
@@ -785,8 +823,12 @@ export class Mail {
     for (const x of old.members) if (!m.some((y) => y.a === x.a) && x.a !== this.me) { lost = true; this.note(old, a, 'removed', { who: x.a }, at); }
     old.name = name; old.rv = p.rv; old.members = m;
     const me = m.find((x) => x.a === this.me);
-    if (!old.invited) { me.in = 1; me.p = lost ? this.newGroupPass(old) : this.groupPass(p.g); if (lost) this.queue(a, { t: 'gj', g: p.g, gp: me.p }); }
+    const heir = w.isAddress(p.adm) && p.adm !== a && m.some((x) => x.a === p.adm && x.in) ? p.adm : null;
+    if (heir) { old.admin = heir; delete old.noadmin; this.note(old, a, 'owner', { who: heir }, at); }
+    if (!old.invited) { const knew = me.in; me.in = 1; me.p = lost ? this.newGroupPass(old) : this.groupPass(p.g); if ((lost || !knew) && old.admin !== this.me) this.queue(old.admin, { t: 'gj', g: p.g, gp: me.p }); }
+    const wait = old.pend; if (heir) delete old.pend;
     this.saveConv(old); this.onChange('convs');
+    if (heir && wait?.a === heir) this.takeRoster(heir, this.contacts.get(heir), wait.p, wait.at, false);
   }
 
   // ------------------------------------------------------------------ my other devices
@@ -796,6 +838,7 @@ export class Mail {
     else if (p.op === 'contact' && w.isAddress(p.c?.a)) { const c = this.contacts.get(p.c.a) || {}; this.saveContact({ ...c, ...p.c }); if (p.c.state === 'friend') for (const v of this.convs.values()) if (v.req === p.c.a) { delete v.req; this.saveConv(v); } }
     else if (p.op === 'conv') { const v = this.convs.get(p.id); if (v) { Object.assign(v, p.f); this.saveConv(v); } }
     else if (p.op === 'group' && p.v?.kind === 'group') { const v = this.convs.get(p.v.id); if (!v || p.v.rv >= v.rv) this.saveConv({ ...p.v, unread: v?.unread || 0 }); }
+    else if (p.op === 'quick' && Array.isArray(p.l)) { this.self.settings.quick = p.l.filter((x) => typeof x === 'string').slice(0, 30).map((x) => cleanText(x).slice(0, 2000)); this.saveSelf(); }
     else if (p.op === 'star') { const m = this.msgs.get(p.id); if (m) { m.star = p.s; this.save(['msgs', m.id, m]); } }
     else if (p.op === 'del') this.purge((p.ids || []).map((id) => this.msgs.get(id)).filter(Boolean));
     else if (p.op === 'ask') { this.self.alerts = [...(this.self.alerts || []).filter((x) => x.d !== dev), { d: dev, ts: this.now(), ask: 1, n: clean(p.n, 40) }]; this.saveSelf(); this.onChange('self'); return; }
@@ -844,6 +887,12 @@ export class Mail {
     for (const [k, t] of this.typing) if (now - t.t > 7000) { this.typing.delete(k); this.onChange('typing'); }
     for (const v of [...this.convs.values()]) if (v.bin && now - v.bin > 30 * DAY) this.removeConv(v.id);
     for (const v of this.convs.values()) if (v.snooze && v.snooze <= now) { v.snooze = 0; v.mark = 1; v.last = now; this.saveConv(v); ch = true; this.onNew({ from: v.a || v.people?.[0] || this.me, kind: 'remind', conv: v.id }, v); }
+    for (const v of this.convs.values()) {
+      if (v.nudge && v.nudge <= now) { v.nudge = 0; v.nudged = 1; v.mark = 1; v.archived = false; v.last = now; this.saveConv(v); ch = true; this.onNew({ from: v.a || v.people?.[0] || this.me, kind: 'nudge', conv: v.id }, v); }
+      if (v.muteTill && v.muteTill <= now) { v.muteTill = 0; v.muted = 0; this.saveConv(v); ch = true; }
+    }
+    // Something in the calendar that I said yes to: half an hour before it starts, once.
+    if (now - (this.lastEv || 0) > 20000) { this.lastEv = now; for (const m of this.msgs.values()) if (m.ev && !m.evr && m.v?.[this.me] === 0 && m.ev.s - now < 1800000 && m.ev.s > now) { m.evr = 1; this.save(['msgs', m.id, m]); const v = this.convs.get(m.conv); if (v) this.onNew({ ...m, kind: 'event' }, v); } }
     if (ch) this.onChange('msgs');
     if (this.stopped) return;
     if (this.ws && this.online) { if (now - (this.lastPing || 0) > 40000) { this.lastPing = now; try { this.ws.send('ping'); } catch { /* closing */ } } if (now - this.lastPong > 100000) { const s = this.ws; this.ws = null; this.setOnline(false); try { s.close(); } catch { /* gone */ } this.connect(); } }
@@ -851,6 +900,12 @@ export class Mail {
     if (this.self.passTodo?.length && this.online) { const l = this.self.passTodo; this.self.passTodo = []; for (const [p, d] of l) this.addPass(p, d); }
     if (now - (this.lastKeep || (this.lastKeep = now)) > 6 * 3600000) { this.lastKeep = now; this.upkeep().catch(() => {}); }
   }
+}
+/** A calendar entry: a title, a start and an end within the next few years, a place. */
+export function cleanEvent(e) {
+  if (!e || typeof e !== 'object' || !Number.isFinite(e.s) || e.s < 1.5e12 || e.s > 4.1e12) return null;
+  const t = clean(e.t, 100); if (!t) return null;
+  return { t, s: Math.round(e.s), e: Number.isFinite(e.e) && e.e > e.s && e.e - e.s < 31 * DAY ? Math.round(e.e) : Math.round(e.s) + 3600000, w: clean(e.w, 120), ...(e.d ? { d: 1 } : {}) };
 }
 export const fileKey = (from, f) => `${from}|${f.l}`;
 function cleanFile(f) {

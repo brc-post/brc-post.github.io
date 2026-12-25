@@ -7,13 +7,14 @@ import * as vault from '../../vault-core.js';
 import * as known from '../../known-core.js';
 import { createI18n } from '../../i18n.js';
 import zh from '../zh.json';
-import { Mail, MailError, MAX_FILES, EDIT_WINDOW, clean } from '../engine.js';
+import { Mail, MailError, MAX_FILES, FEATURES, EDIT_WINDOW, clean } from '../engine.js';
 import { spokenHash } from '../ratchet.js';
 import { webNet } from '../net.js';
 import { PRICE, nameAllowed, isAddress, utf8 } from '../wire.js';
 import { IdbStore, keepSignedIn, keptKey, forgetKept } from '../store.js';
 import { makeStamp } from '../stamp.js';
 import { startDemo } from '../demo.js';
+import { findLinks, readLink, openSealed, readPayLink, payUrl, POST, PULSE, VAULT } from '../links.js';
 import { $, el, own, icon, ib, btn, mark, toast, sheet, topSheet, closeSheets, ask, menu, closeMenu, copy, save, rich } from '../ui.js';
 
 const RELAYS = __RELAY_LIST__, SITE = 'https://brc-post.github.io/mail/', KEYBOX = 'brc-post:mailbox', PREFS = 'brc-mail:prefs';
@@ -66,10 +67,11 @@ const gface = (v, cls = '') => el('span', { class: 'av ' + cls, 'data-c': hue(v.
 function convFace(v, cls) {
   if (v.kind === 'dm') return face(v.a, cls);
   if (v.kind === 'group') return gface(v, cls);
+  if (v.kind === 'self') return el('span', { class: 'av ' + (cls || ''), 'data-c': 7, 'aria-hidden': 'true' }, icon('draft'));
   const m = M.list(v.id).findLast((x) => x.from !== M.me);
   return face(m ? m.from : v.people[0] || M.me, cls);
 }
-const convName = (v) => (v.kind === 'dm' ? nameOf(v.a) : v.kind === 'group' ? v.name : v.su || T('(no subject)'));
+const convName = (v) => (v.kind === 'self' ? T('Notes to myself') : v.kind === 'dm' ? nameOf(v.a) : v.kind === 'group' ? v.name : v.su || T('(no subject)'));
 const loc = () => (i18n.lang === 'zh' ? 'zh-CN' : undefined), day = (t) => new Date(t).toDateString();
 const hm = (t) => new Date(t).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' });
 function when(t) {
@@ -97,6 +99,7 @@ const ERR = {
   taken: 'That name is taken, was given up less than 90 days ago, or looks too much like one that is taken.', name: 'Use 3 to 20 letters, numbers or _ and start with a letter. Some names are held back.',
   devices: 'This mailbox is already open on 5 devices. Remove one first.', refused: 'The relay refused that.', nofile: 'This file is no longer available. Files are kept for 30 days.',
   other: 'That backup belongs to a different mailbox.', file: 'That isn\'t a BRC Mail backup, or it is damaged.', left: 'You\'re no longer in this group.',
+  oldver: 'Everyone in the group needs the new version of BRC Mail first.',
   gone: 'That device is no longer in your mailbox.', storage: 'This device couldn\'t save your mail, so nothing was sent.', removed: 'This device was removed from the mailbox.',
 };
 const explain = (e) => ERR[e?.code] || e?.message || 'Something went wrong. Try again.';
@@ -139,7 +142,7 @@ function welcome() {
     el('ul', {}, li('The relay that carries your mail can\'t open it, and isn\'t told who sent it.'), li('Strangers need a stamp: a few seconds of their computer\'s work. That makes spam expensive.'), li('People you accept write to you for free.')),
     gone ? el('p', { class: 'strip b', role: 'status', style: 'margin:0' }, 'Your mailbox was deleted from the relay and this device.') : null,
     live ? [btn('Make a mailbox', makeGate, 'main full'), btn('I already have one', () => openGate(), 'full')] : el('p', { class: 'strip', style: 'margin:0' }, 'This copy isn\'t connected to a relay, so real mail is off. Practice mode has everything, with pretend people.'),
-    btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'));
+    btn('Try it with pretend people', runDemo, live ? 'full' : 'main full'), WORKS());
 }
 const pwField = (label, id, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { type: 'password', id, autocomplete: auto, maxlength: 200 }));
 // Password managers open a box right under this field. It should open, because that is how the password gets

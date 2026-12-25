@@ -1,0 +1,24 @@
+// The links other BRC Works tools make, as Mail reads them.
+import { build } from 'esbuild';
+await build({ stdin: { contents: "export * from '../../src/mail/links.js'; export { sealNote, signMessage } from '../../src/seal-core.js'; export { sealedToLink, signedToLink } from '../../src/pass-core.js'; export { newWallet } from '../../src/vault-core.js';", resolveDir: 'test/mail' }, bundle: true, format: 'esm', platform: 'neutral', outfile: 'build/mail-links.mjs', logLevel: 'error' });
+const L = await import('../../build/mail-links.mjs'); let n = 0;
+const t = (name, ok) => { if (!ok) throw new Error('failed: ' + name); n++; console.log('  ✓', name); };
+const A = L.newWallet(), B = L.newWallet(), hex = 'ab'.repeat(32), P = 'https://pb-hash.github.io/brc-pulse/';
+t('a payment link', JSON.stringify(L.readLink(P + '#block=123456&p=7')) === '{"k":"pay","h":123456,"p":7}');
+t('a block, a coin address and a mailbox', L.readLink(P + '#block=9').k === 'block' && L.readLink(P + '#my=' + hex).a === hex && L.readLink(`https://brc-post.github.io/mail/#to=${hex}`).k === 'box' && L.readLink(`https://brc-post.github.io/#to=${hex}`).k === 'box');
+t('imitations are only text', [`https://pb-hash.github.io.evil.example/brc-pulse/#block=1&p=1`, `http://pb-hash.github.io/brc-pulse/#block=1&p=1`, 'https://brc-post.github.io.x/#to=' + hex, P + '#block=0&p=1', P + '#block=1&p=0', P + '#block=1&p=1&x=<b>', 'https://evil.example/https://pb-hash.github.io/brc-pulse'].every((u) => !L.findLinks('see ' + u).cards.length || L.findLinks('see ' + u).cards[0].url !== u) && L.findLinks('x https://pb-hash.github.io.evil.example/brc-pulse/#block=1&p=1').cards.length === 0);
+const s = L.sealedToLink(L.sealNote(A.address, 'hello Ana', B).armored), f = L.findLinks(`For you:\n${s}\nBye.`);
+t('a sealed letter: the card replaces the link, the words stay', f.cards.length === 1 && f.cards[0].k === 'letter' && f.cards[0].a === A.address && f.rest === 'For you:\n\nBye.');
+t('its mailbox opens it, and sees who signed', (() => { const o = L.openSealed(f.cards[0].code, A); return o.message === 'hello Ana' && o.from === B.address && o.signatureValid; })());
+t('another mailbox can\'t', (() => { try { L.openSealed(f.cards[0].code, B); return false; } catch { return true; } })());
+const g = L.signedToLink(L.signMessage(B, 'I agree').armored);
+t('a signed message is checked', (() => { const c = L.readLink(g); return c.k === 'signed' && c.s.valid && c.s.message === 'I agree' && c.s.address === B.address; })());
+t('a changed one is not genuine', (() => { const bad = L.signedToLink(L.signMessage(B, 'I agree').armored.replace('agree', 'refuse')); return L.readLink(bad).s.valid === false; })());
+t('a cut link says so', L.readLink(s.slice(0, 120)).k === 'broken' && L.readLink(g.slice(0, 90)).k === 'broken');
+t('a link at the end of a sentence', L.findLinks(`Paid: ${P}#block=5&p=2.`).cards[0].p === 2);
+t('three cards at most', L.findLinks(Array(6).fill(P + '#block=5&p=2').join(' ')).cards.length === 3);
+t('text without our links is untouched', (() => { const x = 'a  \n\n\n\nb https://github.io/ '; return L.findLinks(x).rest === x; })());
+t('a pasted payment link, and things that aren\'t', L.readPayLink(` ${P}#block=77&p=3 `).h === 77 && !L.readPayLink('77 3') && !L.readPayLink('https://evil.example/#block=77&p=3'));
+t('what was asked for goes along', L.readLink(L.payUrl({ h: 7, p: 2 }, { a: hex, v: '12.5' })).k === 'pay');
+let t0 = Date.now(); L.findLinks('https://brc-post.github.io/#letter=' + 'A'.repeat(39000)); L.findLinks(('https://brc-post.github.io/#'.repeat(1400))); t('long rubbish is read quickly', Date.now() - t0 < 300);
+console.log(`${n} link checks pass`);

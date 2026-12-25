@@ -14,7 +14,7 @@ function letter(m, v, last) {
   const head = el('div', { class: 'row lhd', style: 'padding-right:.6rem' }, el('button', { type: 'button', class: 'lh-b', 'aria-expanded': String(open), onclick: toggle }, face(m.from), el('span', { class: 'grow' }, el('span', { class: 'row', style: 'gap:.4rem' }, own(meOr(m.from, 'me'), 'b'), m.star ? icon('star') : null, m.at ? icon('clip') : null), el('small', {}, open ? [el('span', {}, 'to'), ' ', own(list || nameOf(M.me))] : preview(m))), el('span', { class: 'row small muted', style: 'gap:.4rem' }, mine ? statusIcon(m) : null, el('time', {}, when(m.ts)))), open ? ib('more', 'More', (e) => msgMenu(e.currentTarget, m, v)) : null);
   const n = el('article', { class: 'let', 'data-m': m.id }, head);
   if (!open) return n;
-  n.append(el('div', { class: 'body' }, m.gone ? el('p', { class: 'muted' }, 'This letter was taken back.') : [!mine && SCAM.test(m.x) ? el('p', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, rich(splitQuote(m.x)[0], { links: !v.req }), splitQuote(m.x)[1] ? el('details', { class: 'quoted' }, el('summary', {}, 'Earlier text'), rich(splitQuote(m.x)[1], { links: !v.req })) : null, m.at ? el('div', { class: 'row wrap', style: 'margin-top:1rem' }, files(m, true)) : null, cards(m), hidden, rx.length ? el('div', { class: 'rx', style: 'margin:.6rem 0 0', translate: 'no' }, rx.map(([a, e]) => el('button', { type: 'button', title: meOr(a), class: a === M.me ? 'on' : '', onclick: () => M.react(m.id, e) }, e))) : null]));
+  n.append(el('div', { class: 'body' }, m.gone ? el('p', { class: 'muted' }, 'This letter was taken back.') : [!mine && SCAM.test(m.x) ? el('p', { class: 'bad small' }, 'Never send anyone a key, password or recovery words.') : null, ...((L) => [L.rest ? rich(L.rest, { links: !v.req }) : null, ...linkCards(m, L.cards)])(findLinks(splitQuote(m.x)[0])), splitQuote(m.x)[1] ? el('details', { class: 'quoted' }, el('summary', {}, 'Earlier text'), rich(splitQuote(m.x)[1], { links: !v.req })) : null, m.at ? el('div', { class: 'row wrap', style: 'margin-top:1rem' }, files(m, true)) : null, cards(m), hidden, rx.length ? el('div', { class: 'rx', style: 'margin:.6rem 0 0', translate: 'no' }, rx.map(([a, e]) => el('button', { type: 'button', title: meOr(a), class: a === M.me ? 'on' : '', onclick: () => M.react(m.id, e) }, e))) : null]));
   if (Object.values(m.to || {}).includes('st')) n.append(el('div', { class: 'ft' }, stampOr(m)));
   if (wait) n.append(el('div', { class: 'ft' }, icon('clock'), el('span', { class: 'grow small muted' }, full(m.when)), btn('Stop and edit', () => undoLetter(m.id), 'sm')));
   if (fails.length) n.append(el('div', { class: 'ft' }, fails.map(([a, s]) => el('span', { class: 'bad small' }, own(nameOf(a)), ': ', el('span', {}, failText(s)))), btn('Try again', () => M.retrySend(m.id), 'sm')));
@@ -35,16 +35,17 @@ async function forward(m) {
   const fs = [];
   try { for (const f of m.at || []) fs.push(await M.attach({ name: f.name, type: f.type, w: f.w, h: f.h, dur: f.dur, bytes: await M.file(m, f) })); } catch (e) { oops(e); return; }
   if (m.kind === 'mail') { compose({ su: /^fwd:/i.test(m.su || '') ? m.su : `Fwd: ${m.su || ''}`, x: sign() + quote(m), files: fs }); return; }
-  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.x, files: fs, poll: m.poll, who: m.who, brc: m.brc }); openConv(id); });
+  choose('Forward to', (id) => { if (fs.length && !M.canAttach(M.members(M.convs.get(id)))) { toast(ERR.files); return; } M.sendChat(id, { text: m.x, files: fs, poll: m.poll, ev: m.ev, who: m.who, brc: m.brc }); openConv(id); });
 }
 function choose(title, fn, onlyPeople = false) {
   const box = el('div', { class: 'pick', style: 'max-height:50vh;overflow:auto' }), q = el('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search', autofocus: true, oninput: () => paint() });
   const pick = (id, f, n) => el('button', { type: 'button', class: 'row', onclick: () => { s.close(); fn(id); } }, f, own(n));
   const paint = () => {
     const f = q.value.toLowerCase(), g = onlyPeople ? [] : M.groups().filter((v) => !v.left && !v.invited && v.name.toLowerCase().includes(f)), p = [...M.contacts.values()].filter((c) => ['friend', 'out'].includes(c.state) && nameOf(c.a).toLowerCase().includes(f));
-    box.replaceChildren(...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => { const b = pick('d:' + c.a, face(c.a, 's'), nameOf(c.a)); b.addEventListener('click', () => M.dm(c.a), true); return b; }));
+    box.replaceChildren(...(!onlyPeople && T('Notes to myself').toLowerCase().includes(f) ? [((b) => { b.addEventListener('click', () => M.saveConv(M.notes()), true); return b; })(pick('n:self', convFace(M.convs.get('n:self') || { kind: 'self' }, 's'), T('Notes to myself')))] : []), ...g.map((v) => pick(v.id, gface(v, 's'), v.name)), ...p.map((c) => { const b = pick('d:' + c.a, face(c.a, 's'), nameOf(c.a)); b.addEventListener('click', () => M.dm(c.a), true); return b; }));
     if (!box.children.length) box.append(el('p', { class: 'muted' }, 'Nobody found.'));
   };
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); box.querySelector('button')?.click(); } });
   const s = sheet(title, q, box); paint();
 }
 function compose(d = {}) {
@@ -120,18 +121,19 @@ function composeView(c) {
     if (!c.files.length && /\b(attached|attachment|enclosed|adjunto|adjunta)\b|附件/i.test(fresh) && !(await ask('Send without a file?', 'Your letter mentions an attachment, but nothing is attached.', 'Send it anyway'))) return;
     let m; try { m = M.sendLetter({ to: c.to, cc: c.cc, bcc: c.bcc, su: c.su, text: c.x, files: c.files, th: c.th, re: c.re, at }); } catch (e) { oops(e); return; }
     c.done = true; clearTimeout(dTimer); M.dropDraft(c.id); S.compose = null; paneKey = '';
+    if (c.nudge) M.nudge(m.conv, c.nudge);
     if (c.th) openConv(m.conv); else draw();
     const u = M.self.settings.undo; toast(at ? 'It goes when its time comes, while BRC Mail is open.' : 'Letter sent', u || at ? ['Undo', () => undoLetter(m.id)] : null, at ? 5000 : Math.max(2000, u * 1000 - 300)); setTimeout(() => changed('msgs'), u * 1000 + 100);
   };
   const bin = async () => { if ((c.x.trim() !== sign().trim() || c.su.trim()) && !(await ask('Throw this letter away?', 'The draft is deleted.', 'Throw away', { danger: true }))) return; c.done = true; clearTimeout(dTimer); for (const f of c.files) M.dropFile(f); M.dropDraft(c.id); S.compose = null; draw(); };
   const fmt = (tag, label, b) => el('button', { type: 'button', class: 'ib', title: label, 'aria-label': label, onclick: () => wrap(b) }, el(tag, { translate: 'no' }, tag.toUpperCase()));
   const v = el('div', { class: 'compose' }, el('div', { class: 'ph' }, backBtn(), el('h2', { class: 'grow', style: 'padding-left:.4rem' }, c.re ? 'Reply' : 'New letter'), more, ib('bin', 'Throw away', bin)), to, cc, bcc, el('div', { class: 'to' }, el('label', {}, 'Subject'), su), t, att,
-    el('div', { class: 'cfoot' }, btn('Send', () => send(), 'brand', 'sent'), ib('clock', 'Send later', () => laterSheet((at) => send(at))), ib('clip', 'Add files', () => pickFiles(add)), fmt('b', 'Bold', '**'), fmt('i', 'Italic', '*'), h));
+    el('div', { class: 'cfoot' }, btn('Send', () => send(), 'brand', 'sent'), ib('clock', 'Send later', () => laterSheet((at) => send(at))), ib('clip', 'Add files', () => pickFiles(add)), ib('quick', 'Saved replies', () => quickSheet((x) => { t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); c.x = t.value; t.focus(); ch(); })), ((b) => b)(ib('bell', 'Remind me if nobody answers', (e) => { const b = e.currentTarget; nudgeSheet(null, (d) => { c.nudge = d; b.classList.add('on'); toast('It comes back to the top if nobody has answered by then.'); keepDraft(); }); }, { class: 'ib' + (c.nudge ? ' on' : '') })), fmt('b', 'Bold', '**'), fmt('i', 'Italic', '*'), h));
   v.addEventListener('keydown', (e) => { const k = e.ctrlKey || e.metaKey; if (k && e.key === 'Enter') { e.preventDefault(); send(); } if (k && e.target === t && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); wrap(e.key === 'b' ? '**' : '*'); } });
   t.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f); } });
   v.dropFiles = add; hint(); drawAtt(); return v;
 }
-function writeMenu(at) { menu(at, [['pen', 'New letter', () => compose()], ['chat', 'New chat', newChat], ['group', 'New group', newGroup], null, ['ask', 'Invite someone', () => openPage('you')]]); }
+function writeMenu(at) { menu(at, [['pen', 'New letter', () => compose()], ['chat', 'New chat', newChat], ['group', 'New group', newGroup], ['draft', 'Notes to myself', () => { M.saveConv(M.notes()); openConv('n:self'); }], null, ['ask', 'Invite someone', () => openPage('you')]]); }
 
 // ---------------------------------------------------------------- finding people
 function finder(title, label, fn) {

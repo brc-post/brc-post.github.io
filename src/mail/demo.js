@@ -28,6 +28,7 @@ export async function startDemo({ onStep, mine, hooks }) {
       if (m.kind === 'invite') { await later(900); b.joinGroup(v.id); return; }
       if (v.kind === 'group' && Math.random() < 0.55) return;
       await later(700); b.read(v.id); await later(500);
+      if (m.ev) { await later(1200); b.vote(m.id, 0); }
       if (m.kind === 'msg') { b.isTyping(v.id); await later(1600); if (!b.convs.has(v.id)) return; if (/\?$/.test(m.x) || i % 3 !== 2) b.sendChat(v.id, { text: PEOPLE[n][i++ % PEOPLE[n].length] }); else { i++; b.react(m.id, ['👍', '❤️', '😂'][i % 3]); } }
       else { await later(1600); b.sendLetter({ to: [m.from], cc: [...m.tos, ...m.cc].filter((a) => a !== b.me && b.contact(a)?.pass), su: /^re:/i.test(m.su) ? m.su : `Re: ${m.su}`, text: `Hi,\n\nThanks for your letter. ${PEOPLE[n][i++ % PEOPLE[n].length]}\n\n${n}`, th: v.id.slice(2, 34), re: m.id }); }
     };

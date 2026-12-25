@@ -4,3 +4,4 @@ relay/build/
 relay/.dev.vars
 relay/.wrangler/
 relay/relay-data/
+__pycache__/
